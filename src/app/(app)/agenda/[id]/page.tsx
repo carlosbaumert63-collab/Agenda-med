@@ -12,6 +12,7 @@ import { createClient } from "@/lib/supabase/server";
 import { cambiarEstadoCita, eliminarCita, guardarCita } from "../actions";
 import { FormularioCita } from "../formulario-cita";
 import { AccionesEstado, BotonEliminarCita } from "./acciones-cita";
+import { ADELANTE, ATRAS, TransicionPagina } from "@/components/transicion";
 
 export const metadata: Metadata = { title: "Cita" };
 
@@ -39,7 +40,7 @@ async function DetalleCita({ params }: { params: PageProps<"/agenda/[id]">["para
   return (
     <>
       <div>
-        <Link href={`/agenda?vista=dia&dia=${fecha}`} className="text-sm font-medium text-marca-700">
+        <Link transitionTypes={ATRAS} href={`/agenda?vista=dia&dia=${fecha}`} className="text-sm font-medium text-marca-700">
           ‹ Agenda
         </Link>
         <div className="mt-1 flex items-start justify-between gap-3">
@@ -56,7 +57,7 @@ async function DetalleCita({ params }: { params: PageProps<"/agenda/[id]">["para
       </div>
 
       <Tarjeta>
-        <Link href={`/pacientes/${p.id}`} className="-m-1 flex items-center gap-3 rounded-xl p-1 hover:bg-slate-50">
+        <Link transitionTypes={ADELANTE} href={`/pacientes/${p.id}`} className="-m-1 flex items-center gap-3 rounded-xl p-1 hover:bg-slate-50">
           <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-marca-50 text-sm font-semibold text-marca-700">
             {p.nombres[0]}
             {p.apellidos[0]}
@@ -106,7 +107,7 @@ async function DetalleCita({ params }: { params: PageProps<"/agenda/[id]">["para
       <Tarjeta titulo="Estado de la cita">
         <AccionesEstado estado={cita.estado} cambiar={cambiarEstadoCita.bind(null, cita.id)} />
         {cita.estado === "atendida" && (
-          <Link
+          <Link transitionTypes={ADELANTE}
             href={`/pacientes/${p.id}#proximo-control`}
             className="mt-3 block rounded-xl bg-marca-50 px-3 py-2.5 text-center text-sm font-semibold text-marca-700 hover:bg-marca-100"
           >
@@ -149,10 +150,12 @@ async function DetalleCita({ params }: { params: PageProps<"/agenda/[id]">["para
 
 export default function PaginaCita({ params }: PageProps<"/agenda/[id]">) {
   return (
-    <div className="space-y-4">
-      <Suspense fallback={<Cargando />}>
-        <DetalleCita params={params} />
-      </Suspense>
-    </div>
+    <TransicionPagina>
+      <div className="escalonado space-y-4">
+        <Suspense fallback={<Cargando />}>
+          <DetalleCita params={params} />
+        </Suspense>
+      </div>
+    </TransicionPagina>
   );
 }

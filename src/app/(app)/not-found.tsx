@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { clasesBotonSecundario } from "@/components/ui";
+import { ATRAS } from "@/components/transicion";
 
 export default function NoEncontrado() {
   return (
@@ -9,7 +10,7 @@ export default function NoEncontrado() {
         <h1 className="text-xl font-semibold text-slate-900">No encontramos esta página</h1>
         <p className="text-slate-600">Puede que no exista o que no tengas permiso para verla.</p>
       </div>
-      <Link href="/pacientes" className={clasesBotonSecundario}>
+      <Link transitionTypes={ATRAS} href="/pacientes" className={clasesBotonSecundario}>
         Volver a pacientes
       </Link>
     </div>

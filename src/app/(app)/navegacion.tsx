@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { PESTANA } from "@/components/transicion";
 
 type Item = { href: string; texto: string; icono: ReactNode };
 
@@ -60,19 +61,26 @@ export function NavegacionInferior({ esMedico }: { esMedico: boolean }) {
   return (
     <nav
       aria-label="Principal"
+      style={{ viewTransitionName: "pestanas" }}
       className="fixed inset-x-0 bottom-0 z-20 border-t border-slate-200 bg-superficie/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
     >
       <ul className="mx-auto flex max-w-md">
         {items(esMedico).map((item) => (
           <li key={item.href} className="flex-1">
-            <Link
+            <Link transitionTypes={PESTANA}
               href={item.href}
               aria-current={activo(item.href) ? "page" : undefined}
-              className={`flex flex-col items-center gap-0.5 py-2 text-xs font-medium ${
+              className={`flex flex-col items-center gap-0.5 py-2 text-xs font-medium transition active:scale-95 ${
                 activo(item.href) ? "text-marca-700" : "text-slate-500"
               }`}
             >
-              {item.icono}
+              <span
+                className={`rounded-full px-4 py-0.5 transition-colors duration-300 ${
+                  activo(item.href) ? "bg-marca-50" : "bg-transparent"
+                }`}
+              >
+                {item.icono}
+              </span>
               {item.texto}
             </Link>
           </li>
@@ -90,7 +98,7 @@ export function NavegacionSuperior({ esMedico }: { esMedico: boolean }) {
       <ul className="flex gap-1">
         {items(esMedico).map((item) => (
           <li key={item.href}>
-            <Link
+            <Link transitionTypes={PESTANA}
               href={item.href}
               aria-current={activo(item.href) ? "page" : undefined}
               className={`rounded-lg px-3 py-2 text-sm font-semibold ${

@@ -5,6 +5,7 @@ import { Cargando } from "@/components/ui";
 import { diasEntre, fechaEnChile, formatearFecha, horaEnChile, hoyEnChile } from "@/lib/fechas";
 import { obtenerSesion } from "@/lib/sesion";
 import { createClient } from "@/lib/supabase/server";
+import { ADELANTE, TransicionPagina } from "@/components/transicion";
 
 export const metadata: Metadata = { title: "Controles" };
 
@@ -55,7 +56,7 @@ async function ListaControles() {
           <span className="text-sm text-slate-500">{porAgendar.length}</span>
         </h2>
         {porAgendar.length ? (
-          <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-superficie shadow-sm">
+          <ul className="escalonado divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-superficie shadow-sm">
             {porAgendar.map((c) => {
               const plazo = etiquetaPlazo(c.fecha_objetivo, hoy);
               const p = c.paciente;
@@ -63,7 +64,7 @@ async function ListaControles() {
               const fechaCita = c.fecha_objetivo > hoy ? c.fecha_objetivo : hoy;
               return (
                 <li key={c.id} className="flex items-center gap-3 px-4 py-3.5">
-                  <Link href={`/pacientes/${p.id}#proximo-control`} className="min-w-0 flex-1">
+                  <Link transitionTypes={ADELANTE} href={`/pacientes/${p.id}#proximo-control`} className="min-w-0 flex-1">
                     <span className="flex items-center gap-2">
                       <span className="truncate font-semibold text-slate-900">
                         {p.nombres} {p.apellidos}
@@ -78,7 +79,7 @@ async function ListaControles() {
                     </span>
                     {c.examenes && <span className="mt-1 block truncate text-sm text-slate-500">{c.examenes}</span>}
                   </Link>
-                  <Link
+                  <Link transitionTypes={ADELANTE}
                     href={`/agenda/nueva?paciente=${p.id}&control=${c.id}&fecha=${fechaCita}`}
                     className="shrink-0 rounded-lg bg-marca-50 px-3 py-2 text-sm font-semibold text-marca-700 hover:bg-marca-100"
                   >
@@ -101,13 +102,13 @@ async function ListaControles() {
             <span className="text-base font-semibold text-slate-900">Con hora agendada</span>
             <span className="text-sm text-slate-500">{agendados.length}</span>
           </h2>
-          <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-superficie shadow-sm">
+          <ul className="escalonado divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-superficie shadow-sm">
             {agendados.map((c) => {
               const p = c.paciente;
               if (!p || !c.cita) return null;
               return (
                 <li key={c.id}>
-                  <Link
+                  <Link transitionTypes={ADELANTE}
                     href={`/agenda/${c.cita.id}`}
                     className="flex items-center gap-3 px-4 py-3.5 hover:bg-slate-50 active:bg-slate-100"
                   >
@@ -136,14 +137,16 @@ async function ListaControles() {
 
 export default function PaginaControles() {
   return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Controles</h1>
-        <p className="text-sm text-slate-500">Pacientes que deben volver y si ya tienen hora.</p>
+    <TransicionPagina>
+      <div className="escalonado space-y-4">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Controles</h1>
+          <p className="text-sm text-slate-500">Pacientes que deben volver y si ya tienen hora.</p>
+        </div>
+        <Suspense fallback={<Cargando />}>
+          <ListaControles />
+        </Suspense>
       </div>
-      <Suspense fallback={<Cargando />}>
-        <ListaControles />
-      </Suspense>
-    </div>
+    </TransicionPagina>
   );
 }

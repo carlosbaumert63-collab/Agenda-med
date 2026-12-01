@@ -6,6 +6,7 @@ import { COOKIE_VISTA, esVista } from "@/lib/agenda";
 import { obtenerSesion } from "@/lib/sesion";
 import { cerrarSesion } from "../../(auth)/actions";
 import { SelectorTema, SelectorVista } from "./selectores";
+import { TransicionPagina } from "@/components/transicion";
 
 export const metadata: Metadata = { title: "Ajustes" };
 
@@ -59,11 +60,13 @@ async function Contenido() {
 
 export default function PaginaAjustes() {
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-bold tracking-tight text-slate-900">Ajustes</h1>
-      <Suspense fallback={<Cargando />}>
-        <Contenido />
-      </Suspense>
-    </div>
+    <TransicionPagina>
+      <div className="escalonado space-y-4">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Ajustes</h1>
+        <Suspense fallback={<Cargando />}>
+          <Contenido />
+        </Suspense>
+      </div>
+    </TransicionPagina>
   );
 }

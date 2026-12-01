@@ -6,6 +6,7 @@ import { BotonEnviar } from "@/components/boton-enviar";
 import { Aviso, CampoArea, CampoSelect, CampoTexto, clasesBotonSecundario } from "@/components/ui";
 import { DURACIONES } from "@/lib/agenda";
 import { estadoInicial, type EstadoFormulario } from "@/lib/formularios";
+import { ATRAS } from "@/components/transicion";
 
 type Accion = (previo: EstadoFormulario, formData: FormData) => Promise<EstadoFormulario>;
 
@@ -113,7 +114,7 @@ export function FormularioCita({
       )}
 
       <div className="flex flex-col-reverse gap-3 pt-1 sm:flex-row sm:justify-end">
-        <Link href={volverA} className={clasesBotonSecundario}>
+        <Link transitionTypes={ATRAS} href={volverA} className={clasesBotonSecundario}>
           Cancelar
         </Link>
         <BotonEnviar>{textoBoton}</BotonEnviar>

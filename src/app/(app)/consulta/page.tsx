@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { anularInvitacion, quitarAcceso } from "./actions";
 import { BotonCorreoPrueba, FormularioDatosConsulta, FormularioInvitacion } from "./formularios";
 import { BotonConfirmar } from "@/components/boton-confirmar";
+import { TransicionPagina } from "@/components/transicion";
 
 export const metadata: Metadata = { title: "Consulta" };
 
@@ -158,11 +159,13 @@ async function ContenidoConsulta() {
 
 export default function PaginaConsulta() {
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-bold tracking-tight text-slate-900">Consulta</h1>
-      <Suspense fallback={<Cargando />}>
-        <ContenidoConsulta />
-      </Suspense>
-    </div>
+    <TransicionPagina>
+      <div className="escalonado space-y-4">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Consulta</h1>
+        <Suspense fallback={<Cargando />}>
+          <ContenidoConsulta />
+        </Suspense>
+      </div>
+    </TransicionPagina>
   );
 }

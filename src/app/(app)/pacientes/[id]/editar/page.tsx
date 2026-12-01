@@ -8,6 +8,7 @@ import { obtenerSesion } from "@/lib/sesion";
 import { createClient } from "@/lib/supabase/server";
 import { editarPaciente } from "../../actions";
 import { FormularioPaciente } from "../../formulario-paciente";
+import { ATRAS, TransicionPagina } from "@/components/transicion";
 
 export const metadata: Metadata = { title: "Editar paciente" };
 
@@ -27,9 +28,9 @@ async function Edicion({ params }: { params: PageProps<"/pacientes/[id]/editar">
   if (!paciente) notFound();
 
   return (
-    <div className="space-y-4">
+    <div className="escalonado space-y-4">
       <div>
-        <Link href={`/pacientes/${id}`} className="text-sm font-medium text-marca-700">
+        <Link transitionTypes={ATRAS} href={`/pacientes/${id}`} className="text-sm font-medium text-marca-700">
           ‹ {paciente.nombres} {paciente.apellidos}
         </Link>
         <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">Editar paciente</h1>
@@ -46,8 +47,12 @@ async function Edicion({ params }: { params: PageProps<"/pacientes/[id]/editar">
 
 export default function EditarPaciente({ params }: PageProps<"/pacientes/[id]/editar">) {
   return (
-    <Suspense fallback={<Cargando />}>
-      <Edicion params={params} />
-    </Suspense>
+    <TransicionPagina>
+        <div>
+          <Suspense fallback={<Cargando />}>
+        <Edicion params={params} />
+      </Suspense>
+        </div>
+    </TransicionPagina>
   );
 }

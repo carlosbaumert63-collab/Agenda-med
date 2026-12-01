@@ -16,6 +16,7 @@ import {
 } from "@/lib/fechas";
 import { obtenerSesion } from "@/lib/sesion";
 import { VistaAnio, VistaDia, VistaMes, VistaSemana, urlAgenda } from "./vistas";
+import { ADELANTE, TransicionPagina } from "@/components/transicion";
 
 export const metadata: Metadata = { title: "Agenda" };
 
@@ -72,7 +73,7 @@ async function Agenda({ searchParams }: { searchParams: PageProps<"/agenda">["se
     <>
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">Agenda</h1>
-        <Link href={`/agenda/nueva?fecha=${fecha}`} className={`${clasesBoton} py-2.5`}>
+        <Link transitionTypes={ADELANTE} href={`/agenda/nueva?fecha=${fecha}`} className={`${clasesBoton} py-2.5`}>
           <span aria-hidden="true" className="text-lg leading-none">
             +
           </span>
@@ -80,20 +81,25 @@ async function Agenda({ searchParams }: { searchParams: PageProps<"/agenda">["se
         </Link>
       </div>
 
-      <nav aria-label="Vista de la agenda" className="grid grid-cols-4 gap-1 rounded-xl bg-slate-100 p-1">
-        {VISTAS_AGENDA.map((v) => (
-          <Link
-            key={v.valor}
-            href={urlAgenda(v.valor, fecha)}
-            aria-current={vista === v.valor ? "page" : undefined}
-            className={`rounded-lg py-2 text-center text-sm font-semibold transition ${
-              vista === v.valor ? "bg-superficie text-marca-700 shadow-sm" : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            {v.texto}
-          </Link>
-        ))}
-      </nav>
+      <nav aria-label="Vista de la agenda" className="relative grid grid-cols-4 rounded-xl bg-slate-100 p-1">
+          <span
+            aria-hidden="true"
+            className="absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/4)] rounded-lg bg-superficie shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
+            style={{ transform: `translateX(${VISTAS_AGENDA.findIndex((v) => v.valor === vista) * 100}%)` }}
+          />
+          {VISTAS_AGENDA.map((v) => (
+            <Link
+              key={v.valor}
+              href={urlAgenda(v.valor, fecha)}
+              aria-current={vista === v.valor ? "page" : undefined}
+              className={`relative rounded-lg py-2 text-center text-sm font-semibold transition-colors duration-300 ${
+                vista === v.valor ? "text-marca-700" : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              {v.texto}
+            </Link>
+          ))}
+        </nav>
 
       <div className="flex items-center justify-between gap-2">
         <Link
@@ -135,10 +141,12 @@ async function Agenda({ searchParams }: { searchParams: PageProps<"/agenda">["se
 
 export default function PaginaAgenda({ searchParams }: PageProps<"/agenda">) {
   return (
-    <div className="space-y-4">
-      <Suspense fallback={<Cargando />}>
-        <Agenda searchParams={searchParams} />
-      </Suspense>
-    </div>
+    <TransicionPagina>
+      <div className="escalonado space-y-4">
+        <Suspense fallback={<Cargando />}>
+          <Agenda searchParams={searchParams} />
+        </Suspense>
+      </div>
+    </TransicionPagina>
   );
 }

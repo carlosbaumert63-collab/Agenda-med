@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Logo } from "@/components/logo";
 import { obtenerSesion } from "@/lib/sesion";
 import { NavegacionInferior, NavegacionSuperior } from "./navegacion";
+import { PESTANA } from "@/components/transicion";
 
 function iniciales(nombre: string) {
   const partes = nombre
@@ -23,7 +24,7 @@ async function Encabezado() {
         </p>
       </div>
       <NavegacionSuperior esMedico={sesion.esMedico} />
-      <Link
+      <Link transitionTypes={PESTANA}
         href="/ajustes"
         aria-label="Ajustes"
         title="Ajustes"
@@ -43,7 +44,9 @@ async function Pestañas() {
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-superficie/95 pt-[env(safe-area-inset-top)] backdrop-blur">
+      <header
+        style={{ viewTransitionName: "encabezado" }}
+        className="sticky top-0 z-20 border-b border-slate-200 bg-superficie/95 pt-[env(safe-area-inset-top)] backdrop-blur">
         <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-2.5">
           <Logo className="size-9 shrink-0" />
           <Suspense fallback={<div className="flex-1" />}>

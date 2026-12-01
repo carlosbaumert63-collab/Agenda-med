@@ -11,6 +11,7 @@ import { obtenerSesion } from "@/lib/sesion";
 import { createClient } from "@/lib/supabase/server";
 import { guardarCita } from "../actions";
 import { FormularioCita } from "../formulario-cita";
+import { ADELANTE, ATRAS, TransicionPagina } from "@/components/transicion";
 
 export const metadata: Metadata = { title: "Nueva cita" };
 
@@ -78,7 +79,7 @@ async function ElegirPaciente({ q, fecha }: { q: string; fecha: string }) {
         </p>
       )}
       <div className="mt-3 border-t border-slate-100 pt-3 text-center">
-        <Link href="/pacientes/nuevo" className="text-sm font-semibold text-marca-700">
+        <Link transitionTypes={ADELANTE} href="/pacientes/nuevo" className="text-sm font-semibold text-marca-700">
           + Registrar un paciente nuevo
         </Link>
       </div>
@@ -161,16 +162,18 @@ async function NuevaCita({ searchParams }: { searchParams: Params }) {
 
 export default function PaginaNuevaCita({ searchParams }: PageProps<"/agenda/nueva">) {
   return (
-    <div className="space-y-4">
-      <div>
-        <Link href="/agenda" className="text-sm font-medium text-marca-700">
-          ‹ Agenda
-        </Link>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">Nueva cita</h1>
+    <TransicionPagina>
+      <div className="escalonado space-y-4">
+        <div>
+          <Link transitionTypes={ATRAS} href="/agenda" className="text-sm font-medium text-marca-700">
+            ‹ Agenda
+          </Link>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">Nueva cita</h1>
+        </div>
+        <Suspense fallback={<Cargando />}>
+          <NuevaCita searchParams={searchParams} />
+        </Suspense>
       </div>
-      <Suspense fallback={<Cargando />}>
-        <NuevaCita searchParams={searchParams} />
-      </Suspense>
-    </div>
+    </TransicionPagina>
   );
 }

@@ -8,6 +8,7 @@ import { estadoInicial, type EstadoFormulario } from "@/lib/formularios";
 import { formatearRut } from "@/lib/rut";
 import type { Tables } from "@/lib/supabase/database.types";
 import { PREVISIONES } from "./esquema";
+import { ATRAS } from "@/components/transicion";
 
 type Accion = (previo: EstadoFormulario, formData: FormData) => Promise<EstadoFormulario>;
 type Paciente = Pick<
@@ -134,7 +135,7 @@ export function FormularioPaciente({
       </fieldset>
 
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-        <Link href={volverA} className={clasesBotonSecundario}>
+        <Link transitionTypes={ATRAS} href={volverA} className={clasesBotonSecundario}>
           Cancelar
         </Link>
         <BotonEnviar>{textoBoton}</BotonEnviar>

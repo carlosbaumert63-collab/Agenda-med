@@ -24,6 +24,11 @@ export function guardarPreferencia(p: PreferenciaTema) {
   } catch {
     // Sin almacenamiento (modo privado): igual se aplica en esta visita.
   }
-  window.dispatchEvent(new Event("agenda-med-tema"));
-  if (p !== "auto") document.documentElement.setAttribute("data-theme", p === "oscuro" ? "dark" : "light");
+  const aplicar = () => {
+    window.dispatchEvent(new Event("agenda-med-tema"));
+    if (p !== "auto") document.documentElement.setAttribute("data-theme", p === "oscuro" ? "dark" : "light");
+  };
+  const sinMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (document.startViewTransition && !sinMovimiento) document.startViewTransition(aplicar);
+  else aplicar();
 }

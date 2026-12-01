@@ -14,6 +14,7 @@ import {
   sumarDias,
 } from "@/lib/fechas";
 import { createClient } from "@/lib/supabase/server";
+import { ADELANTE } from "@/components/transicion";
 
 export function urlAgenda(vista: VistaAgenda, dia: string) {
   return `/agenda?vista=${vista}&dia=${dia}`;
@@ -43,7 +44,7 @@ function FilaCita({ c, compacta = false }: { c: CitaLista; compacta?: boolean })
   const esControl = c.controles.length > 0;
   return (
     <li>
-      <Link
+      <Link transitionTypes={ADELANTE}
         href={`/agenda/${c.id}`}
         className={`flex items-center gap-3 px-4 ${compacta ? "py-2.5" : "py-3.5"} transition hover:bg-slate-50 active:bg-slate-100 ${
           inactiva ? "opacity-60" : ""
@@ -134,12 +135,12 @@ export async function VistaDia({ fecha, hoy }: { fecha: string; hoy: string }) {
         ) : !citas?.length ? (
           <div className="rounded-2xl border border-dashed border-slate-300 bg-superficie px-6 py-10 text-center">
             <p className="font-semibold text-slate-900">No hay citas este día</p>
-            <Link href={`/agenda/nueva?fecha=${fecha}`} className={`${clasesBotonSecundario} mt-4`}>
+            <Link transitionTypes={ADELANTE} href={`/agenda/nueva?fecha=${fecha}`} className={`${clasesBotonSecundario} mt-4`}>
               Agendar una cita
             </Link>
           </div>
         ) : (
-          <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-superficie shadow-sm">
+          <ul className="escalonado divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-superficie shadow-sm">
             {citas.map((c) => (
               <FilaCita key={c.id} c={c} />
             ))}
@@ -187,7 +188,7 @@ export async function VistaSemana({ fecha, hoy }: { fecha: string; hoy: string }
               <span className="text-xs text-slate-500">{activas ? `${activas} ${activas === 1 ? "cita" : "citas"}` : ""}</span>
             </Link>
             {lista.length ? (
-              <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-superficie shadow-sm">
+              <ul className="escalonado divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-superficie shadow-sm">
                 {lista.map((c) => (
                   <FilaCita key={c.id} c={c} compacta />
                 ))}

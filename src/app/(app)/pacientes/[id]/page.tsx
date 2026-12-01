@@ -11,6 +11,7 @@ import { createClient } from "@/lib/supabase/server";
 import { agregarNota, eliminarPaciente, guardarFichaClinica } from "../actions";
 import { BotonEliminarPaciente, FormularioFicha, FormularioNota } from "./formularios-clinicos";
 import { SeccionAgenda } from "./seccion-agenda";
+import { ADELANTE, ATRAS, TransicionPagina } from "@/components/transicion";
 
 export const metadata: Metadata = { title: "Paciente" };
 
@@ -91,9 +92,9 @@ async function DetallePaciente({ params }: { params: PageProps<"/pacientes/[id]"
   const nombre = `${p.nombres} ${p.apellidos}`;
 
   return (
-    <div className="space-y-4">
+    <div className="escalonado space-y-4">
       <div>
-        <Link href="/pacientes" className="text-sm font-medium text-marca-700">
+        <Link transitionTypes={ATRAS} href="/pacientes" className="text-sm font-medium text-marca-700">
           ‹ Pacientes
         </Link>
         <div className="mt-1 flex items-start justify-between gap-3">
@@ -104,7 +105,7 @@ async function DetallePaciente({ params }: { params: PageProps<"/pacientes/[id]"
               {p.fecha_nacimiento && ` · ${calcularEdad(p.fecha_nacimiento)} años`}
             </p>
           </div>
-          <Link href={`/pacientes/${p.id}/editar`} className={`${clasesBotonSecundario} shrink-0 py-2`}>
+          <Link transitionTypes={ADELANTE} href={`/pacientes/${p.id}/editar`} className={`${clasesBotonSecundario} shrink-0 py-2`}>
             Editar
           </Link>
         </div>
@@ -149,7 +150,7 @@ async function DetallePaciente({ params }: { params: PageProps<"/pacientes/[id]"
             <span className="mt-0.5 size-2.5 shrink-0 rounded-full bg-amber-400" aria-hidden="true" />
             <span>
               No recibirá recordatorios.{" "}
-              <Link href={`/pacientes/${p.id}/editar`} className="font-medium text-marca-700 underline-offset-2 hover:underline">
+              <Link transitionTypes={ADELANTE} href={`/pacientes/${p.id}/editar`} className="font-medium text-marca-700 underline-offset-2 hover:underline">
                 Registrar su consentimiento
               </Link>
             </span>
@@ -171,8 +172,12 @@ async function DetallePaciente({ params }: { params: PageProps<"/pacientes/[id]"
 
 export default function PaginaPaciente({ params }: PageProps<"/pacientes/[id]">) {
   return (
-    <Suspense fallback={<Cargando />}>
-      <DetallePaciente params={params} />
-    </Suspense>
+    <TransicionPagina>
+        <div>
+          <Suspense fallback={<Cargando />}>
+        <DetallePaciente params={params} />
+      </Suspense>
+        </div>
+    </TransicionPagina>
   );
 }

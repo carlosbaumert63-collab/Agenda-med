@@ -104,3 +104,138 @@ select,
 textarea {
   font-size: 16px;
 }
+
+/* ------------------------------------------------------------------------
+ * Animaciones
+ * ---------------------------------------------------------------------- */
+
+:root {
+  --curva-suave: cubic-bezier(0.2, 0.8, 0.2, 1);
+  interpolate-size: allow-keywords;
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes desvanecer {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes deslizar {
+  from {
+    translate: var(--desplazamiento) 0;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+
+/* Contenido que llega: sube y aparece, un elemento tras otro. */
+.aparecer {
+  animation: aparecer 280ms var(--curva-suave) both;
+}
+.escalonado > * {
+  animation: aparecer 300ms var(--curva-suave) both;
+}
+.escalonado > *:nth-child(2) { animation-delay: 35ms; }
+.escalonado > *:nth-child(3) { animation-delay: 70ms; }
+.escalonado > *:nth-child(4) { animation-delay: 105ms; }
+.escalonado > *:nth-child(5) { animation-delay: 140ms; }
+.escalonado > *:nth-child(6) { animation-delay: 175ms; }
+.escalonado > *:nth-child(n + 7) { animation-delay: 210ms; }
+
+/* Paneles plegables (<details>) que se abren con suavidad. */
+details::details-content {
+  block-size: 0;
+  overflow-y: clip;
+  transition:
+    content-visibility 260ms allow-discrete,
+    block-size 260ms var(--curva-suave);
+}
+details[open]::details-content {
+  block-size: auto;
+}
+
+/* Transiciones entre pantallas (React <ViewTransition> + View Transitions API). */
+::view-transition-old(.nav-adelante) {
+  --desplazamiento: -60px;
+  animation:
+    140ms ease-in both desvanecer reverse,
+    340ms var(--curva-suave) both deslizar reverse;
+}
+::view-transition-new(.nav-adelante) {
+  --desplazamiento: 60px;
+  animation:
+    220ms ease-out 90ms both desvanecer,
+    340ms var(--curva-suave) both deslizar;
+}
+::view-transition-old(.nav-atras) {
+  --desplazamiento: 60px;
+  animation:
+    140ms ease-in both desvanecer reverse,
+    340ms var(--curva-suave) both deslizar reverse;
+}
+::view-transition-new(.nav-atras) {
+  --desplazamiento: -60px;
+  animation:
+    220ms ease-out 90ms both desvanecer,
+    340ms var(--curva-suave) both deslizar;
+}
+::view-transition-old(.nav-pestana) {
+  animation: 120ms ease-in both desvanecer reverse;
+}
+::view-transition-new(.nav-pestana) {
+  animation: 200ms ease-out 60ms both desvanecer;
+}
+
+/* El encabezado y las pestañas quedan quietos mientras cambia el contenido. */
+::view-transition-group(encabezado),
+::view-transition-group(pestanas) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(encabezado),
+::view-transition-old(pestanas) {
+  display: none;
+}
+::view-transition-new(encabezado),
+::view-transition-new(pestanas) {
+  animation: none;
+}
+
+/* Cambio de tema: fundido de toda la pantalla. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 280ms;
+}
+
+/* Respeta «Reducir movimiento» del teléfono o computador. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+  .aparecer,
+  .escalonado > * {
+    animation: none !important;
+  }
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+  }
+}

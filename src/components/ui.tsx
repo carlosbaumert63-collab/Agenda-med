@@ -1,11 +1,11 @@
 import type { ComponentProps, ReactNode } from "react";
 
 export const clasesBoton =
-  "inline-flex items-center justify-center gap-2 rounded-xl bg-marca-600 px-4 py-3 text-base font-semibold text-white shadow-sm transition hover:brightness-110 active:brightness-95 disabled:opacity-60";
+  "inline-flex items-center justify-center gap-2 rounded-xl bg-marca-600 px-4 py-3 text-base font-semibold text-white shadow-sm transition hover:brightness-110 active:scale-[0.97] active:brightness-95 disabled:opacity-60";
 export const clasesBotonSecundario =
-  "inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-superficie px-4 py-3 text-base font-semibold text-slate-800 transition hover:bg-slate-50 active:bg-slate-100 disabled:opacity-60";
+  "inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-superficie px-4 py-3 text-base font-semibold text-slate-800 transition hover:bg-slate-50 active:scale-[0.97] active:bg-slate-100 disabled:opacity-60";
 export const clasesBotonPeligro =
-  "inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-superficie px-4 py-3 text-base font-semibold text-red-700 transition hover:bg-red-50 active:bg-red-100 disabled:opacity-60";
+  "inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-superficie px-4 py-3 text-base font-semibold text-red-700 transition hover:bg-red-50 active:scale-[0.97] active:bg-red-100 disabled:opacity-60";
 
 const clasesInput =
   "block w-full rounded-xl border border-slate-300 bg-superficie px-3.5 py-3 text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-marca-500 focus:ring-4 focus:ring-marca-100 aria-[invalid=true]:border-red-400 aria-[invalid=true]:ring-red-100";
@@ -108,7 +108,7 @@ export function Aviso({ tipo, children }: { tipo: "error" | "ok" | "info"; child
     info: "border-marca-200 bg-marca-50 text-marca-800",
   }[tipo];
   return (
-    <div role={tipo === "error" ? "alert" : "status"} className={`rounded-xl border px-4 py-3 text-sm ${estilos}`}>
+    <div role={tipo === "error" ? "alert" : "status"} className={`aparecer rounded-xl border px-4 py-3 text-sm ${estilos}`}>
       {children}
     </div>
   );

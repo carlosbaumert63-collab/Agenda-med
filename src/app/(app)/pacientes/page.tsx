@@ -7,6 +7,7 @@ import { calcularEdad } from "@/lib/fechas";
 import { formatearRut } from "@/lib/rut";
 import { obtenerSesion } from "@/lib/sesion";
 import { createClient } from "@/lib/supabase/server";
+import { ADELANTE, TransicionPagina } from "@/components/transicion";
 
 export const metadata: Metadata = { title: "Pacientes" };
 
@@ -37,7 +38,7 @@ async function ListaPacientes({ q }: { q: string }) {
       <div className="rounded-2xl border border-dashed border-slate-300 bg-superficie px-6 py-12 text-center">
         <p className="font-semibold text-slate-900">Aún no hay pacientes</p>
         <p className="mt-1 text-sm text-slate-500">Registra el primero para empezar a usar la agenda.</p>
-        <Link href="/pacientes/nuevo" className={`${clasesBoton} mt-5`}>
+        <Link transitionTypes={ADELANTE} href="/pacientes/nuevo" className={`${clasesBoton} mt-5`}>
           Registrar paciente
         </Link>
       </div>
@@ -46,10 +47,10 @@ async function ListaPacientes({ q }: { q: string }) {
 
   return (
     <div className="space-y-2">
-      <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-superficie shadow-sm">
+      <ul className="escalonado divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-superficie shadow-sm">
         {pacientes.map((p) => (
           <li key={p.id}>
-            <Link
+            <Link transitionTypes={ADELANTE}
               href={`/pacientes/${p.id}`}
               className="flex items-center gap-3 px-4 py-3.5 transition hover:bg-slate-50 active:bg-slate-100"
             >
@@ -126,19 +127,21 @@ async function Resultados({ searchParams }: { searchParams: PageProps<"/paciente
 
 export default function PaginaPacientes({ searchParams }: PageProps<"/pacientes">) {
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Pacientes</h1>
-        <Link href="/pacientes/nuevo" className={`${clasesBoton} py-2.5`}>
-          <span aria-hidden="true" className="text-lg leading-none">
-            +
-          </span>
-          Nuevo
-        </Link>
+    <TransicionPagina>
+      <div className="escalonado space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Pacientes</h1>
+          <Link transitionTypes={ADELANTE} href="/pacientes/nuevo" className={`${clasesBoton} py-2.5`}>
+            <span aria-hidden="true" className="text-lg leading-none">
+              +
+            </span>
+            Nuevo
+          </Link>
+        </div>
+        <Suspense fallback={<Cargando />}>
+          <Resultados searchParams={searchParams} />
+        </Suspense>
       </div>
-      <Suspense fallback={<Cargando />}>
-        <Resultados searchParams={searchParams} />
-      </Suspense>
-    </div>
+    </TransicionPagina>
   );
 }

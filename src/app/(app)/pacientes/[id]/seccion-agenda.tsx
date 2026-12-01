@@ -14,6 +14,7 @@ import {
 import { createClient } from "@/lib/supabase/server";
 import { cancelarControl, guardarControl } from "../../controles/actions";
 import { FormularioControl } from "../../controles/formulario-control";
+import { ADELANTE } from "@/components/transicion";
 
 function cuandoFalta(fecha: string, hoy: string) {
   const dias = diasEntre(hoy, fecha);
@@ -69,7 +70,7 @@ export async function SeccionAgenda({
             <div className="space-y-4">
               <div className={`rounded-xl p-3.5 ${atrasado ? "bg-red-50" : "bg-marca-50"}`}>
                 {agendado && control.cita ? (
-                  <Link href={`/agenda/${control.cita.id}`} className="block">
+                  <Link transitionTypes={ADELANTE} href={`/agenda/${control.cita.id}`} className="block">
                     <span className="block text-xs font-semibold uppercase tracking-wide text-marca-700">
                       Hora agendada · {cuandoFalta(fechaEnChile(control.cita.inicio), hoy)}
                     </span>
@@ -104,7 +105,7 @@ export async function SeccionAgenda({
               </div>
 
               {!agendado && (
-                <Link
+                <Link transitionTypes={ADELANTE}
                   href={`/agenda/nueva?paciente=${pacienteId}&control=${control.id}&fecha=${fechaParaAgendar}`}
                   className={`${clasesBoton} w-full`}
                 >
@@ -160,7 +161,7 @@ export async function SeccionAgenda({
       <Tarjeta
         titulo="Citas"
         accion={
-          <Link href={`/agenda/nueva?paciente=${pacienteId}`} className={`${clasesBotonSecundario} py-1.5 text-sm`}>
+          <Link transitionTypes={ADELANTE} href={`/agenda/nueva?paciente=${pacienteId}`} className={`${clasesBotonSecundario} py-1.5 text-sm`}>
             + Agendar
           </Link>
         }
@@ -172,7 +173,7 @@ export async function SeccionAgenda({
               const fecha = fechaEnChile(c.inicio);
               return (
                 <li key={c.id}>
-                  <Link
+                  <Link transitionTypes={ADELANTE}
                     href={`/agenda/${c.id}`}
                     className="flex items-center gap-3 rounded-lg px-1 py-2.5 hover:bg-slate-50"
                   >
