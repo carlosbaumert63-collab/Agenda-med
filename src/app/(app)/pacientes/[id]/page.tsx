@@ -12,6 +12,7 @@ import { agregarNota, eliminarPaciente, guardarFichaClinica } from "../actions";
 import { BotonEliminarPaciente, FormularioFicha, FormularioNota } from "./formularios-clinicos";
 import { SeccionAgenda } from "./seccion-agenda";
 import { CuentaPaciente } from "./cuenta-paciente";
+import { SeccionRecetas } from "./seccion-recetas";
 import { ADELANTE, ATRAS, TransicionPagina } from "@/components/transicion";
 
 export const metadata: Metadata = { title: "Paciente" };
@@ -163,6 +164,7 @@ async function DetallePaciente({ params }: { params: PageProps<"/pacientes/[id]"
 
       {sesion.esMedico && (
         <>
+          <SeccionRecetas pacienteId={p.id} />
           <SeccionClinica pacienteId={p.id} nombre={nombre} />
           <div className="flex justify-end pt-2">
             <BotonEliminarPaciente accion={eliminarPaciente.bind(null, p.id)} nombre={nombre} />

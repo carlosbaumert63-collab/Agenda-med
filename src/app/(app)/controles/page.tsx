@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Cargando } from "@/components/ui";
 import { diasEntre, fechaEnChile, formatearFecha, horaEnChile, hoyEnChile } from "@/lib/fechas";
+import { leerItems } from "@/lib/medicamentos";
 import { obtenerSesion } from "@/lib/sesion";
 import { createClient } from "@/lib/supabase/server";
 import { ADELANTE, TransicionPagina } from "@/components/transicion";
@@ -17,8 +18,56 @@ function etiquetaPlazo(fecha: string, hoy: string) {
   return { texto: `En ${Math.round(dias / 30)} ${Math.round(dias / 30) === 1 ? "mes" : "meses"}`, clases: "bg-slate-100 text-slate-600" };
 }
 
+async function RecetasPorVencer({ hoy }: { hoy: string }) {
+  const supabase = await createClient();
+  const { data: recetas } = await supabase.rpc("recetas_por_vencer", { p_dias: 30 });
+  if (!recetas?.length) return null;
+  return (
+    <section className="space-y-2" aria-labelledby="recetas-por-vencer">
+      <h2 id="recetas-por-vencer" className="flex items-baseline justify-between px-1">
+        <span className="text-base font-semibold text-slate-900">Recetas por vencer</span>
+        <span className="text-sm text-slate-500">{recetas.length}</span>
+      </h2>
+      <ul className="escalonado divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-superficie shadow-sm">
+        {recetas.map((r) => {
+          const dias = diasEntre(hoy, r.vence_el);
+          const etiqueta =
+            dias < 0
+              ? { texto: `Venció hace ${-dias} ${dias === -1 ? "día" : "días"}`, clases: "bg-red-50 text-red-700" }
+              : dias === 0
+                ? { texto: "Vence hoy", clases: "bg-red-50 text-red-700" }
+                : { texto: `Vence en ${dias} ${dias === 1 ? "día" : "días"}`, clases: "bg-amber-50 text-amber-800" };
+          return (
+            <li key={r.receta_id} className="flex items-center gap-3 px-4 py-3.5">
+              <Link transitionTypes={ADELANTE} href={`/recetas/${r.receta_id}`} className="min-w-0 flex-1">
+                <span className="block truncate font-semibold text-slate-900">{r.paciente_nombre}</span>
+                <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-sm text-slate-500">
+                  <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${etiqueta.clases}`}>{etiqueta.texto}</span>
+                  {formatearFecha(r.vence_el)}
+                </span>
+                <span className="mt-1 block truncate text-sm text-slate-500">
+                  {leerItems(r.medicamentos)
+                    .map((i) => i.medicamento)
+                    .join(" · ")}
+                </span>
+              </Link>
+              <Link
+                transitionTypes={ADELANTE}
+                href={`/pacientes/${r.paciente_id}/recetas/nueva?desde=${r.receta_id}`}
+                className="shrink-0 rounded-lg bg-marca-50 px-3 py-2 text-sm font-semibold text-marca-700 hover:bg-marca-100"
+              >
+                Renovar
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 async function ListaControles() {
-  await obtenerSesion();
+  const sesion = await obtenerSesion();
   const hoy = hoyEnChile();
   const supabase = await createClient();
   const { data: controles, error } = await supabase
@@ -29,6 +78,7 @@ async function ListaControles() {
     .in("estado", ["pendiente", "agendado"])
     .order("fecha_objetivo")
     .limit(300);
+  const recetas = sesion.esMedico ? <RecetasPorVencer hoy={hoy} /> : null;
 
   if (error) {
     return <p className="py-10 text-center text-red-700">No se pudo cargar la lista. Intenta de nuevo.</p>;
@@ -39,17 +89,21 @@ async function ListaControles() {
 
   if (!porAgendar.length && !agendados.length) {
     return (
-      <div className="rounded-2xl border border-dashed border-slate-300 bg-superficie px-6 py-12 text-center">
-        <p className="font-semibold text-slate-900">No hay controles pendientes</p>
-        <p className="mt-1 text-sm text-slate-500">
-          Indica el próximo control desde la ficha de cada paciente (por ejemplo, «en 3 meses»).
-        </p>
-      </div>
+      <>
+        {recetas}
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-superficie px-6 py-12 text-center">
+          <p className="font-semibold text-slate-900">No hay controles pendientes</p>
+          <p className="mt-1 text-sm text-slate-500">
+            Indica el próximo control desde la ficha de cada paciente (por ejemplo, «en 3 meses»).
+          </p>
+        </div>
+      </>
     );
   }
 
   return (
     <>
+      {recetas}
       <section className="space-y-2" aria-labelledby="por-agendar">
         <h2 id="por-agendar" className="flex items-baseline justify-between px-1">
           <span className="text-base font-semibold text-slate-900">Por agendar hora</span>
@@ -141,7 +195,7 @@ export default function PaginaControles() {
       <div className="escalonado space-y-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">Controles</h1>
-          <p className="text-sm text-slate-500">Pacientes que deben volver y si ya tienen hora.</p>
+          <p className="text-sm text-slate-500">Pacientes que deben volver, si ya tienen hora y recetas crónicas por vencer.</p>
         </div>
         <Suspense fallback={<Cargando />}>
           <ListaControles />

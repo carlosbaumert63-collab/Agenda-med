@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { hoyEnChile, sumarDias } from "@/lib/fechas";
 import { erroresDe, valoresDe, type EstadoFormulario } from "@/lib/formularios";
 import { ESPECIALIDADES, PREVISIONES_ATENCION } from "@/lib/portal";
+import { normalizarRut } from "@/lib/rut";
 import { componerRecordatorio } from "@/lib/recordatorios/plantilla";
 import { correoConfigurado, enviarCorreo } from "@/lib/recordatorios/resend";
 
@@ -189,4 +190,79 @@ export async function guardarPerfilBuscador(
     ok: datos.data.visible_en_buscador ? "Guardado. Ya apareces en el buscador." : "Guardado. No apareces en el buscador.",
     valores,
   };
+}
+
+const esquemaDatosReceta = z.object({
+  medico_rut: z
+    .string()
+    .trim()
+    .transform((v, ctx) => {
+      if (!v) return null;
+      const rut = normalizarRut(v);
+      if (!rut) {
+        ctx.addIssue({ code: "custom", message: "RUT no válido. Revisa el número y el dígito verificador." });
+        return z.NEVER;
+      }
+      return rut;
+    }),
+  medico_registro: z
+    .string()
+    .trim()
+    .max(30, "Máximo 30 caracteres")
+    .transform((v) => (v ? v : null)),
+  tamano_receta: z.enum(["carta", "media_carta"], { message: "Elige el tamaño" }),
+});
+
+export async function guardarDatosReceta(
+  _previo: EstadoFormulario,
+  formData: FormData,
+): Promise<EstadoFormulario> {
+  const sesion = await obtenerSesionMedico();
+  const valores = valoresDe(formData);
+  const datos = esquemaDatosReceta.safeParse(Object.fromEntries(formData));
+  if (!datos.success) return { errores: erroresDe(datos.error), valores };
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("consultas").update(datos.data).eq("id", sesion.consulta.id);
+  if (error) return { error: ERROR_GENERICO, valores };
+  refresh();
+  return { ok: "Datos guardados.", valores };
+}
+
+const MAXIMO_FIRMA = 1024 * 1024;
+
+function tipoDeImagen(bytes: Uint8Array): "image/png" | "image/jpeg" | null {
+  if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return "image/png";
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "image/jpeg";
+  return null;
+}
+
+export async function subirFirma(_previo: EstadoFormulario, formData: FormData): Promise<EstadoFormulario> {
+  const sesion = await obtenerSesionMedico();
+  const archivo = formData.get("firma");
+  if (!(archivo instanceof File) || archivo.size === 0) return { errores: { firma: "Elige una imagen" } };
+  if (archivo.size > MAXIMO_FIRMA) return { errores: { firma: "La imagen pesa más de 1 MB. Usa una más liviana." } };
+  const bytes = new Uint8Array(await archivo.arrayBuffer());
+  const tipo = tipoDeImagen(bytes);
+  if (!tipo) return { errores: { firma: "Usa una imagen PNG o JPG." } };
+
+  const supabase = await createClient();
+  const { error } = await supabase.storage
+    .from("firmas")
+    .upload(`${sesion.consulta.id}/firma`, bytes, { upsert: true, contentType: tipo, cacheControl: "60" });
+  if (error) return { error: "No se pudo subir la imagen. Intenta de nuevo." };
+  await supabase
+    .from("consultas")
+    .update({ firma_actualizada_at: new Date().toISOString() })
+    .eq("id", sesion.consulta.id);
+  refresh();
+  return { ok: "Firma guardada." };
+}
+
+export async function quitarFirma() {
+  const sesion = await obtenerSesionMedico();
+  const supabase = await createClient();
+  await supabase.storage.from("firmas").remove([`${sesion.consulta.id}/firma`]);
+  await supabase.from("consultas").update({ firma_actualizada_at: null }).eq("id", sesion.consulta.id);
+  refresh();
 }

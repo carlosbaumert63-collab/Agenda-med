@@ -11,8 +11,12 @@ import {
   FormularioCorreoPrueba,
   FormularioDatosConsulta,
   FormularioInvitacion,
+  FormularioDatosReceta,
+  FormularioFirma,
   FormularioPerfilBuscador,
 } from "./formularios";
+import Link from "next/link";
+import { quitarFirma } from "./actions";
 import { ESPECIALIDADES, PREVISIONES_ATENCION } from "@/lib/portal";
 import { BotonConfirmar } from "@/components/boton-confirmar";
 import { TransicionPagina } from "@/components/transicion";
@@ -33,7 +37,7 @@ async function ContenidoConsulta() {
     supabase
       .from("consultas")
       .select(
-        "nombre, telefono, direccion, email_contacto, recordatorios_activos, visible_en_buscador, especialidad, comuna, previsiones, valor_consulta",
+        "nombre, telefono, direccion, email_contacto, recordatorios_activos, visible_en_buscador, especialidad, comuna, previsiones, valor_consulta, medico_rut, medico_registro, tamano_receta, firma_actualizada_at",
       )
       .eq("id", sesion.consulta.id)
       .single(),
@@ -51,6 +55,9 @@ async function ContenidoConsulta() {
     urlRegistro(),
   ]);
   const servicioListo = correoConfigurado();
+  const { data: firma } = consulta?.firma_actualizada_at
+    ? await supabase.storage.from("firmas").createSignedUrl(`${sesion.consulta.id}/firma`, 600)
+    : { data: null };
 
   return (
     <>
@@ -67,6 +74,35 @@ async function ContenidoConsulta() {
           />
         )}
       </Tarjeta>
+
+      <div id="datos-receta" className="scroll-mt-24">
+        <Tarjeta titulo="Datos para recetas">
+          {consulta && <FormularioDatosReceta datos={consulta} />}
+          <div className="mt-5 space-y-3 border-t border-slate-100 pt-4">
+            {firma?.signedUrl && (
+              <div className="flex items-end justify-between gap-3">
+                <div className="rounded-xl border border-slate-200 bg-white p-2">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={firma.signedUrl} alt="Tu firma y timbre" className="h-16 w-auto max-w-[220px] object-contain" />
+                </div>
+                <BotonConfirmar accion={quitarFirma} pregunta="¿Quitar la imagen de tu firma? Las recetas saldrán con la línea para firmar a mano.">
+                  Quitar firma
+                </BotonConfirmar>
+              </div>
+            )}
+            <FormularioFirma hayFirma={Boolean(firma?.signedUrl)} />
+            <p className="text-sm text-slate-500">
+              Al hacer una receta eliges si incluir esta imagen. Una firma escaneada no es firma electrónica avanzada:
+              alguna farmacia podría pedir la receta firmada a mano.
+            </p>
+          </div>
+          <div className="mt-4 border-t border-slate-100 pt-4">
+            <Link href="/consulta/plantillas" className="text-sm font-semibold text-marca-700 underline-offset-2 hover:underline">
+              Plantillas de exámenes por medicamento ›
+            </Link>
+          </div>
+        </Tarjeta>
+      </div>
 
       <Tarjeta titulo="Recordatorios por correo">
         <div className="space-y-4">

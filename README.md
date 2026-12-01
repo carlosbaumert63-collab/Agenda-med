@@ -15,12 +15,31 @@ Cada push a la rama principal del repositorio se publica automáticamente.
 | --- | --- | --- |
 | 1 | Login, roles médico/secretaria, fichas de pacientes | ✅ |
 | 2 | Agenda de citas y controles (fecha aproximada o exacta) | ✅ |
-| 3 | Recetas crónicas, exámenes por tratamiento, receta PDF (Chile) | Pendiente |
+| 3 | Recetas crónicas, exámenes por tratamiento, receta PDF (Chile) | ✅ |
 | 4 | Recordatorio automático por correo antes de cada control (Resend) | ✅ (modo prueba de Resend) |
 | 5 | Publicación en Vercel e instalación en el teléfono | ✅ |
 | — | Portal de pacientes: buscador de médicos y solicitudes de hora | 🧪 Versión de prueba |
 
 ## Qué hace la app
+
+### Recetas (fase 3, solo médico)
+
+- **Receta simple chilena en PDF** (media carta o carta): datos del médico (RUT y
+  N° de registro de la Superintendencia de Salud), paciente (RUT y edad),
+  diagnóstico opcional, «Rp.» con medicamento, indicación y cantidad, y línea de
+  firma. Opcionalmente incluye la imagen de firma y timbre (Consulta → Datos
+  para recetas; se guarda en un bucket privado de Supabase Storage).
+- Lista de medicamentos reumatológicos frecuentes con indicación sugerida
+  (los «__» marcan lo que falta completar); se puede escribir cualquier otro.
+- Ver, compartir (WhatsApp, correo) y **renovar** (nueva receta igual) o
+  **anular** (el PDF queda marcado «ANULADA»). Las recetas no se editan ni se
+  borran.
+- **Recetas crónicas** con vigencia (1 a 12 meses). En *Controles* aparece
+  «Recetas por vencer» (30 días antes) con botón para renovar.
+- **Plantillas de exámenes por medicamento** (Consulta → Plantillas), con
+  sugerencias iniciales editables. En cada receta se sugieren los exámenes y se
+  pueden sumar al próximo control (y por lo tanto al correo de recordatorio).
+- La secretaria no ve recetas, plantillas ni la firma.
 
 ### Portal de pacientes (versión de prueba)
 

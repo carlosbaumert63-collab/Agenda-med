@@ -90,6 +90,11 @@ function formato(fecha: string, opciones: Intl.DateTimeFormatOptions): string {
   return new Intl.DateTimeFormat("es-CL", { ...opciones, timeZone: "UTC" }).format(aFecha(fecha));
 }
 
+/** "2026-03-15" -> "15 de marzo de 2026" */
+export function formatearFechaCompleta(fecha: string): string {
+  return formato(fecha, { day: "numeric", month: "long", year: "numeric" });
+}
+
 /** "2026-03-15" -> "15 mar 2026" */
 export function formatearFecha(fecha: string): string {
   return formato(fecha, { day: "numeric", month: "short", year: "numeric" });

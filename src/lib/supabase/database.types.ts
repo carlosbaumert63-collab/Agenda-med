@@ -73,10 +73,14 @@ export type Database = {
           direccion: string | null
           email_contacto: string | null
           especialidad: string | null
+          firma_actualizada_at: string | null
           id: string
+          medico_registro: string | null
+          medico_rut: string | null
           nombre: string
           previsiones: string[]
           recordatorios_activos: boolean
+          tamano_receta: string
           telefono: string | null
           valor_consulta: number | null
           visible_en_buscador: boolean
@@ -87,10 +91,14 @@ export type Database = {
           direccion?: string | null
           email_contacto?: string | null
           especialidad?: string | null
+          firma_actualizada_at?: string | null
           id?: string
+          medico_registro?: string | null
+          medico_rut?: string | null
           nombre: string
           previsiones?: string[]
           recordatorios_activos?: boolean
+          tamano_receta?: string
           telefono?: string | null
           valor_consulta?: number | null
           visible_en_buscador?: boolean
@@ -101,10 +109,14 @@ export type Database = {
           direccion?: string | null
           email_contacto?: string | null
           especialidad?: string | null
+          firma_actualizada_at?: string | null
           id?: string
+          medico_registro?: string | null
+          medico_rut?: string | null
           nombre?: string
           previsiones?: string[]
           recordatorios_activos?: boolean
+          tamano_receta?: string
           telefono?: string | null
           valor_consulta?: number | null
           visible_en_buscador?: boolean
@@ -511,6 +523,92 @@ export type Database = {
           },
         ]
       }
+      plantillas_examenes: {
+        Row: {
+          cada_meses: number
+          consulta_id: string
+          created_at: string
+          examenes: string
+          id: string
+          medicamento: string
+        }
+        Insert: {
+          cada_meses?: number
+          consulta_id?: string
+          created_at?: string
+          examenes: string
+          id?: string
+          medicamento: string
+        }
+        Update: {
+          cada_meses?: number
+          consulta_id?: string
+          created_at?: string
+          examenes?: string
+          id?: string
+          medicamento?: string
+        }
+        Relationships: []
+      }
+      recetas: {
+        Row: {
+          anulada_at: string | null
+          con_firma: boolean
+          consulta_id: string
+          created_at: string
+          created_by: string | null
+          cronica: boolean
+          diagnostico: string | null
+          fecha: string
+          id: string
+          indicaciones: string | null
+          medicamentos: Json
+          paciente_id: string
+          vence_el: string | null
+          vigencia_meses: number | null
+        }
+        Insert: {
+          anulada_at?: string | null
+          con_firma?: boolean
+          consulta_id?: string
+          created_at?: string
+          created_by?: string | null
+          cronica?: boolean
+          diagnostico?: string | null
+          fecha?: string
+          id?: string
+          indicaciones?: string | null
+          medicamentos: Json
+          paciente_id: string
+          vence_el?: never
+          vigencia_meses?: number | null
+        }
+        Update: {
+          anulada_at?: string | null
+          con_firma?: boolean
+          consulta_id?: string
+          created_at?: string
+          created_by?: string | null
+          cronica?: boolean
+          diagnostico?: string | null
+          fecha?: string
+          id?: string
+          indicaciones?: string | null
+          medicamentos?: Json
+          paciente_id?: string
+          vence_el?: never
+          vigencia_meses?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recetas_paciente_id_consulta_id_fkey"
+            columns: ["paciente_id", "consulta_id"]
+            isOneToOne: false
+            referencedRelation: "pacientes"
+            referencedColumns: ["id", "consulta_id"]
+          },
+        ]
+      }
       recordatorios: {
         Row: {
           consulta_id: string
@@ -710,6 +808,17 @@ export type Database = {
       rechazar_solicitud: {
         Args: { p_respuesta: string | null; p_solicitud: string }
         Returns: undefined
+      }
+      recetas_por_vencer: {
+        Args: { p_dias?: number }
+        Returns: {
+          fecha: string
+          medicamentos: Json
+          paciente_id: string
+          paciente_nombre: string
+          receta_id: string
+          vence_el: string
+        }[]
       }
       recordatorios_pendientes: {
         Args: { p_token: string }

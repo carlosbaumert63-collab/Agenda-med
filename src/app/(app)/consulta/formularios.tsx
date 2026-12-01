@@ -4,7 +4,15 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { BotonEnviar } from "@/components/boton-enviar";
 import { Aviso, CampoSelect, CampoTexto, clasesBotonSecundario } from "@/components/ui";
 import { estadoInicial } from "@/lib/formularios";
-import { enviarCorreoPrueba, guardarConsulta, guardarPerfilBuscador, invitarSecretaria } from "./actions";
+import {
+  enviarCorreoPrueba,
+  guardarConsulta,
+  guardarDatosReceta,
+  guardarPerfilBuscador,
+  invitarSecretaria,
+  subirFirma,
+} from "./actions";
+import { formatearRut } from "@/lib/rut";
 
 export function FormularioDatosConsulta({
   consulta,
@@ -300,6 +308,99 @@ export function FormularioPerfilBuscador({
         )}
         <BotonEnviar>Guardar</BotonEnviar>
       </div>
+    </form>
+  );
+}
+
+export function FormularioDatosReceta({
+  datos,
+}: {
+  datos: { medico_rut: string | null; medico_registro: string | null; tamano_receta: string };
+}) {
+  const [estado, enviar] = useActionState(guardarDatosReceta, estadoInicial);
+  const v = estado.valores;
+  const e = estado.errores ?? {};
+  const tamano = v?.tamano_receta ?? datos.tamano_receta;
+  return (
+    <form action={enviar} className="space-y-4" noValidate>
+      {estado.error && <Aviso tipo="error">{estado.error}</Aviso>}
+      <div className="grid gap-4 sm:grid-cols-2">
+        <CampoTexto
+          label="Tu RUT"
+          name="medico_rut"
+          autoComplete="off"
+          placeholder="12.345.678-5"
+          defaultValue={v?.medico_rut ?? (datos.medico_rut ? formatearRut(datos.medico_rut) : "")}
+          error={e.medico_rut}
+        />
+        <CampoTexto
+          label="N° de registro (Superintendencia de Salud)"
+          name="medico_registro"
+          autoComplete="off"
+          inputMode="numeric"
+          placeholder="Ej: 123456"
+          defaultValue={v?.medico_registro ?? datos.medico_registro ?? ""}
+          error={e.medico_registro}
+        />
+      </div>
+      <fieldset>
+        <legend className="mb-1.5 block text-sm font-medium text-slate-700">Tamaño de la hoja</legend>
+        <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1">
+          {[
+            ["media_carta", "Media carta"],
+            ["carta", "Carta"],
+          ].map(([valor, texto]) => (
+            <label
+              key={valor}
+              className="cursor-pointer rounded-lg px-2 py-2.5 text-center text-sm font-semibold text-slate-600 transition has-checked:bg-superficie has-checked:text-marca-700 has-checked:shadow-sm has-focus-visible:ring-2 has-focus-visible:ring-marca-500"
+            >
+              <input type="radio" name="tamano_receta" value={valor} defaultChecked={tamano === valor} className="sr-only" />
+              {texto}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <div className="flex items-center justify-end gap-3">
+        {estado.ok && (
+          <span role="status" className="text-sm font-medium text-emerald-700">
+            {estado.ok}
+          </span>
+        )}
+        <BotonEnviar>Guardar</BotonEnviar>
+      </div>
+    </form>
+  );
+}
+
+export function FormularioFirma({ hayFirma }: { hayFirma: boolean }) {
+  const [estado, enviar] = useActionState(subirFirma, estadoInicial);
+  return (
+    <form action={enviar} className="space-y-3" noValidate>
+      {estado.error && <Aviso tipo="error">{estado.error}</Aviso>}
+      {estado.ok && <Aviso tipo="ok">{estado.ok}</Aviso>}
+      <div className="space-y-1.5">
+        <label htmlFor="campo-firma" className="block text-sm font-medium text-slate-700">
+          {hayFirma ? "Cambiar imagen de firma y timbre" : "Imagen de firma y timbre"}
+        </label>
+        <input
+          id="campo-firma"
+          name="firma"
+          type="file"
+          accept="image/png,image/jpeg"
+          className="block w-full text-sm text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-marca-50 file:px-3 file:py-2 file:font-semibold file:text-marca-700"
+        />
+        {estado.errores?.firma ? (
+          <p className="text-sm text-red-600">{estado.errores.firma}</p>
+        ) : (
+          <p className="text-sm text-slate-500">
+            PNG o JPG de hasta 1 MB. Mejor con fondo blanco o transparente: firma sobre papel blanco, fotografiada de
+            cerca.
+          </p>
+        )}
+      </div>
+      <BotonEnviar enviando="Subiendo…" className={clasesBotonSecundario}>
+        Subir imagen
+      </BotonEnviar>
     </form>
   );
 }
