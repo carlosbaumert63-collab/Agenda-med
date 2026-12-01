@@ -6,14 +6,20 @@ import { FormularioLogin } from "./formulario-login";
 
 export const metadata: Metadata = { title: "Iniciar sesión" };
 
-const MENSAJES: Record<string, string> = {
+const ERRORES: Record<string, string> = {
   enlace: "El enlace no es válido o ya expiró. Inicia sesión o pide uno nuevo registrándote otra vez.",
 };
 
+const AVISOS: Record<string, string> = {
+  confirmado: "¡Listo! Tu correo quedó confirmado. Ahora inicia sesión con tu correo y contraseña.",
+};
+
 async function AvisoEnlace({ searchParams }: { searchParams: PageProps<"/login">["searchParams"] }) {
-  const { error } = await searchParams;
-  const mensaje = typeof error === "string" ? MENSAJES[error] : undefined;
-  return mensaje ? <Aviso tipo="error">{mensaje}</Aviso> : null;
+  const { error, aviso } = await searchParams;
+  const mensajeError = typeof error === "string" ? ERRORES[error] : undefined;
+  if (mensajeError) return <Aviso tipo="error">{mensajeError}</Aviso>;
+  const mensajeAviso = typeof aviso === "string" ? AVISOS[aviso] : undefined;
+  return mensajeAviso ? <Aviso tipo="ok">{mensajeAviso}</Aviso> : null;
 }
 
 export default function PaginaLogin({ searchParams }: PageProps<"/login">) {

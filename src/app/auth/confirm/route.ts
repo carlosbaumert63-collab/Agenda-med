@@ -9,7 +9,7 @@ function destinoSeguro(next: string | null) {
 
 /**
  * Destino del enlace del correo de confirmación de Supabase.
- * Acepta el formato con token_hash (recomendado) y el formato con code (PKCE).
+ * Acepta el formato con token_hash y el formato con code (PKCE).
  */
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
@@ -19,19 +19,26 @@ export async function GET(request: NextRequest) {
   const destino = destinoSeguro(searchParams.get("next"));
 
   const supabase = await createClient();
-  let ok = false;
+  let resultado: "ok" | "confirmado" | "error" = "error";
 
   if (tokenHash && tipo) {
     const { error } = await supabase.auth.verifyOtp({ type: tipo, token_hash: tokenHash });
-    ok = !error;
+    resultado = error ? "error" : "ok";
   } else if (code) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
-    ok = !error;
+    // Supabase solo entrega un "code" después de confirmar el correo. Si el
+    // intercambio falla es porque el enlace se abrió en otro navegador o
+    // dispositivo: el correo ya quedó confirmado, solo falta iniciar sesión.
+    resultado = error ? "confirmado" : "ok";
   }
 
   const url = request.nextUrl.clone();
   url.search = "";
-  url.pathname = ok ? destino : "/login";
-  if (!ok) url.searchParams.set("error", "enlace");
+  if (resultado === "ok") {
+    url.pathname = destino;
+  } else {
+    url.pathname = "/login";
+    url.searchParams.set(resultado === "confirmado" ? "aviso" : "error", resultado === "confirmado" ? "confirmado" : "enlace");
+  }
   return NextResponse.redirect(url);
 }
