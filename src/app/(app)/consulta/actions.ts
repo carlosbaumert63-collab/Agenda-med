@@ -10,6 +10,7 @@ import { ESPECIALIDADES, PREVISIONES_ATENCION } from "@/lib/portal";
 import { normalizarRut } from "@/lib/rut";
 import { componerRecordatorio } from "@/lib/recordatorios/plantilla";
 import { correoConfigurado, enviarCorreo } from "@/lib/recordatorios/resend";
+import { COLORES_CITA } from "@/lib/colores";
 
 const ERROR_GENERICO = "No se pudo guardar. Revisa tu conexión e intenta de nuevo.";
 const uuid = z.uuid();
@@ -265,4 +266,53 @@ export async function quitarFirma() {
   await supabase.storage.from("firmas").remove([`${sesion.consulta.id}/firma`]);
   await supabase.from("consultas").update({ firma_actualizada_at: null }).eq("id", sesion.consulta.id);
   refresh();
+}
+
+const esquemaPlantilla = z.object({
+  plantilla_examen_fisico: z.string().max(5000, "Máximo 5000 caracteres"),
+});
+
+/** Plantilla que aparece escrita en «Examen físico» al registrar una evolución. */
+export async function guardarPlantillaExamen(
+  _previo: EstadoFormulario,
+  formData: FormData,
+): Promise<EstadoFormulario> {
+  const sesion = await obtenerSesionMedico();
+  const valores = valoresDe(formData);
+  const datos = esquemaPlantilla.safeParse(Object.fromEntries(formData));
+  if (!datos.success) return { errores: erroresDe(datos.error), valores };
+
+  // Vacía = sin plantilla (se guarda "" para no volver a la sugerida).
+  const plantilla = datos.data.plantilla_examen_fisico.replace(/\r\n/g, "\n").replace(/\s+$/, "");
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("consultas")
+    .update({ plantilla_examen_fisico: plantilla })
+    .eq("id", sesion.consulta.id);
+  if (error) return { error: ERROR_GENERICO, valores };
+  refresh();
+  return { ok: plantilla ? "Plantilla guardada." : "Listo: el examen físico quedará en blanco.", valores };
+}
+
+/** Nombres de los colores de la agenda (por ejemplo, verde = «Primera consulta»). */
+export async function guardarColores(_previo: EstadoFormulario, formData: FormData): Promise<EstadoFormulario> {
+  const sesion = await obtenerSesionMedico();
+  const valores = valoresDe(formData);
+  const etiquetas: Record<string, string> = {};
+  const errores: Record<string, string> = {};
+  for (const { clave } of COLORES_CITA) {
+    const texto = String(formData.get(`color_${clave}`) ?? "").trim();
+    if (texto.length > 40) errores[`color_${clave}`] = "Máximo 40 caracteres";
+    else if (texto) etiquetas[clave] = texto;
+  }
+  if (Object.keys(errores).length) return { errores, valores };
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("consultas")
+    .update({ etiquetas_color: etiquetas })
+    .eq("id", sesion.consulta.id);
+  if (error) return { error: ERROR_GENERICO, valores };
+  refresh();
+  return { ok: "Colores guardados.", valores };
 }

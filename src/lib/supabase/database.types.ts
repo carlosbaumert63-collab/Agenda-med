@@ -18,6 +18,7 @@ export type Database = {
     Tables: {
       citas: {
         Row: {
+          color: string | null
           consulta_id: string
           created_at: string
           created_by: string | null
@@ -31,6 +32,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          color?: string | null
           consulta_id?: string
           created_at?: string
           created_by?: string | null
@@ -44,6 +46,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          color?: string | null
           consulta_id?: string
           created_at?: string
           created_by?: string | null
@@ -73,11 +76,13 @@ export type Database = {
           direccion: string | null
           email_contacto: string | null
           especialidad: string | null
+          etiquetas_color: Json
           firma_actualizada_at: string | null
           id: string
           medico_registro: string | null
           medico_rut: string | null
           nombre: string
+          plantilla_examen_fisico: string | null
           previsiones: string[]
           recordatorios_activos: boolean
           tamano_receta: string
@@ -91,11 +96,13 @@ export type Database = {
           direccion?: string | null
           email_contacto?: string | null
           especialidad?: string | null
+          etiquetas_color?: Json
           firma_actualizada_at?: string | null
           id?: string
           medico_registro?: string | null
           medico_rut?: string | null
           nombre: string
+          plantilla_examen_fisico?: string | null
           previsiones?: string[]
           recordatorios_activos?: boolean
           tamano_receta?: string
@@ -109,11 +116,13 @@ export type Database = {
           direccion?: string | null
           email_contacto?: string | null
           especialidad?: string | null
+          etiquetas_color?: Json
           firma_actualizada_at?: string | null
           id?: string
           medico_registro?: string | null
           medico_rut?: string | null
           nombre?: string
+          plantilla_examen_fisico?: string | null
           previsiones?: string[]
           recordatorios_activos?: boolean
           tamano_receta?: string
@@ -452,28 +461,40 @@ export type Database = {
         Row: {
           autor_id: string | null
           consulta_id: string
-          contenido: string
+          contenido: string | null
           created_at: string
+          diagnostico: string | null
+          examen_fisico: string | null
           fecha: string
           id: string
+          indicaciones: string | null
+          motivo: string | null
           paciente_id: string
         }
         Insert: {
           autor_id?: string | null
           consulta_id?: string
-          contenido: string
+          contenido?: string | null
           created_at?: string
+          diagnostico?: string | null
+          examen_fisico?: string | null
           fecha?: string
           id?: string
+          indicaciones?: string | null
+          motivo?: string | null
           paciente_id: string
         }
         Update: {
           autor_id?: string | null
           consulta_id?: string
-          contenido?: string
+          contenido?: string | null
           created_at?: string
+          diagnostico?: string | null
+          examen_fisico?: string | null
           fecha?: string
           id?: string
+          indicaciones?: string | null
+          motivo?: string | null
           paciente_id?: string
         }
         Relationships: [

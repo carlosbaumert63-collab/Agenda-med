@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import { BotonEnviar } from "@/components/boton-enviar";
 import { Aviso, CampoArea, CampoSelect, CampoTexto, clasesBotonSecundario } from "@/components/ui";
 import { DURACIONES } from "@/lib/agenda";
+import { CLASES_COLOR, COLORES_CITA, type ColorCita, type Etiquetas } from "@/lib/colores";
 import { estadoInicial, type EstadoFormulario } from "@/lib/formularios";
 import { ATRAS } from "@/components/transicion";
 
@@ -16,6 +17,7 @@ export type ValoresCita = {
   duracion_min: number;
   motivo: string;
   notas: string;
+  color: string;
 };
 
 const MOTIVOS = ["Control", "Primera consulta", "Revisión de exámenes", "Infiltración", "Procedimiento"];
@@ -26,6 +28,7 @@ export function FormularioCita({
   control,
   volverA,
   textoBoton,
+  etiquetas = {},
 }: {
   accion: Accion;
   inicial: ValoresCita;
@@ -33,6 +36,8 @@ export function FormularioCita({
   control?: { id: string; descripcion: string; marcado: boolean } | null;
   volverA: string;
   textoBoton: string;
+  /** Nombres de los colores definidos en «Consulta». */
+  etiquetas?: Etiquetas;
 }) {
   const [estado, enviar] = useActionState(accion, estadoInicial);
   const v = estado.valores;
@@ -88,6 +93,36 @@ export function FormularioCita({
           <option key={m} value={m} />
         ))}
       </datalist>
+      <fieldset>
+        <legend className="mb-1.5 block text-sm font-medium text-slate-700">Color en la agenda</legend>
+        <div className="flex flex-wrap gap-1.5">
+          {[{ clave: "", nombre: "Sin color" }, ...COLORES_CITA].map((c) => {
+            const texto = c.clave ? (etiquetas[c.clave as ColorCita] ?? c.nombre) : c.nombre;
+            return (
+              <label
+                key={c.clave || "ninguno"}
+                className="flex cursor-pointer items-center gap-1.5 rounded-full border border-slate-200 bg-superficie py-1 pl-1.5 pr-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50 has-checked:border-marca-500 has-checked:bg-marca-50 has-checked:text-marca-800 has-focus-visible:ring-2 has-focus-visible:ring-marca-500"
+              >
+                <input
+                  type="radio"
+                  name="color"
+                  value={c.clave}
+                  defaultChecked={valor("color") === c.clave}
+                  className="sr-only"
+                />
+                <span
+                  aria-hidden="true"
+                  className={`size-4 rounded-full ${c.clave ? CLASES_COLOR[c.clave as ColorCita].punto : "border-2 border-dashed border-slate-300"}`}
+                />
+                {texto}
+              </label>
+            );
+          })}
+        </div>
+        {!Object.keys(etiquetas).length && (
+          <p className="mt-1.5 text-xs text-slate-500">El médico puede ponerle nombre a cada color en «Consulta».</p>
+        )}
+      </fieldset>
       <CampoArea
         label="Notas para la agenda"
         name="notas"

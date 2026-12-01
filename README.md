@@ -72,9 +72,14 @@ Cada push a la rama principal del repositorio se publica automáticamente.
 
 ### Agenda y controles (fase 2)
 
-- **Agenda** por día con tira semanal. Cada cita tiene fecha, hora, duración,
-  motivo y estado (agendada, confirmada, atendida, no asistió, cancelada).
+- **Agenda** con horario por horas (día y, en computador, semana): cada cita se
+  dibuja del alto de su duración («13:00 – 14:30») y tocando una hora libre se
+  agenda a esa hora. Cada cita tiene fecha, hora, duración, motivo, estado
+  (agendada, confirmada, atendida, no asistió, cancelada) y un **color**.
   Si la hora choca con otra cita, avisa y permite agendar igual.
+- **Colores**: 8 colores de una paleta validada (se distinguen también con
+  daltonismo, en claro y oscuro). En «Consulta» el médico le pone nombre a cada
+  uno (ej. azul = Control) y la agenda muestra la leyenda y el nombre en cada cita.
 - **Próximo control**: desde la ficha se indica «en 1, 2, 3, 6 meses o 1 año»
   (o una fecha), los exámenes que debe traer y con cuántos días de anticipación
   avisarle por correo (7 por defecto). Cada paciente tiene un solo control activo.
@@ -111,11 +116,19 @@ Variables en Vercel:
 ### Pacientes y equipo (fase 1)
 
 - **Registro y login.** El médico se registra y se crea su consulta. Invita a su
-  secretaria desde «Consulta»; ella se registra con «Me invitaron» usando ese correo.
+  secretaria desde «Consulta» (le llega un enlace por WhatsApp o correo); ella se
+  registra con «Me invitaron» usando ese correo y entra por el mismo inicio de
+  sesión. La app reconoce si es médico o secretaria y muestra lo que corresponde.
 - **Pacientes.** Lista con búsqueda por nombre o RUT (sin importar tildes),
   ficha con datos de contacto, previsión y consentimiento para recordatorios.
   El RUT se valida (módulo 11) en la app y en la base de datos.
-- **Ficha clínica y notas de consulta**, visibles solo para el médico.
+- **Ficha del paciente**: arriba los datos (RUT, edad, previsión, contacto,
+  alergias destacadas) y atajos (agendar, receta, orden, resultados).
+- **Evolución del paciente** (solo médico): cada atención con motivo, examen
+  físico, diagnóstico (con sugerencias) e indicaciones, y el historial de
+  atenciones anteriores. El examen físico viene con una **plantilla** que se
+  edita en «Consulta» (por defecto, una de reumatología); si no se completa, no
+  se guarda. Las notas antiguas de texto libre se siguen mostrando.
 
 ### Seguridad
 

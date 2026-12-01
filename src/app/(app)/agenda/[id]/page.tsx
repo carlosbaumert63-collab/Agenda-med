@@ -6,6 +6,7 @@ import { z } from "zod";
 import { Cargando, Tarjeta } from "@/components/ui";
 import { ESTADOS_CITA } from "@/lib/agenda";
 import { fechaEnChile, formatearFechaLarga, horaEnChile, horaFin, hoyEnChile } from "@/lib/fechas";
+import { clasesColor, leerEtiquetas, nombreColor } from "@/lib/colores";
 import { formatearRut } from "@/lib/rut";
 import { obtenerSesion } from "@/lib/sesion";
 import { createClient } from "@/lib/supabase/server";
@@ -22,13 +23,17 @@ async function DetalleCita({ params }: { params: PageProps<"/agenda/[id]">["para
 
   const sesion = await obtenerSesion();
   const supabase = await createClient();
-  const { data: cita } = await supabase
-    .from("citas")
-    .select(
-      "id, inicio, duracion_min, motivo, notas, estado, paciente:pacientes(id, nombres, apellidos, rut, telefono), controles(id, examenes, estado)",
-    )
-    .eq("id", id)
-    .maybeSingle();
+  const [{ data: cita }, { data: consulta }] = await Promise.all([
+    supabase
+      .from("citas")
+      .select(
+        "id, inicio, duracion_min, motivo, notas, estado, color, paciente:pacientes(id, nombres, apellidos, rut, telefono), controles(id, examenes, estado)",
+      )
+      .eq("id", id)
+      .maybeSingle(),
+    supabase.from("consultas").select("etiquetas_color").maybeSingle(),
+  ]);
+  const etiquetas = leerEtiquetas(consulta?.etiquetas_color);
   if (!cita || !cita.paciente) notFound();
 
   const fecha = fechaEnChile(cita.inicio);
@@ -89,6 +94,15 @@ async function DetalleCita({ params }: { params: PageProps<"/agenda/[id]">["para
             <dt className="text-slate-500">Duración</dt>
             <dd className="font-medium text-slate-900">{cita.duracion_min} minutos</dd>
           </div>
+          {cita.color && (
+            <div className="flex justify-between gap-4">
+              <dt className="text-slate-500">Color</dt>
+              <dd className="flex items-center gap-2 font-medium text-slate-900">
+                <span className={`size-3 rounded-full ${clasesColor(cita.color).punto}`} aria-hidden="true" />
+                {nombreColor(cita.color, etiquetas)}
+              </dd>
+            </div>
+          )}
           {cita.notas && (
             <div>
               <dt className="text-slate-500">Notas</dt>
@@ -118,7 +132,7 @@ async function DetalleCita({ params }: { params: PageProps<"/agenda/[id]">["para
 
       <details className="group rounded-2xl border border-slate-200 bg-superficie shadow-sm">
         <summary className="flex cursor-pointer list-none items-center justify-between p-4 font-semibold text-slate-900 sm:p-5">
-          Cambiar fecha u hora
+          Cambiar fecha, hora o color
           <span className="text-slate-400 transition group-open:rotate-90" aria-hidden="true">
             ›
           </span>
@@ -132,7 +146,9 @@ async function DetalleCita({ params }: { params: PageProps<"/agenda/[id]">["para
               duracion_min: cita.duracion_min,
               motivo: cita.motivo ?? "",
               notas: cita.notas ?? "",
+              color: cita.color ?? "",
             }}
+            etiquetas={etiquetas}
             volverA={`/agenda/${cita.id}`}
             textoBoton="Guardar cambios"
           />

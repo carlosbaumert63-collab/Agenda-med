@@ -5,7 +5,8 @@ import { Suspense } from "react";
 import { z } from "zod";
 import { Cargando, Tarjeta, clasesBotonSecundario } from "@/components/ui";
 import { palabrasDeBusqueda } from "@/lib/busqueda";
-import { esFecha, formatearFecha, hoyEnChile } from "@/lib/fechas";
+import { esFecha, esHora, formatearFecha, hoyEnChile } from "@/lib/fechas";
+import { leerEtiquetas } from "@/lib/colores";
 import { formatearRut } from "@/lib/rut";
 import { obtenerSesion } from "@/lib/sesion";
 import { createClient } from "@/lib/supabase/server";
@@ -21,7 +22,7 @@ function texto(v: string | string[] | undefined) {
   return typeof v === "string" ? v : "";
 }
 
-async function ElegirPaciente({ q, fecha }: { q: string; fecha: string }) {
+async function ElegirPaciente({ q, fecha, hora }: { q: string; fecha: string; hora: string }) {
   const supabase = await createClient();
   let consulta = supabase
     .from("pacientes")
@@ -36,6 +37,7 @@ async function ElegirPaciente({ q, fecha }: { q: string; fecha: string }) {
     <Tarjeta titulo="¿Para qué paciente?">
       <form role="search" className="mb-3 flex gap-2">
         <input type="hidden" name="fecha" value={fecha} />
+        {hora && <input type="hidden" name="hora" value={hora} />}
         <label htmlFor="buscar-paciente" className="sr-only">
           Buscar paciente
         </label>
@@ -57,7 +59,7 @@ async function ElegirPaciente({ q, fecha }: { q: string; fecha: string }) {
           {pacientes.map((p) => (
             <li key={p.id}>
               <Link
-                href={`/agenda/nueva?paciente=${p.id}&fecha=${fecha}`}
+                href={`/agenda/nueva?paciente=${p.id}&fecha=${fecha}${hora ? `&hora=${hora}` : ""}`}
                 className="flex items-center justify-between gap-3 rounded-lg px-1 py-3 hover:bg-slate-50"
               >
                 <span className="min-w-0">
@@ -93,15 +95,16 @@ async function NuevaCita({ searchParams }: { searchParams: Params }) {
   const hoy = hoyEnChile();
   const fecha = esFecha(texto(params.fecha)) ? texto(params.fecha) : hoy;
   const pacienteId = texto(params.paciente);
+  const hora = esHora(texto(params.hora)) ? texto(params.hora) : "";
   const volverA = `/agenda?vista=dia&dia=${fecha}`;
 
   if (!pacienteId) {
-    return <ElegirPaciente q={texto(params.q).trim().slice(0, 80)} fecha={fecha} />;
+    return <ElegirPaciente q={texto(params.q).trim().slice(0, 80)} fecha={fecha} hora={hora} />;
   }
   if (!z.uuid().safeParse(pacienteId).success) notFound();
 
   const supabase = await createClient();
-  const [{ data: paciente }, { data: control }] = await Promise.all([
+  const [{ data: paciente }, { data: control }, { data: consulta }] = await Promise.all([
     supabase.from("pacientes").select("id, nombres, apellidos, rut").eq("id", pacienteId).maybeSingle(),
     supabase
       .from("controles")
@@ -109,6 +112,7 @@ async function NuevaCita({ searchParams }: { searchParams: Params }) {
       .eq("paciente_id", pacienteId)
       .eq("estado", "pendiente")
       .maybeSingle(),
+    supabase.from("consultas").select("etiquetas_color").maybeSingle(),
   ]);
   if (!paciente) notFound();
 
@@ -127,7 +131,7 @@ async function NuevaCita({ searchParams }: { searchParams: Params }) {
           </p>
           <p className="text-sm text-slate-500">{formatearRut(paciente.rut)}</p>
         </div>
-        <Link href={`/agenda/nueva?fecha=${fecha}`} className="text-sm font-medium text-marca-700">
+        <Link href={`/agenda/nueva?fecha=${fecha}${hora ? `&hora=${hora}` : ""}`} className="text-sm font-medium text-marca-700">
           Cambiar
         </Link>
       </div>
@@ -136,11 +140,13 @@ async function NuevaCita({ searchParams }: { searchParams: Params }) {
           accion={guardarCita.bind(null, null, paciente.id)}
           inicial={{
             fecha: control && controlParam === control.id && !params.fecha ? control.fecha_objetivo : fecha,
-            hora: "",
+            hora,
             duracion_min: 30,
             motivo: control ? "Control" : "",
             notas: "",
+            color: "",
           }}
+          etiquetas={leerEtiquetas(consulta?.etiquetas_color)}
           control={
             control
               ? {

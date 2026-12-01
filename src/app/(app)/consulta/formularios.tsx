@@ -7,12 +7,15 @@ import { estadoInicial } from "@/lib/formularios";
 import {
   enviarCorreoPrueba,
   guardarConsulta,
+  guardarColores,
   guardarDatosReceta,
   guardarPerfilBuscador,
+  guardarPlantillaExamen,
   invitarSecretaria,
   subirFirma,
 } from "./actions";
 import { formatearRut } from "@/lib/rut";
+import { CLASES_COLOR, COLORES_CITA, type ColorCita } from "@/lib/colores";
 
 export function FormularioDatosConsulta({
   consulta,
@@ -401,6 +404,109 @@ export function FormularioFirma({ hayFirma }: { hayFirma: boolean }) {
       <BotonEnviar enviando="Subiendo…" className={clasesBotonSecundario}>
         Subir imagen
       </BotonEnviar>
+    </form>
+  );
+}
+
+/** Plantilla del examen físico para la evolución del paciente. */
+export function FormularioPlantillaExamen({ plantilla, sugerida }: { plantilla: string; sugerida: string }) {
+  const [estado, enviar] = useActionState(guardarPlantillaExamen, estadoInicial);
+  const area = useRef<HTMLTextAreaElement>(null);
+  const v = estado.valores;
+  return (
+    <form action={enviar} className="space-y-3" noValidate>
+      {estado.error && <Aviso tipo="error">{estado.error}</Aviso>}
+      <p className="text-sm text-slate-600">
+        Aparece escrita en «Examen físico» cada vez que registras una evolución: solo completas los valores. Déjala
+        vacía si prefieres escribir libre.
+      </p>
+      <label htmlFor="plantilla-examen" className="sr-only">
+        Plantilla del examen físico
+      </label>
+      <textarea
+        ref={area}
+        id="plantilla-examen"
+        name="plantilla_examen_fisico"
+        rows={8}
+        defaultValue={v?.plantilla_examen_fisico ?? plantilla}
+        aria-invalid={estado.errores?.plantilla_examen_fisico ? true : undefined}
+        placeholder={"Ej:\nPresión arterial: \nArticulaciones dolorosas: \nArticulaciones inflamadas: "}
+        className="block w-full rounded-xl border border-slate-300 bg-superficie px-3 py-2.5 font-mono text-sm leading-relaxed text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-marca-500 focus:ring-4 focus:ring-marca-100"
+      />
+      {estado.errores?.plantilla_examen_fisico && (
+        <p className="text-sm text-red-600">{estado.errores.plantilla_examen_fisico}</p>
+      )}
+      <div className="flex flex-wrap items-center justify-end gap-3">
+        {estado.ok && (
+          <span role="status" className="mr-auto text-sm font-medium text-emerald-700">
+            {estado.ok}
+          </span>
+        )}
+        {sugerida && (
+          <button
+            type="button"
+            onClick={() => {
+              if (area.current) area.current.value = sugerida;
+            }}
+            className={`${clasesBotonSecundario} py-2 text-sm`}
+          >
+            Usar la sugerida
+          </button>
+        )}
+        <BotonEnviar>Guardar plantilla</BotonEnviar>
+      </div>
+    </form>
+  );
+}
+
+/** Nombre de cada color de la agenda, para saber qué significa. */
+export function FormularioColores({ etiquetas }: { etiquetas: Partial<Record<ColorCita, string>> }) {
+  const [estado, enviar] = useActionState(guardarColores, estadoInicial);
+  const v = estado.valores;
+  const ejemplos: Partial<Record<ColorCita, string>> = {
+    azul: "Ej: Control",
+    naranjo: "Ej: Primera consulta",
+    turquesa: "Ej: Revisión de exámenes",
+    amarillo: "Ej: Sobrecupo",
+    rosado: "Ej: Infiltración",
+    verde: "Ej: Fonasa",
+    violeta: "Ej: Isapre",
+    rojo: "Ej: Urgente",
+  };
+  return (
+    <form action={enviar} className="space-y-3" noValidate>
+      {estado.error && <Aviso tipo="error">{estado.error}</Aviso>}
+      <p className="text-sm text-slate-600">
+        Al agendar puedes darle un color a cada cita. Ponle nombre a los colores que uses y aparecerán en la agenda
+        para saber qué es cada uno. Los que dejes vacíos se muestran solo con su color.
+      </p>
+      <ul className="grid gap-2 sm:grid-cols-2">
+        {COLORES_CITA.map((c) => (
+          <li key={c.clave}>
+            <label className="flex items-center gap-2.5">
+              <span className={`size-5 shrink-0 rounded-md ${CLASES_COLOR[c.clave].punto}`} aria-hidden="true" />
+              <span className="sr-only">Nombre del color {c.nombre.toLowerCase()}</span>
+              <input
+                name={`color_${c.clave}`}
+                autoComplete="off"
+                maxLength={40}
+                placeholder={`${c.nombre} · ${ejemplos[c.clave] ?? ""}`}
+                defaultValue={v?.[`color_${c.clave}`] ?? etiquetas[c.clave] ?? ""}
+                aria-invalid={estado.errores?.[`color_${c.clave}`] ? true : undefined}
+                className="block w-full min-w-0 rounded-xl border border-slate-300 bg-superficie px-3 py-2 text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-marca-500 focus:ring-4 focus:ring-marca-100"
+              />
+            </label>
+          </li>
+        ))}
+      </ul>
+      <div className="flex items-center justify-end gap-3">
+        {estado.ok && (
+          <span role="status" className="mr-auto text-sm font-medium text-emerald-700">
+            {estado.ok}
+          </span>
+        )}
+        <BotonEnviar>Guardar colores</BotonEnviar>
+      </div>
     </form>
   );
 }

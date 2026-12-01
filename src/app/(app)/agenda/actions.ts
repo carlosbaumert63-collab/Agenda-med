@@ -6,6 +6,7 @@ import { z } from "zod";
 import type { EstadoCita } from "@/lib/agenda";
 import { buscarChoque } from "@/lib/citas";
 import { esFecha, esHora, horaEnChile, horaFin, momentoChile } from "@/lib/fechas";
+import { esColor } from "@/lib/colores";
 import { erroresDe, valoresDe, type EstadoFormulario } from "@/lib/formularios";
 import { obtenerSesion, obtenerSesionMedico } from "@/lib/sesion";
 import { createClient } from "@/lib/supabase/server";
@@ -30,6 +31,10 @@ const esquemaCita = z.object({
     .max(480, "Duración no válida"),
   motivo: textoOpcional(200),
   notas: textoOpcional(2000),
+  color: z
+    .string()
+    .optional()
+    .transform((v) => (esColor(v) ? v : null)),
   control_id: z.uuid().optional().or(z.literal("").transform(() => undefined)),
   forzar: z.literal("on").optional(),
 });
@@ -48,7 +53,7 @@ export async function guardarCita(
   const datos = esquemaCita.safeParse(Object.fromEntries(formData));
   if (!datos.success) return { errores: erroresDe(datos.error), valores };
 
-  const { fecha, hora, duracion_min, motivo, notas, control_id, forzar } = datos.data;
+  const { fecha, hora, duracion_min, motivo, notas, color, control_id, forzar } = datos.data;
   const supabase = await createClient();
 
   if (!forzar) {
@@ -65,7 +70,7 @@ export async function guardarCita(
     }
   }
 
-  const cita = { inicio: momentoChile(fecha, hora), duracion_min, motivo, notas };
+  const cita = { inicio: momentoChile(fecha, hora), duracion_min, motivo, notas, color };
 
   if (citaId) {
     const { data, error } = await supabase.from("citas").update(cita).eq("id", citaId).select("id");

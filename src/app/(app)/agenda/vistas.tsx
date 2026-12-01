@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { clasesBotonSecundario } from "@/components/ui";
-import { ESTADOS_ACTIVOS, ESTADOS_CITA, type EstadoCita, type VistaAgenda } from "@/lib/agenda";
+import { ESTADOS_ACTIVOS, ESTADOS_CITA, type VistaAgenda } from "@/lib/agenda";
 import {
   cuadriculaMes,
   fechaEnChile,
@@ -15,22 +14,13 @@ import {
 } from "@/lib/fechas";
 import { createClient } from "@/lib/supabase/server";
 import { ADELANTE } from "@/components/transicion";
+import { clasesColor, type Etiquetas } from "@/lib/colores";
+import { HorarioDia, HorarioSemana, SELECT_CITA, type CitaLista } from "./horario";
 
 export function urlAgenda(vista: VistaAgenda, dia: string) {
   return `/agenda?vista=${vista}&dia=${dia}`;
 }
 
-type CitaLista = {
-  id: string;
-  inicio: string;
-  duracion_min: number;
-  motivo: string | null;
-  estado: EstadoCita;
-  paciente: { nombres: string; apellidos: string } | null;
-  controles: { id: string }[];
-};
-
-const SELECT_CITA = "id, inicio, duracion_min, motivo, estado, paciente:pacientes(nombres, apellidos), controles(id)";
 
 async function conteoPorDia(desde: string, hasta: string) {
   const supabase = await createClient();
@@ -38,29 +28,32 @@ async function conteoPorDia(desde: string, hasta: string) {
   return new Map((data ?? []).map((d) => [d.dia, d.cantidad]));
 }
 
-function FilaCita({ c, compacta = false }: { c: CitaLista; compacta?: boolean }) {
+function FilaCita({ c, etiquetas }: { c: CitaLista; etiquetas: Etiquetas }) {
   const inactiva = !ESTADOS_ACTIVOS.includes(c.estado);
   const estado = ESTADOS_CITA[c.estado];
   const esControl = c.controles.length > 0;
+  const color = clasesColor(c.color);
+  const etiqueta = c.color ? etiquetas[c.color as keyof Etiquetas] : undefined;
   return (
     <li>
       <Link transitionTypes={ADELANTE}
         href={`/agenda/${c.id}`}
-        className={`flex items-center gap-3 px-4 ${compacta ? "py-2.5" : "py-3.5"} transition hover:bg-slate-50 active:bg-slate-100 ${
+        className={`flex items-center gap-3 border-l-4 py-2.5 pl-3 pr-4 transition hover:bg-slate-50 active:bg-slate-100 ${color.borde} ${
           inactiva ? "opacity-60" : ""
         }`}
       >
-        <span className="w-14 shrink-0 text-center">
+        <span className="w-12 shrink-0 text-center">
           <span className="block font-semibold tabular-nums text-slate-900">{horaEnChile(c.inicio)}</span>
-          {!compacta && (
-            <span className="block text-xs tabular-nums text-slate-500">{horaFin(c.inicio, c.duracion_min)}</span>
-          )}
+          <span className="block text-xs tabular-nums text-slate-500">{horaFin(c.inicio, c.duracion_min)}</span>
         </span>
         <span className="min-w-0 flex-1 border-l border-slate-200 pl-3">
           <span className={`block truncate font-semibold text-slate-900 ${inactiva ? "line-through" : ""}`}>
             {c.paciente ? `${c.paciente.nombres} ${c.paciente.apellidos}` : "Paciente"}
           </span>
           <span className="flex items-center gap-1.5 truncate text-sm text-slate-500">
+            {etiqueta && (
+              <span className={`shrink-0 rounded px-1.5 text-xs font-semibold text-slate-800 ${color.fondo}`}>{etiqueta}</span>
+            )}
             {esControl && (
               <span className="rounded bg-marca-50 px-1.5 text-xs font-semibold text-marca-700">Control</span>
             )}
@@ -77,47 +70,25 @@ function FilaCita({ c, compacta = false }: { c: CitaLista; compacta?: boolean })
 
 const DIAS_CABECERA = ["L", "M", "M", "J", "V", "S", "D"];
 
-/** Cita compacta para las cuadrículas de semana y mes en computador. */
-function CitaEnCuadricula({ c, variante = "semana" }: { c: CitaLista; variante?: "semana" | "mes" }) {
+/** Cita compacta para el calendario del mes en computador. */
+function CitaEnCuadricula({ c }: { c: CitaLista }) {
   const inactiva = !ESTADOS_ACTIVOS.includes(c.estado);
   const nombre = c.paciente ? `${c.paciente.nombres} ${c.paciente.apellidos}` : "Paciente";
-  const borde =
-    c.estado === "confirmada"
-      ? "border-sky-500"
-      : c.estado === "atendida"
-        ? "border-emerald-500"
-        : inactiva
-          ? "border-slate-300"
-          : "border-marca-500";
+  const color = clasesColor(c.color);
   return (
     <li>
       <Link
         transitionTypes={ADELANTE}
         href={`/agenda/${c.id}`}
-        title={`${horaEnChile(c.inicio)} · ${nombre}${c.motivo ? ` · ${c.motivo}` : ""} · ${ESTADOS_CITA[c.estado].texto}`}
-        className={`block rounded-md border-l-[3px] bg-slate-50 transition hover:bg-marca-50 ${borde} ${
-          variante === "mes" ? "px-1.5 py-0.5" : "px-2 py-1.5"
-        } ${inactiva ? "opacity-60" : ""}`}
+        title={`${horaEnChile(c.inicio)}–${horaFin(c.inicio, c.duracion_min)} · ${nombre}${c.motivo ? ` · ${c.motivo}` : ""} · ${ESTADOS_CITA[c.estado].texto}`}
+        className={`block overflow-hidden rounded-md border-l-[3px] bg-superficie transition hover:brightness-95 ${color.borde} ${
+          inactiva ? "opacity-60" : ""
+        }`}
       >
-        {variante === "mes" ? (
-          <span className="flex min-w-0 gap-1.5 text-xs leading-5">
-            <span className="font-semibold tabular-nums text-slate-500">{horaEnChile(c.inicio)}</span>
-            <span className={`truncate font-medium text-slate-900 ${inactiva ? "line-through" : ""}`}>{nombre}</span>
-          </span>
-        ) : (
-          <>
-            <span className="block text-xs font-semibold tabular-nums text-slate-500">
-              {horaEnChile(c.inicio)}
-              {c.controles.length > 0 && <span className="ml-1 text-marca-700">· Control</span>}
-            </span>
-            <span
-              className={`line-clamp-2 text-[13px] font-semibold leading-snug text-slate-900 ${inactiva ? "line-through" : ""}`}
-            >
-              {nombre}
-            </span>
-            {c.motivo && <span className="block truncate text-xs text-slate-500">{c.motivo}</span>}
-          </>
-        )}
+        <span className={`flex min-w-0 gap-1.5 px-1.5 py-0.5 text-xs leading-5 ${color.fondo}`}>
+          <span className="font-semibold tabular-nums text-slate-600">{horaEnChile(c.inicio)}</span>
+          <span className={`truncate font-medium text-slate-900 ${inactiva ? "line-through" : ""}`}>{nombre}</span>
+        </span>
       </Link>
     </li>
   );
@@ -182,7 +153,7 @@ function MiniMes({
 }
 
 /** Vista Día: tira de la semana (en computador, calendario del mes) + citas del día. */
-export async function VistaDia({ fecha, hoy }: { fecha: string; hoy: string }) {
+export async function VistaDia({ fecha, hoy, etiquetas }: { fecha: string; hoy: string; etiquetas: Etiquetas }) {
   const lunes = inicioSemana(fecha);
   const diasSemana = Array.from({ length: 7 }, (_, i) => sumarDias(lunes, i));
   const semanas = cuadriculaMes(fecha);
@@ -242,19 +213,13 @@ export async function VistaDia({ fecha, hoy }: { fecha: string; hoy: string }) {
         </h2>
         {error ? (
           <p className="py-10 text-center text-red-700">No se pudo cargar la agenda. Intenta de nuevo.</p>
-        ) : !citas?.length ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-superficie px-6 py-10 text-center">
-            <p className="font-semibold text-slate-900">No hay citas este día</p>
-            <Link transitionTypes={ADELANTE} href={`/agenda/nueva?fecha=${fecha}`} className={`${clasesBotonSecundario} mt-4`}>
-              Agendar una cita
-            </Link>
-          </div>
         ) : (
-          <ul className="escalonado divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-superficie shadow-sm">
-            {citas.map((c) => (
-              <FilaCita key={c.id} c={c} />
-            ))}
-          </ul>
+          <>
+            {!citas?.length && (
+              <p className="px-1 text-sm text-slate-500">No hay citas este día. Toca una hora para agendar.</p>
+            )}
+            <HorarioDia fecha={fecha} hoy={hoy} citas={citas ?? []} etiquetas={etiquetas} />
+          </>
         )}
       </section>
     </div>
@@ -262,7 +227,7 @@ export async function VistaDia({ fecha, hoy }: { fecha: string; hoy: string }) {
 }
 
 /** Vista Semana: citas de lunes a domingo agrupadas por día. */
-export async function VistaSemana({ fecha, hoy }: { fecha: string; hoy: string }) {
+export async function VistaSemana({ fecha, hoy, etiquetas }: { fecha: string; hoy: string; etiquetas: Etiquetas }) {
   const lunes = inicioSemana(fecha);
   const dias = Array.from({ length: 7 }, (_, i) => sumarDias(lunes, i));
   const supabase = await createClient();
@@ -282,56 +247,9 @@ export async function VistaSemana({ fecha, hoy }: { fecha: string; hoy: string }
 
   return (
     <>
-      {/* Computador: una columna por día. */}
-      <div className="hidden grid-cols-7 gap-2 lg:grid">
-        {dias.map((d) => {
-          const lista = porDia.get(d) ?? [];
-          const activas = lista.filter((c) => ESTADOS_ACTIVOS.includes(c.estado)).length;
-          const { dia: nombre, numero } = partesDia(d);
-          const esHoy = d === hoy;
-          return (
-            <section
-              key={d}
-              aria-label={formatearFechaLarga(d, hoy)}
-              className={`flex min-h-72 min-w-0 flex-col overflow-hidden rounded-2xl border bg-superficie shadow-sm ${
-                esHoy ? "border-marca-500" : "border-slate-200"
-              }`}
-            >
-              <Link
-                href={urlAgenda("dia", d)}
-                className={`flex items-baseline justify-between gap-1 border-b px-2.5 py-2 transition hover:bg-slate-50 ${
-                  esHoy ? "border-marca-200 bg-marca-50" : "border-slate-100"
-                }`}
-              >
-                <span className="flex items-baseline gap-1.5">
-                  <span className={`text-[11px] font-semibold uppercase ${esHoy ? "text-marca-700" : "text-slate-500"}`}>
-                    {nombre}
-                  </span>
-                  <span className={`text-lg font-semibold leading-none ${esHoy ? "text-marca-700" : "text-slate-900"}`}>
-                    {numero}
-                  </span>
-                </span>
-                {activas > 0 && <span className="text-[11px] text-slate-500">{activas}</span>}
-              </Link>
-              {lista.length ? (
-                <ul className="flex-1 space-y-1.5 p-1.5">
-                  {lista.map((c) => (
-                    <CitaEnCuadricula key={c.id} c={c} />
-                  ))}
-                </ul>
-              ) : (
-                <Link
-                  transitionTypes={ADELANTE}
-                  href={`/agenda/nueva?fecha=${d}`}
-                  aria-label={`Agendar el ${formatearFechaLarga(d, hoy)}`}
-                  className="group flex flex-1 items-center justify-center text-sm text-slate-400 transition hover:bg-slate-50 hover:text-marca-700"
-                >
-                  <span className="opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">+ Agendar</span>
-                </Link>
-              )}
-            </section>
-          );
-        })}
+      {/* Computador: horario de la semana, una columna por día. */}
+      <div className="hidden lg:block">
+        <HorarioSemana dias={dias} hoy={hoy} porDia={porDia} etiquetas={etiquetas} />
       </div>
 
       {/* Celular y tablet: lista por día. */}
@@ -354,7 +272,7 @@ export async function VistaSemana({ fecha, hoy }: { fecha: string; hoy: string }
             {lista.length ? (
               <ul className="escalonado divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-superficie shadow-sm">
                 {lista.map((c) => (
-                  <FilaCita key={c.id} c={c} compacta />
+                  <FilaCita key={c.id} c={c} etiquetas={etiquetas} />
                 ))}
               </ul>
             ) : (
@@ -469,7 +387,7 @@ export async function VistaMes({ fecha, hoy }: { fecha: string; hoy: string }) {
                 {lista.length > 0 && (
                   <ul className="space-y-1">
                     {lista.slice(0, VISIBLES).map((c) => (
-                      <CitaEnCuadricula key={c.id} c={c} variante="mes" />
+                      <CitaEnCuadricula key={c.id} c={c} />
                     ))}
                   </ul>
                 )}

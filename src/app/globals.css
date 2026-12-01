@@ -32,6 +32,17 @@
   --color-marca-600: #17737a;
   --color-marca-700: #145d63;
   --color-marca-800: #134b50;
+
+  /* Colores de las citas (paleta categórica validada: distinguibles también
+     con daltonismo; el nombre de cada color se muestra siempre en texto). */
+  --color-cita-azul: #257de0;
+  --color-cita-naranjo: #f47230;
+  --color-cita-turquesa: #00b894;
+  --color-cita-amarillo: #f2a600;
+  --color-cita-rosado: #ee7fac;
+  --color-cita-verde: #008a17;
+  --color-cita-violeta: #6a4ce2;
+  --color-cita-rojo: #ec4647;
 }
 
 :root[data-theme="dark"] {
@@ -88,6 +99,15 @@
   --color-sky-200: #1e4a63;
   --color-sky-700: #7dd3fc;
   --color-sky-800: #bae6fd;
+
+  --color-cita-azul: #338ced;
+  --color-cita-naranjo: #e76624;
+  --color-cita-turquesa: #00a888;
+  --color-cita-amarillo: #d28e05;
+  --color-cita-rosado: #e24d8b;
+  --color-cita-verde: #0aac23;
+  --color-cita-violeta: #9887ef;
+  --color-cita-rojo: #eb6263;
 }
 
 html {

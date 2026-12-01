@@ -2,6 +2,7 @@ import "server-only";
 import ExcelJS from "exceljs";
 import { fechaEnChile, horaEnChile } from "@/lib/fechas";
 import { leerItems } from "@/lib/medicamentos";
+import { leerEtiquetas, nombreColor } from "@/lib/colores";
 import { formatearRut } from "@/lib/rut";
 import type { createClient } from "@/lib/supabase/server";
 
@@ -33,6 +34,8 @@ function hoja(libro: ExcelJS.Workbook, nombre: string, columnas: { titulo: strin
 
 /** Arma el Excel con todos los datos de la consulta (solo lo llama el médico). */
 export async function generarRespaldo(supabase: Cliente, nombreConsulta: string): Promise<ArrayBuffer> {
+  const { data: consulta } = await supabase.from("consultas").select("etiquetas_color").maybeSingle();
+  const etiquetas = leerEtiquetas(consulta?.etiquetas_color);
   const [pacientes, citas, controles, recetas, fichas, notas, resultados] = await Promise.all([
     todas((a, b) =>
       supabase
@@ -44,7 +47,7 @@ export async function generarRespaldo(supabase: Cliente, nombreConsulta: string)
     todas((a, b) =>
       supabase
         .from("citas")
-        .select("inicio, duracion_min, motivo, estado, notas, paciente:pacientes(nombres, apellidos, rut)")
+        .select("inicio, duracion_min, motivo, estado, notas, color, paciente:pacientes(nombres, apellidos, rut)")
         .order("inicio")
         .range(a, b),
     ),
@@ -71,7 +74,7 @@ export async function generarRespaldo(supabase: Cliente, nombreConsulta: string)
     todas((a, b) =>
       supabase
         .from("notas_clinicas")
-        .select("fecha, contenido, paciente:pacientes(nombres, apellidos, rut)")
+        .select("fecha, contenido, motivo, examen_fisico, diagnostico, indicaciones, paciente:pacientes(nombres, apellidos, rut)")
         .order("fecha")
         .range(a, b),
     ),
@@ -137,6 +140,7 @@ export async function generarRespaldo(supabase: Cliente, nombreConsulta: string)
       { titulo: "Motivo", ancho: 24 },
       { titulo: "Estado", ancho: 12 },
       { titulo: "Notas", ancho: 40 },
+      { titulo: "Color", ancho: 18 },
     ],
     citas.map((c) => [
       fechaEnChile(c.inicio),
@@ -147,6 +151,7 @@ export async function generarRespaldo(supabase: Cliente, nombreConsulta: string)
       c.motivo ?? "",
       c.estado,
       c.notas ?? "",
+      nombreColor(c.color, etiquetas) ?? "",
     ]),
   );
 
@@ -225,14 +230,27 @@ export async function generarRespaldo(supabase: Cliente, nombreConsulta: string)
 
   hoja(
     libro,
-    "Notas de consulta",
+    "Evoluciones",
     [
       { titulo: "Fecha", ancho: 12 },
       { titulo: "Paciente", ancho: 28 },
       { titulo: "RUT", ancho: 14 },
-      { titulo: "Nota", ancho: 90 },
+      { titulo: "Motivo", ancho: 30 },
+      { titulo: "Examen físico", ancho: 50 },
+      { titulo: "Diagnóstico", ancho: 30 },
+      { titulo: "Indicaciones", ancho: 50 },
+      { titulo: "Nota (texto libre)", ancho: 50 },
     ],
-    notas.map((n) => [n.fecha, nombre(n.paciente), rut(n.paciente), n.contenido]),
+    notas.map((n) => [
+      n.fecha,
+      nombre(n.paciente),
+      rut(n.paciente),
+      n.motivo ?? "",
+      n.examen_fisico ?? "",
+      n.diagnostico ?? "",
+      n.indicaciones ?? "",
+      n.contenido ?? "",
+    ]),
   );
 
   hoja(

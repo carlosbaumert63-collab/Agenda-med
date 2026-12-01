@@ -46,6 +46,15 @@ export default function PaginaLogin({ searchParams }: PageProps<"/login">) {
             Regístrate
           </Link>
         </p>
+        <p>
+          ¿Eres secretaria y te invitaron?{" "}
+          <Link
+            href="/registro?modo=invitacion"
+            className="font-semibold text-marca-700 underline-offset-2 hover:underline"
+          >
+            Crea tu cuenta
+          </Link>
+        </p>
       </div>
     </div>
   );

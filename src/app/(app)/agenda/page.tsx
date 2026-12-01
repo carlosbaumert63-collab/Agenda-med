@@ -15,10 +15,37 @@ import {
   sumarMeses,
 } from "@/lib/fechas";
 import { obtenerSesion } from "@/lib/sesion";
+import { createClient } from "@/lib/supabase/server";
+import { CLASES_COLOR, COLORES_CITA, leerEtiquetas, type Etiquetas } from "@/lib/colores";
 import { VistaAnio, VistaDia, VistaMes, VistaSemana, urlAgenda } from "./vistas";
 import { ADELANTE, TransicionPagina } from "@/components/transicion";
 
 export const metadata: Metadata = { title: "Agenda" };
+
+/** Qué significa cada color (los nombres se definen en «Consulta»). */
+function Leyenda({ etiquetas, esMedico }: { etiquetas: Etiquetas; esMedico: boolean }) {
+  const usados = COLORES_CITA.filter((c) => etiquetas[c.clave]);
+  if (!usados.length) {
+    return esMedico ? (
+      <p className="px-1 text-xs text-slate-500">
+        Puedes darle un color a cada cita.{" "}
+        <Link href="/consulta#colores" className="font-semibold text-marca-700 underline-offset-2 hover:underline">
+          Ponle nombre a los colores
+        </Link>
+      </p>
+    ) : null;
+  }
+  return (
+    <ul aria-label="Colores de la agenda" className="flex flex-wrap gap-x-4 gap-y-1.5 px-1">
+      {usados.map((c) => (
+        <li key={c.clave} className="flex items-center gap-1.5 text-sm text-slate-700">
+          <span className={`size-3 rounded-sm ${CLASES_COLOR[c.clave].punto}`} aria-hidden="true" />
+          {etiquetas[c.clave]}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 function Flecha({ izquierda }: { izquierda?: boolean }) {
   return (
@@ -62,7 +89,10 @@ function esHoyEnPeriodo(vista: VistaAgenda, fecha: string, hoy: string) {
 
 async function Agenda({ searchParams }: { searchParams: PageProps<"/agenda">["searchParams"] }) {
   const params = await searchParams;
-  await obtenerSesion();
+  const sesion = await obtenerSesion();
+  const supabase = await createClient();
+  const { data: consulta } = await supabase.from("consultas").select("etiquetas_color").maybeSingle();
+  const etiquetas = leerEtiquetas(consulta?.etiquetas_color);
   const hoy = hoyEnChile();
   const fecha = typeof params.dia === "string" && esFecha(params.dia) ? params.dia : hoy;
   const guardada = (await cookies()).get(COOKIE_VISTA)?.value;
@@ -131,9 +161,11 @@ async function Agenda({ searchParams }: { searchParams: PageProps<"/agenda">["se
       </div>
       </div>
 
+      <Leyenda etiquetas={etiquetas} esMedico={sesion.esMedico} />
+
       <Suspense key={`${vista}-${fecha}`} fallback={<Cargando />}>
-        {vista === "dia" && <VistaDia fecha={fecha} hoy={hoy} />}
-        {vista === "semana" && <VistaSemana fecha={fecha} hoy={hoy} />}
+        {vista === "dia" && <VistaDia fecha={fecha} hoy={hoy} etiquetas={etiquetas} />}
+        {vista === "semana" && <VistaSemana fecha={fecha} hoy={hoy} etiquetas={etiquetas} />}
         {vista === "mes" && <VistaMes fecha={fecha} hoy={hoy} />}
         {vista === "anio" && <VistaAnio fecha={fecha} hoy={hoy} />}
       </Suspense>

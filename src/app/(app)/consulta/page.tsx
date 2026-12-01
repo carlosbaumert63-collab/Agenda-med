@@ -14,10 +14,14 @@ import {
   FormularioDatosReceta,
   FormularioFirma,
   FormularioPerfilBuscador,
+  FormularioColores,
+  FormularioPlantillaExamen,
 } from "./formularios";
 import Link from "next/link";
 import { quitarFirma } from "./actions";
 import { ESPECIALIDADES, PREVISIONES_ATENCION } from "@/lib/portal";
+import { plantillaEfectiva, sugerenciaExamen } from "@/lib/evolucion";
+import { leerEtiquetas } from "@/lib/colores";
 import { BotonConfirmar } from "@/components/boton-confirmar";
 import { TransicionPagina } from "@/components/transicion";
 
@@ -27,7 +31,9 @@ async function urlRegistro() {
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host");
   const protocolo = h.get("x-forwarded-proto") ?? "https";
-  return host ? `${protocolo}://${host}/registro` : `${process.env.NEXT_PUBLIC_SITE_URL}/registro`;
+  return host
+    ? `${protocolo}://${host}/registro?modo=invitacion`
+    : `${process.env.NEXT_PUBLIC_SITE_URL}/registro?modo=invitacion`;
 }
 
 async function ContenidoConsulta() {
@@ -37,7 +43,7 @@ async function ContenidoConsulta() {
     supabase
       .from("consultas")
       .select(
-        "nombre, telefono, direccion, email_contacto, recordatorios_activos, visible_en_buscador, especialidad, comuna, previsiones, valor_consulta, medico_rut, medico_registro, tamano_receta, firma_actualizada_at",
+        "nombre, telefono, direccion, email_contacto, recordatorios_activos, visible_en_buscador, especialidad, comuna, previsiones, valor_consulta, medico_rut, medico_registro, tamano_receta, firma_actualizada_at, plantilla_examen_fisico, etiquetas_color",
       )
       .eq("id", sesion.consulta.id)
       .single(),
@@ -104,6 +110,19 @@ async function ContenidoConsulta() {
           </div>
         </Tarjeta>
       </div>
+
+      <Tarjeta titulo="Plantilla del examen físico">
+        <FormularioPlantillaExamen
+          plantilla={plantillaEfectiva(consulta?.plantilla_examen_fisico, consulta?.especialidad)}
+          sugerida={sugerenciaExamen(consulta?.especialidad)}
+        />
+      </Tarjeta>
+
+      <section id="colores" className="scroll-mt-20">
+        <Tarjeta titulo="Colores de la agenda">
+          <FormularioColores etiquetas={leerEtiquetas(consulta?.etiquetas_color)} />
+        </Tarjeta>
+      </section>
 
       <Tarjeta titulo="Recordatorios por correo">
         <div className="space-y-4">

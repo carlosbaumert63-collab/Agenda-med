@@ -27,8 +27,8 @@ export async function SeccionRecetas({ pacienteId }: { pacienteId: string }) {
             href={`/pacientes/${pacienteId}/orden-examenes`}
             className={`${clasesBotonSecundario} whitespace-nowrap px-3 py-1.5 text-sm`}
           >
-            <span className="sm:hidden">+ Orden</span>
-            <span className="hidden sm:inline">Orden de exámenes</span>
+            <span aria-hidden="true">+ Orden</span>
+            <span className="sr-only">Orden de exámenes</span>
           </Link>
           <Link
             transitionTypes={ADELANTE}

@@ -6,6 +6,8 @@ import { z } from "zod";
 import { obtenerSesion, obtenerSesionMedico } from "@/lib/sesion";
 import { createClient } from "@/lib/supabase/server";
 import { erroresDe, valoresDe, type EstadoFormulario } from "@/lib/formularios";
+import { limpiarExamen } from "@/lib/evolucion";
+import { esFecha } from "@/lib/fechas";
 import { esquemaPaciente } from "./esquema";
 
 const ERROR_GENERICO = "No se pudo guardar. Revisa tu conexión e intenta de nuevo.";
@@ -105,29 +107,53 @@ export async function guardarFichaClinica(
   return { ok: "Ficha clínica guardada.", valores };
 }
 
-const esquemaNota = z.object({
-  contenido: z.string().trim().min(1, "Escribe la nota").max(20000, "La nota es demasiado larga"),
+const textoEvolucion = (max: number) =>
+  z
+    .string()
+    .max(max, "El texto es demasiado largo")
+    .optional()
+    .transform((v) => v ?? "");
+
+const esquemaEvolucion = z.object({
+  fecha: z.string().refine(esFecha, "Elige una fecha válida"),
+  motivo: textoEvolucion(2000),
+  examen_fisico: textoEvolucion(20000),
+  diagnostico: textoEvolucion(2000),
+  indicaciones: textoEvolucion(20000),
 });
 
-export async function agregarNota(
+/** Registra una atención: motivo, examen físico, diagnóstico e indicaciones. */
+export async function registrarEvolucion(
   pacienteId: string,
+  plantilla: string,
   _previo: EstadoFormulario,
   formData: FormData,
 ): Promise<EstadoFormulario> {
   await obtenerSesionMedico();
   if (!uuid.safeParse(pacienteId).success) return { error: ERROR_GENERICO };
   const valores = valoresDe(formData);
-  const datos = esquemaNota.safeParse(Object.fromEntries(formData));
+  const datos = esquemaEvolucion.safeParse(Object.fromEntries(formData));
   if (!datos.success) return { errores: erroresDe(datos.error), valores };
 
+  const vacio = (v: string) => (v.trim() === "" ? null : v.trim());
+  const fila = {
+    paciente_id: pacienteId,
+    fecha: datos.data.fecha,
+    motivo: vacio(datos.data.motivo),
+    examen_fisico: limpiarExamen(datos.data.examen_fisico, plantilla),
+    diagnostico: vacio(datos.data.diagnostico),
+    indicaciones: vacio(datos.data.indicaciones),
+  };
+  if (!fila.motivo && !fila.examen_fisico && !fila.diagnostico && !fila.indicaciones) {
+    return { error: "Escribe al menos el motivo, el examen físico, el diagnóstico o las indicaciones.", valores };
+  }
+
   const supabase = await createClient();
-  const { error } = await supabase
-    .from("notas_clinicas")
-    .insert({ paciente_id: pacienteId, contenido: datos.data.contenido });
+  const { error } = await supabase.from("notas_clinicas").insert(fila);
   if (error) return { error: ERROR_GENERICO, valores };
 
   refresh();
-  return { ok: "Nota agregada." };
+  return { ok: "Evolución guardada." };
 }
 
 export async function vincularCuenta(pacienteId: string) {
