@@ -94,14 +94,14 @@ async function DetallePaciente({ params }: { params: PageProps<"/pacientes/[id]"
   const nombre = `${p.nombres} ${p.apellidos}`;
 
   return (
-    <div className="escalonado space-y-4">
+    <div className="escalonado space-y-3 sm:space-y-4">
       <div>
         <Link transitionTypes={ATRAS} href="/pacientes" className="text-sm font-medium text-marca-700">
           ‹ Pacientes
         </Link>
         <div className="mt-1 flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">{nombre}</h1>
+            <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">{nombre}</h1>
             <p className="text-slate-500">
               {formatearRut(p.rut)}
               {p.fecha_nacimiento && ` · ${calcularEdad(p.fecha_nacimiento)} años`}

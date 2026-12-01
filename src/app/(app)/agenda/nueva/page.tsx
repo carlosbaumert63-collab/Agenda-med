@@ -46,7 +46,7 @@ async function ElegirPaciente({ q, fecha }: { q: string; fecha: string }) {
           defaultValue={q}
           placeholder="Buscar por nombre o RUT"
           autoComplete="off"
-          className="block w-full rounded-xl border border-slate-300 bg-superficie px-3.5 py-3 shadow-sm outline-none focus:border-marca-500 focus:ring-4 focus:ring-marca-100"
+          className="block w-full rounded-xl border border-slate-300 bg-superficie px-3 py-2.5 shadow-sm outline-none focus:border-marca-500 focus:ring-4 focus:ring-marca-100"
         />
         <button type="submit" className={`${clasesBotonSecundario} shrink-0 py-2`}>
           Buscar
@@ -163,12 +163,12 @@ async function NuevaCita({ searchParams }: { searchParams: Params }) {
 export default function PaginaNuevaCita({ searchParams }: PageProps<"/agenda/nueva">) {
   return (
     <TransicionPagina>
-      <div className="escalonado space-y-4">
+      <div className="escalonado space-y-3 sm:space-y-4">
         <div>
           <Link transitionTypes={ATRAS} href="/agenda" className="text-sm font-medium text-marca-700">
             ‹ Agenda
           </Link>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">Nueva cita</h1>
+          <h1 className="mt-1 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Nueva cita</h1>
         </div>
         <Suspense fallback={<Cargando />}>
           <NuevaCita searchParams={searchParams} />

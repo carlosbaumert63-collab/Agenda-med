@@ -52,12 +52,12 @@ async function Lista() {
 export default function PaginaPlantillas() {
   return (
     <TransicionPagina>
-      <div className="escalonado space-y-4">
+      <div className="escalonado space-y-3 sm:space-y-4">
         <Link transitionTypes={ATRAS} href="/consulta" className="text-sm font-medium text-marca-700">
           ‹ Consulta
         </Link>
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Plantillas de exámenes</h1>
+          <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Plantillas de exámenes</h1>
           <p className="text-sm text-slate-500">
             Al recetar un medicamento con plantilla, la app sugiere sus exámenes para el próximo control. Son
             sugerencias iniciales: revísalas y ajústalas a tu criterio.

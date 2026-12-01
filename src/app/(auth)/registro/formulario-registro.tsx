@@ -158,7 +158,7 @@ export function FormularioRegistro() {
         ayuda="Mínimo 8 caracteres."
         error={e.password}
       />
-      <BotonEnviar enviando="Creando cuenta…" className="w-full rounded-xl bg-marca-600 px-4 py-3 text-base font-semibold text-white shadow-sm transition hover:brightness-110 active:scale-[0.97] disabled:opacity-60">
+      <BotonEnviar enviando="Creando cuenta…" className="w-full rounded-xl bg-marca-600 px-4 py-2.5 text-[15px] font-semibold text-white shadow-sm transition hover:brightness-110 active:scale-[0.97] disabled:opacity-60">
         Crear cuenta
       </BotonEnviar>
     </form>

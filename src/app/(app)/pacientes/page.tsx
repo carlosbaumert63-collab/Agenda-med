@@ -52,7 +52,7 @@ async function ListaPacientes({ q }: { q: string }) {
           <li key={p.id}>
             <Link transitionTypes={ADELANTE}
               href={`/pacientes/${p.id}`}
-              className="flex items-center gap-3 px-4 py-3.5 transition hover:bg-slate-50 active:bg-slate-100"
+              className="flex items-center gap-3 px-3.5 py-3 transition hover:bg-slate-50 active:bg-slate-100"
             >
               <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-marca-50 text-sm font-semibold text-marca-700">
                 {p.nombres[0]}
@@ -104,7 +104,7 @@ async function Resultados({ searchParams }: { searchParams: PageProps<"/paciente
           defaultValue={texto}
           placeholder="Buscar por nombre o RUT"
           autoComplete="off"
-          className="block w-full rounded-xl border border-slate-300 bg-superficie py-3 pl-11 pr-4 shadow-sm outline-none focus:border-marca-500 focus:ring-4 focus:ring-marca-100"
+          className="block w-full rounded-xl border border-slate-300 bg-superficie py-2.5 pl-11 pr-4 shadow-sm outline-none focus:border-marca-500 focus:ring-4 focus:ring-marca-100"
         />
         <svg
           viewBox="0 0 24 24"
@@ -128,9 +128,9 @@ async function Resultados({ searchParams }: { searchParams: PageProps<"/paciente
 export default function PaginaPacientes({ searchParams }: PageProps<"/pacientes">) {
   return (
     <TransicionPagina>
-      <div className="escalonado space-y-4">
+      <div className="escalonado space-y-3 sm:space-y-4">
         <div className="flex items-center justify-between gap-3">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Pacientes</h1>
+          <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Pacientes</h1>
           <Link transitionTypes={ADELANTE} href="/pacientes/nuevo" className={`${clasesBoton} py-2.5`}>
             <span aria-hidden="true" className="text-lg leading-none">
               +

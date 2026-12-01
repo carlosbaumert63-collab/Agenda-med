@@ -45,7 +45,7 @@ async function DetalleCita({ params }: { params: PageProps<"/agenda/[id]">["para
         </Link>
         <div className="mt-1 flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
               {hora}–{horaFin(cita.inicio, cita.duracion_min)}
             </h1>
             <p className="text-slate-600">{formatearFechaLarga(fecha, hoyEnChile())}</p>
@@ -151,7 +151,7 @@ async function DetalleCita({ params }: { params: PageProps<"/agenda/[id]">["para
 export default function PaginaCita({ params }: PageProps<"/agenda/[id]">) {
   return (
     <TransicionPagina>
-      <div className="escalonado space-y-4">
+      <div className="escalonado space-y-3 sm:space-y-4">
         <Suspense fallback={<Cargando />}>
           <DetalleCita params={params} />
         </Suspense>

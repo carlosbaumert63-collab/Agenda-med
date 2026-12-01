@@ -38,7 +38,7 @@ async function RecetasPorVencer({ hoy }: { hoy: string }) {
                 ? { texto: "Vence hoy", clases: "bg-red-50 text-red-700" }
                 : { texto: `Vence en ${dias} ${dias === 1 ? "día" : "días"}`, clases: "bg-amber-50 text-amber-800" };
           return (
-            <li key={r.receta_id} className="flex items-center gap-3 px-4 py-3.5">
+            <li key={r.receta_id} className="flex items-center gap-3 px-3.5 py-3">
               <Link transitionTypes={ADELANTE} href={`/recetas/${r.receta_id}`} className="min-w-0 flex-1">
                 <span className="block truncate font-semibold text-slate-900">{r.paciente_nombre}</span>
                 <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-sm text-slate-500">
@@ -117,7 +117,7 @@ async function ListaControles() {
               if (!p) return null;
               const fechaCita = c.fecha_objetivo > hoy ? c.fecha_objetivo : hoy;
               return (
-                <li key={c.id} className="flex items-center gap-3 px-4 py-3.5">
+                <li key={c.id} className="flex items-center gap-3 px-3.5 py-3">
                   <Link transitionTypes={ADELANTE} href={`/pacientes/${p.id}#proximo-control`} className="min-w-0 flex-1">
                     <span className="flex items-center gap-2">
                       <span className="truncate font-semibold text-slate-900">
@@ -164,7 +164,7 @@ async function ListaControles() {
                 <li key={c.id}>
                   <Link transitionTypes={ADELANTE}
                     href={`/agenda/${c.cita.id}`}
-                    className="flex items-center gap-3 px-4 py-3.5 hover:bg-slate-50 active:bg-slate-100"
+                    className="flex items-center gap-3 px-3.5 py-3 hover:bg-slate-50 active:bg-slate-100"
                   >
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-semibold text-slate-900">
@@ -192,9 +192,9 @@ async function ListaControles() {
 export default function PaginaControles() {
   return (
     <TransicionPagina>
-      <div className="escalonado space-y-4">
+      <div className="escalonado space-y-3 sm:space-y-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Controles</h1>
+          <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Controles</h1>
           <p className="text-sm text-slate-500">Pacientes que deben volver, si ya tienen hora y recetas crónicas por vencer.</p>
         </div>
         <Suspense fallback={<Cargando />}>

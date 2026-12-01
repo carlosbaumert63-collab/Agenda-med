@@ -23,7 +23,7 @@ async function Encabezado() {
         href="/portal/cuenta"
         aria-label="Mi cuenta"
         title="Mi cuenta"
-        className="flex size-9 shrink-0 items-center justify-center rounded-full bg-marca-50 text-sm font-semibold text-marca-700 ring-1 ring-marca-200 hover:bg-marca-100"
+        className="flex size-8 shrink-0 sm:size-9 items-center justify-center rounded-full bg-marca-50 text-sm font-semibold text-marca-700 ring-1 ring-marca-200 hover:bg-marca-100"
       >
         {iniciales}
       </Link>
@@ -39,14 +39,14 @@ export default function PortalLayout({ children }: LayoutProps<"/portal">) {
         className="sticky top-0 z-20 border-b border-slate-200 bg-superficie/95 pt-[env(safe-area-inset-top)] backdrop-blur"
       >
         <AvisoPrueba />
-        <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-2.5">
-          <Logo className="size-9 shrink-0" />
+        <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-2">
+          <Logo className="size-8 shrink-0 sm:size-9" />
           <Suspense fallback={<div className="flex-1" />}>
             <Encabezado />
           </Suspense>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-28 pt-4 md:pb-10">{children}</main>
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-24 pt-3 sm:pt-4 md:pb-10">{children}</main>
       <Suspense>
         <NavegacionPacienteInferior />
       </Suspense>

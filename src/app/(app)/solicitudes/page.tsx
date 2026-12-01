@@ -66,7 +66,7 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/solicitudes">
                 <Link
                   transitionTypes={ADELANTE}
                   href={`/solicitudes/${s.id}`}
-                  className="flex items-center gap-3 px-4 py-3.5 hover:bg-slate-50 active:bg-slate-100"
+                  className="flex items-center gap-3 px-3.5 py-3 hover:bg-slate-50 active:bg-slate-100"
                 >
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold text-slate-900">
@@ -136,9 +136,9 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/solicitudes">
 export default function PaginaSolicitudes({ searchParams }: PageProps<"/solicitudes">) {
   return (
     <TransicionPagina>
-      <div className="escalonado space-y-4">
+      <div className="escalonado space-y-3 sm:space-y-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Solicitudes de hora</h1>
+          <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Solicitudes de hora</h1>
           <p className="text-sm text-slate-500">Pacientes que te pidieron hora desde el buscador.</p>
         </div>
         <Suspense fallback={<Cargando />}>

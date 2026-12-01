@@ -47,7 +47,7 @@ async function Detalle({ params }: { params: PageProps<"/solicitudes/[id]">["par
     <>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">{nombre}</h1>
+          <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">{nombre}</h1>
           <p className="text-sm text-slate-500">Pidió hora el {formatearFechaHora(s.created_at)}</p>
         </div>
         <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${estado.clases}`}>
@@ -100,7 +100,7 @@ async function Detalle({ params }: { params: PageProps<"/solicitudes/[id]">["par
             />
           </Tarjeta>
           <details className="group rounded-2xl border border-slate-200 bg-superficie shadow-sm">
-            <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3.5 text-sm font-semibold text-slate-800">
+            <summary className="flex cursor-pointer list-none items-center justify-between px-3.5 py-3 text-sm font-semibold text-slate-800">
               No puedo atenderlo
               <span className="text-slate-400 transition group-open:rotate-90" aria-hidden="true">
                 ›
@@ -135,7 +135,7 @@ async function Detalle({ params }: { params: PageProps<"/solicitudes/[id]">["par
 export default function PaginaSolicitud({ params }: PageProps<"/solicitudes/[id]">) {
   return (
     <TransicionPagina>
-      <div className="escalonado space-y-4">
+      <div className="escalonado space-y-3 sm:space-y-4">
         <Link
           transitionTypes={ATRAS}
           href="/solicitudes"

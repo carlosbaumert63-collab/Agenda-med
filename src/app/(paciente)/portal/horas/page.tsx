@@ -302,9 +302,9 @@ async function ListaHoras({ searchParams }: { searchParams: PageProps<"/portal/h
 export default function PaginaMisHoras({ searchParams }: PageProps<"/portal/horas">) {
   return (
     <TransicionPagina>
-      <div className="escalonado space-y-4">
+      <div className="escalonado space-y-3 sm:space-y-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Mis horas</h1>
+          <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Mis horas</h1>
           <p className="text-sm text-slate-500">Tus horas, tus próximos controles y tus solicitudes.</p>
         </div>
         <Suspense fallback={<Cargando />}>

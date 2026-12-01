@@ -72,7 +72,7 @@ async function Agenda({ searchParams }: { searchParams: PageProps<"/agenda">["se
   return (
     <>
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Agenda</h1>
+        <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Agenda</h1>
         <Link transitionTypes={ADELANTE} href={`/agenda/nueva?fecha=${fecha}`} className={`${clasesBoton} py-2.5`}>
           <span aria-hidden="true" className="text-lg leading-none">
             +
@@ -142,7 +142,7 @@ async function Agenda({ searchParams }: { searchParams: PageProps<"/agenda">["se
 export default function PaginaAgenda({ searchParams }: PageProps<"/agenda">) {
   return (
     <TransicionPagina>
-      <div className="escalonado space-y-4">
+      <div className="escalonado space-y-3 sm:space-y-4">
         <Suspense fallback={<Cargando />}>
           <Agenda searchParams={searchParams} />
         </Suspense>

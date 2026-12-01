@@ -20,7 +20,7 @@ const nuevaFila = (item?: Partial<ItemReceta>): Fila => ({
 });
 
 const clasesInput =
-  "block w-full rounded-xl border border-slate-300 bg-superficie px-3.5 py-3 text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-marca-500 focus:ring-4 focus:ring-marca-100 aria-[invalid=true]:border-red-400";
+  "block w-full rounded-xl border border-slate-300 bg-superficie px-3 py-2.5 text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-marca-500 focus:ring-4 focus:ring-marca-100 aria-[invalid=true]:border-red-400";
 
 export function FormularioReceta({
   accion,

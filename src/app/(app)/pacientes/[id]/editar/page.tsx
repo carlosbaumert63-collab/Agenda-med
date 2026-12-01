@@ -28,12 +28,12 @@ async function Edicion({ params }: { params: PageProps<"/pacientes/[id]/editar">
   if (!paciente) notFound();
 
   return (
-    <div className="escalonado space-y-4">
+    <div className="escalonado space-y-3 sm:space-y-4">
       <div>
         <Link transitionTypes={ATRAS} href={`/pacientes/${id}`} className="text-sm font-medium text-marca-700">
           ‹ {paciente.nombres} {paciente.apellidos}
         </Link>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">Editar paciente</h1>
+        <h1 className="mt-1 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Editar paciente</h1>
       </div>
       <FormularioPaciente
         accion={editarPaciente.bind(null, id)}

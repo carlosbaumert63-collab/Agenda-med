@@ -70,7 +70,7 @@ export function FormularioAceptar({
         defaultValue={v?.respuesta}
         error={e.respuesta}
       />
-      <BotonEnviar enviando="Agendando…" className="w-full rounded-xl bg-marca-600 px-4 py-3 text-base font-semibold text-white shadow-sm transition hover:brightness-110 active:scale-[0.97] disabled:opacity-60">
+      <BotonEnviar enviando="Agendando…" className="w-full rounded-xl bg-marca-600 px-4 py-2.5 text-[15px] font-semibold text-white shadow-sm transition hover:brightness-110 active:scale-[0.97] disabled:opacity-60">
         Agendar y avisar al paciente
       </BotonEnviar>
       <p className="text-center text-sm text-slate-500">

@@ -11,7 +11,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
       <div className="mb-6 flex flex-col items-center gap-3 text-center">
         <Logo className="size-16 drop-shadow-sm" />
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Agenda Med</h1>
+          <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Agenda Med</h1>
           <p className="text-sm text-slate-500">Pacientes, controles y recetas en un solo lugar</p>
         </div>
       </div>

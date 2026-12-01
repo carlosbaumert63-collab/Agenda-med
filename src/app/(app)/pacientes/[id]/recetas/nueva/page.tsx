@@ -51,7 +51,7 @@ async function Contenido({
   return (
     <>
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+        <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
           {anterior ? "Renovar receta" : "Nueva receta"}
         </h1>
         <p className="text-slate-500">
@@ -92,7 +92,7 @@ async function Contenido({
 export default function PaginaNuevaReceta({ params, searchParams }: PageProps<"/pacientes/[id]/recetas/nueva">) {
   return (
     <TransicionPagina>
-      <div className="escalonado space-y-4">
+      <div className="escalonado space-y-3 sm:space-y-4">
         <Suspense fallback={<Cargando />}>
           <VolverAFicha params={params} />
         </Suspense>

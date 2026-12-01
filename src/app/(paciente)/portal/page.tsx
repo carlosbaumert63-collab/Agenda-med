@@ -72,7 +72,7 @@ async function Buscador({ searchParams }: { searchParams: PageProps<"/portal">["
               placeholder="Nombre del médico o consulta"
               autoComplete="off"
               enterKeyHint="search"
-              className="block w-full rounded-xl border border-slate-300 bg-superficie py-3 pl-11 pr-3.5 text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-marca-500 focus:ring-4 focus:ring-marca-100"
+              className="block w-full rounded-xl border border-slate-300 bg-superficie py-2.5 pl-11 pr-3.5 text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-marca-500 focus:ring-4 focus:ring-marca-100"
             />
           </label>
           <button type="submit" className={`${clasesBoton} px-4`}>
@@ -185,9 +185,9 @@ async function Buscador({ searchParams }: { searchParams: PageProps<"/portal">["
 export default function PaginaBuscar({ searchParams }: PageProps<"/portal">) {
   return (
     <TransicionPagina>
-      <div className="escalonado space-y-4">
+      <div className="escalonado space-y-3 sm:space-y-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Buscar médico</h1>
+          <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Buscar médico</h1>
           <p className="text-sm text-slate-500">Encuentra a tu médico y pídele hora.</p>
         </div>
         <Suspense fallback={<Cargando />}>

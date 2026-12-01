@@ -127,7 +127,7 @@ export function FormularioPedirHora({
       </div>
 
       <div className="space-y-2">
-        <BotonEnviar enviando="Enviando…" className="w-full rounded-xl bg-marca-600 px-4 py-3 text-base font-semibold text-white shadow-sm transition hover:brightness-110 active:scale-[0.97] disabled:opacity-60">
+        <BotonEnviar enviando="Enviando…" className="w-full rounded-xl bg-marca-600 px-4 py-2.5 text-[15px] font-semibold text-white shadow-sm transition hover:brightness-110 active:scale-[0.97] disabled:opacity-60">
           Enviar solicitud
         </BotonEnviar>
         <p className="text-center text-sm text-slate-500">La consulta te confirmará el día y la hora exacta.</p>

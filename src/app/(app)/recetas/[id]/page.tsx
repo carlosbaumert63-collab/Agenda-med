@@ -58,7 +58,7 @@ async function Detalle({
     <>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Receta</h1>
+          <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Receta</h1>
           <Link
             transitionTypes={ATRAS}
             href={`/pacientes/${r.paciente.id}`}
@@ -161,7 +161,7 @@ async function Detalle({
 export default function PaginaReceta({ params, searchParams }: PageProps<"/recetas/[id]">) {
   return (
     <TransicionPagina>
-      <div className="escalonado space-y-4">
+      <div className="escalonado space-y-3 sm:space-y-4">
         <Suspense fallback={<Cargando />}>
           <Detalle params={params} searchParams={searchParams} />
         </Suspense>
