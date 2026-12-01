@@ -4,8 +4,16 @@ import type { Correo } from "./plantilla";
 /** Remitente por defecto de Resend: solo entrega al correo dueño de la cuenta (modo prueba). */
 const REMITENTE_PRUEBA = "onboarding@resend.dev";
 
+/**
+ * Llave de Resend. También se acepta RESENDS_API_KEY porque así quedó guardada
+ * en Vercel (las variables "sensitive" no se pueden renombrar).
+ */
+function llaveResend(): string | undefined {
+  return process.env.RESEND_API_KEY || process.env.RESENDS_API_KEY || undefined;
+}
+
 export function correoConfigurado(): boolean {
-  return Boolean(process.env.RESEND_API_KEY);
+  return Boolean(llaveResend());
 }
 
 export function remitenteActual(): string {
@@ -34,7 +42,7 @@ export async function enviarCorreo({
   nombreRemitente: string;
   responderA?: string | null;
 }): Promise<ResultadoEnvio> {
-  const llave = process.env.RESEND_API_KEY;
+  const llave = llaveResend();
   if (!llave) return { ok: false, error: "Falta configurar RESEND_API_KEY" };
 
   const base = process.env.RESEND_API_URL || "https://api.resend.com";
