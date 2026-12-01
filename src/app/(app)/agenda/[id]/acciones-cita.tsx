@@ -36,7 +36,7 @@ export function AccionesEstado({
               if (b.pregunta && !confirm(b.pregunta)) return;
               iniciar(() => cambiar(b.estado));
             }}
-            className={`rounded-xl border bg-white px-3 py-2.5 text-sm font-semibold transition disabled:opacity-60 ${b.clases}`}
+            className={`rounded-xl border bg-superficie px-3 py-2.5 text-sm font-semibold transition disabled:opacity-60 ${b.clases}`}
           >
             {b.texto}
           </button>

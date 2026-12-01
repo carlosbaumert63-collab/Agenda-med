@@ -122,7 +122,7 @@ export async function guardarCita(
     }
   }
 
-  redirect(`/agenda?dia=${fecha}`);
+  redirect(`/agenda?vista=dia&dia=${fecha}`);
 }
 
 const ESTADOS: EstadoCita[] = ["agendada", "confirmada", "atendida", "no_asistio", "cancelada"];
@@ -142,5 +142,5 @@ export async function eliminarCita(citaId: string, fecha: string) {
   const supabase = await createClient();
   const { error } = await supabase.from("citas").delete().eq("id", citaId);
   if (error) throw new Error("No se pudo eliminar la cita.");
-  redirect(esFecha(fecha) ? `/agenda?dia=${fecha}` : "/agenda");
+  redirect(esFecha(fecha) ? `/agenda?vista=dia&dia=${fecha}` : "/agenda");
 }

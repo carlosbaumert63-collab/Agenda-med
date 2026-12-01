@@ -106,6 +106,12 @@ export function formatearFechaLarga(fecha: string, hoy: string = hoyEnChile()): 
   }));
 }
 
+/** "2026-03-15" -> "15 de marzo" (agrega el año si no es el actual). */
+export function formatearDiaMes(fecha: string, hoy: string = hoyEnChile()): string {
+  const mismoAnio = fecha.slice(0, 4) === hoy.slice(0, 4);
+  return formato(fecha, { day: "numeric", month: "long", ...(mismoAnio ? {} : { year: "numeric" }) });
+}
+
 /** "2026-03-15" -> "Marzo de 2026" */
 export function formatearMes(fecha: string): string {
   return mayuscula(formato(fecha, { month: "long", year: "numeric" }));
@@ -138,4 +144,31 @@ export function calcularEdad(fechaNacimiento: string, hoy: string = hoyEnChile()
   let edad = ah - an;
   if (mh < mn || (mh === mn && dh < dn)) edad--;
   return edad;
+}
+
+/** Primer día del mes de una fecha. */
+export function inicioMes(fecha: string): string {
+  return `${fecha.slice(0, 7)}-01`;
+}
+
+/** Semanas (lunes a domingo) que cubren el mes de la fecha, para dibujar un calendario. */
+export function cuadriculaMes(fecha: string): string[][] {
+  const primero = inicioMes(fecha);
+  const siguienteMes = sumarMeses(primero, 1);
+  const semanas: string[][] = [];
+  for (let lunes = inicioSemana(primero); lunes < siguienteMes; lunes = sumarDias(lunes, 7)) {
+    semanas.push(Array.from({ length: 7 }, (_, i) => sumarDias(lunes, i)));
+  }
+  return semanas;
+}
+
+/** "2026-11-30".."2026-12-06" -> "30 nov – 6 dic" */
+export function formatearRango(desde: string, hasta: string): string {
+  const corto = (f: string) => formato(f, { day: "numeric", month: "short" }).replace(".", "");
+  return `${corto(desde)} – ${corto(hasta)}`;
+}
+
+/** "2026-03-15" -> "Marzo" */
+export function nombreMes(fecha: string): string {
+  return mayuscula(formato(fecha, { month: "long" }));
 }

@@ -45,7 +45,7 @@ async function ElegirPaciente({ q, fecha }: { q: string; fecha: string }) {
           defaultValue={q}
           placeholder="Buscar por nombre o RUT"
           autoComplete="off"
-          className="block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 shadow-sm outline-none focus:border-marca-500 focus:ring-4 focus:ring-marca-100"
+          className="block w-full rounded-xl border border-slate-300 bg-superficie px-3.5 py-3 shadow-sm outline-none focus:border-marca-500 focus:ring-4 focus:ring-marca-100"
         />
         <button type="submit" className={`${clasesBotonSecundario} shrink-0 py-2`}>
           Buscar
@@ -92,7 +92,7 @@ async function NuevaCita({ searchParams }: { searchParams: Params }) {
   const hoy = hoyEnChile();
   const fecha = esFecha(texto(params.fecha)) ? texto(params.fecha) : hoy;
   const pacienteId = texto(params.paciente);
-  const volverA = `/agenda?dia=${fecha}`;
+  const volverA = `/agenda?vista=dia&dia=${fecha}`;
 
   if (!pacienteId) {
     return <ElegirPaciente q={texto(params.q).trim().slice(0, 80)} fecha={fecha} />;
@@ -115,7 +115,7 @@ async function NuevaCita({ searchParams }: { searchParams: Params }) {
 
   return (
     <>
-      <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-superficie p-4 shadow-sm">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-marca-50 text-sm font-semibold text-marca-700">
           {paciente.nombres[0]}
           {paciente.apellidos[0]}

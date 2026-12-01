@@ -59,3 +59,17 @@ describe("fechas", () => {
     expect(calcularEdad("1968-04-12", "2026-04-12")).toBe(58);
   });
 });
+
+describe("calendario", () => {
+  it("arma las semanas del mes empezando en lunes", async () => {
+    const { cuadriculaMes, inicioMes } = await import("./fechas");
+    expect(inicioMes("2026-12-15")).toBe("2026-12-01");
+    const dic = cuadriculaMes("2026-12-15");
+    expect(dic[0][0]).toBe("2026-11-30"); // 1 dic 2026 es martes
+    expect(dic.at(-1)?.at(-1)).toBe("2027-01-03");
+    expect(dic.length).toBe(5);
+    const feb = cuadriculaMes("2027-02-10"); // 1 feb 2027 es lunes, 28 días
+    expect(feb.length).toBe(4);
+    expect(feb[0][0]).toBe("2027-02-01");
+  });
+});

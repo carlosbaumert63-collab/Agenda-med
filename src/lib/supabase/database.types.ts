@@ -69,18 +69,30 @@ export type Database = {
       consultas: {
         Row: {
           created_at: string
+          direccion: string | null
+          email_contacto: string | null
           id: string
           nombre: string
+          recordatorios_activos: boolean
+          telefono: string | null
         }
         Insert: {
           created_at?: string
+          direccion?: string | null
+          email_contacto?: string | null
           id?: string
           nombre: string
+          recordatorios_activos?: boolean
+          telefono?: string | null
         }
         Update: {
           created_at?: string
+          direccion?: string | null
+          email_contacto?: string | null
           id?: string
           nombre?: string
+          recordatorios_activos?: boolean
+          telefono?: string | null
         }
         Relationships: []
       }
@@ -361,12 +373,105 @@ export type Database = {
           },
         ]
       }
+      recordatorios: {
+        Row: {
+          consulta_id: string
+          control_id: string | null
+          created_at: string
+          detalle: string | null
+          email: string
+          estado: Database["public"]["Enums"]["estado_recordatorio"]
+          fecha_control: string
+          id: string
+          paciente_id: string
+          proveedor_id: string | null
+        }
+        Insert: {
+          consulta_id: string
+          control_id?: string | null
+          created_at?: string
+          detalle?: string | null
+          email: string
+          estado: Database["public"]["Enums"]["estado_recordatorio"]
+          fecha_control: string
+          id?: string
+          paciente_id: string
+          proveedor_id?: string | null
+        }
+        Update: {
+          consulta_id?: string
+          control_id?: string | null
+          created_at?: string
+          detalle?: string | null
+          email?: string
+          estado?: Database["public"]["Enums"]["estado_recordatorio"]
+          fecha_control?: string
+          id?: string
+          paciente_id?: string
+          proveedor_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recordatorios_consulta_id_fkey"
+            columns: ["consulta_id"]
+            isOneToOne: false
+            referencedRelation: "consultas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recordatorios_control_id_fkey"
+            columns: ["control_id"]
+            isOneToOne: false
+            referencedRelation: "controles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recordatorios_paciente_id_consulta_id_fkey"
+            columns: ["paciente_id", "consulta_id"]
+            isOneToOne: false
+            referencedRelation: "pacientes"
+            referencedColumns: ["id", "consulta_id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      citas_por_dia: {
+        Args: { p_desde: string; p_hasta: string }
+        Returns: {
+          cantidad: number
+          dia: string
+        }[]
+      }
+      recordatorios_pendientes: {
+        Args: { p_token: string }
+        Returns: {
+          cita_inicio: string | null
+          consulta_direccion: string | null
+          consulta_email: string | null
+          consulta_nombre: string
+          consulta_telefono: string | null
+          control_id: string
+          examenes: string | null
+          fecha_control: string
+          paciente_email: string
+          paciente_nombres: string
+        }[]
+      }
+      registrar_recordatorio: {
+        Args: {
+          p_control_id: string
+          p_detalle: string | null
+          p_enviado: boolean
+          p_fecha_control: string
+          p_proveedor_id: string | null
+          p_token: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       estado_cita:
@@ -376,6 +481,7 @@ export type Database = {
         | "no_asistio"
         | "cancelada"
       estado_control: "pendiente" | "agendado" | "realizado" | "cancelado"
+      estado_recordatorio: "enviado" | "error"
       rol_miembro: "medico" | "secretaria"
     }
     CompositeTypes: {
@@ -495,6 +601,7 @@ export const Constants = {
         "cancelada",
       ],
       estado_control: ["pendiente", "agendado", "realizado", "cancelado"],
+      estado_recordatorio: ["enviado", "error"],
       rol_miembro: ["medico", "secretaria"],
     },
   },

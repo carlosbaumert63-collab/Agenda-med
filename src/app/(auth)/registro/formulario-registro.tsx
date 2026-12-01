@@ -32,7 +32,7 @@ export function FormularioRegistro() {
             <label
               key={valor}
               className={`cursor-pointer rounded-lg px-3 py-2.5 text-center text-sm font-semibold transition has-focus-visible:ring-2 has-focus-visible:ring-marca-500 ${
-                modo === valor ? "bg-white text-marca-700 shadow-sm" : "text-slate-600"
+                modo === valor ? "bg-superficie text-marca-700 shadow-sm" : "text-slate-600"
               }`}
             >
               <input
@@ -96,7 +96,7 @@ export function FormularioRegistro() {
         ayuda="Mínimo 8 caracteres."
         error={estado.errores?.password}
       />
-      <BotonEnviar enviando="Creando cuenta…" className="w-full rounded-xl bg-marca-600 px-4 py-3 text-base font-semibold text-white shadow-sm transition hover:bg-marca-700 disabled:opacity-60">
+      <BotonEnviar enviando="Creando cuenta…" className="w-full rounded-xl bg-marca-600 px-4 py-3 text-base font-semibold text-white shadow-sm transition hover:brightness-110 disabled:opacity-60">
         Crear cuenta
       </BotonEnviar>
     </form>

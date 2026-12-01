@@ -47,7 +47,7 @@ export function FormularioPaciente({
       {estado.error && <Aviso tipo="error">{estado.error}</Aviso>}
       {Object.keys(e).length > 0 && <Aviso tipo="error">Revisa los campos marcados en rojo.</Aviso>}
 
-      <fieldset className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+      <fieldset className="space-y-4 rounded-2xl border border-slate-200 bg-superficie p-4 shadow-sm sm:p-5">
         <legend className="px-1 text-base font-semibold text-slate-900">Datos personales</legend>
         <CampoTexto
           label="RUT"
@@ -93,7 +93,7 @@ export function FormularioPaciente({
         />
       </fieldset>
 
-      <fieldset className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+      <fieldset className="space-y-4 rounded-2xl border border-slate-200 bg-superficie p-4 shadow-sm sm:p-5">
         <legend className="px-1 text-base font-semibold text-slate-900">Contacto</legend>
         <CampoTexto
           label="Correo electrónico"

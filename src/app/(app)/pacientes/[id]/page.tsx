@@ -141,7 +141,7 @@ async function DetallePaciente({ params }: { params: PageProps<"/pacientes/[id]"
             <span className="mt-0.5 size-2.5 shrink-0 rounded-full bg-emerald-500" aria-hidden="true" />
             <span>
               Acepta recibir recordatorios en <strong className="break-all">{p.email}</strong>. Consentimiento
-              registrado el {formatearFechaHora(p.consentimiento_at)}.
+              registrado el {formatearFechaHora(p.consentimiento_at)}
             </span>
           </p>
         ) : (

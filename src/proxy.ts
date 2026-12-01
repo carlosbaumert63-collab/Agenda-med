@@ -2,7 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
 // Rutas que se pueden ver sin haber iniciado sesión.
-const RUTAS_PUBLICAS = ["/login", "/registro", "/auth"];
+// /api/recordatorios se protege con su propio token (CRON_SECRET).
+const RUTAS_PUBLICAS = ["/login", "/registro", "/auth", "/api/recordatorios"];
 
 function esPublica(pathname: string) {
   return RUTAS_PUBLICAS.some((r) => pathname === r || pathname.startsWith(`${r}/`));

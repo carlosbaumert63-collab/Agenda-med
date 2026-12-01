@@ -6,6 +6,7 @@ import {
   diasEntre,
   fechaEnChile,
   formatearFecha,
+  formatearFechaHora,
   formatearFechaLarga,
   horaEnChile,
   hoyEnChile,
@@ -46,6 +47,16 @@ export async function SeccionAgenda({
       .limit(10),
   ]);
 
+  const { data: ultimoAviso } = control
+    ? await supabase
+        .from("recordatorios")
+        .select("created_at, estado, email")
+        .eq("control_id", control.id)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle()
+    : { data: null };
+
   const agendado = control?.estado === "agendado" && control.cita;
   const atrasado = control && !agendado && control.fecha_objetivo < hoy;
   const fechaParaAgendar = control && control.fecha_objetivo > hoy ? control.fecha_objetivo : hoy;
@@ -85,6 +96,10 @@ export async function SeccionAgenda({
                   {aceptaRecordatorios
                     ? `Recordatorio por correo ${control.dias_aviso} días antes.`
                     : "No recibirá recordatorio por correo: falta su consentimiento o correo."}
+                  {ultimoAviso &&
+                    (ultimoAviso.estado === "enviado"
+                      ? ` Enviado el ${formatearFechaHora(ultimoAviso.created_at)} a ${ultimoAviso.email}.`
+                      : ` El último intento de envío falló (${formatearFechaHora(ultimoAviso.created_at)}).`)}
                 </p>
               </div>
 

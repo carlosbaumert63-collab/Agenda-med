@@ -4,31 +4,83 @@ import { refresh } from "next/cache";
 import { z } from "zod";
 import { obtenerSesionMedico } from "@/lib/sesion";
 import { createClient } from "@/lib/supabase/server";
+import { hoyEnChile, sumarDias } from "@/lib/fechas";
 import { erroresDe, valoresDe, type EstadoFormulario } from "@/lib/formularios";
+import { componerRecordatorio } from "@/lib/recordatorios/plantilla";
+import { correoConfigurado, enviarCorreo } from "@/lib/recordatorios/resend";
 
 const ERROR_GENERICO = "No se pudo guardar. Revisa tu conexión e intenta de nuevo.";
 const uuid = z.uuid();
 
-export async function renombrarConsulta(
+const esquemaConsulta = z.object({
+  nombre: z.string().trim().min(1, "Escribe el nombre").max(120, "Máximo 120 caracteres"),
+  telefono: z
+    .string()
+    .trim()
+    .max(30, "Máximo 30 caracteres")
+    .transform((v) => (v ? v : null)),
+  direccion: z
+    .string()
+    .trim()
+    .max(200, "Máximo 200 caracteres")
+    .transform((v) => (v ? v : null)),
+  email_contacto: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .refine((v) => v === "" || z.email().safeParse(v).success, "Correo no válido")
+    .transform((v) => (v ? v : null)),
+  recordatorios_activos: z
+    .literal("on")
+    .optional()
+    .transform((v) => v === "on"),
+});
+
+export async function guardarConsulta(
   _previo: EstadoFormulario,
   formData: FormData,
 ): Promise<EstadoFormulario> {
   const sesion = await obtenerSesionMedico();
   const valores = valoresDe(formData);
-  const datos = z
-    .object({ nombre: z.string().trim().min(1, "Escribe el nombre").max(120, "Máximo 120 caracteres") })
-    .safeParse(Object.fromEntries(formData));
+  const datos = esquemaConsulta.safeParse(Object.fromEntries(formData));
   if (!datos.success) return { errores: erroresDe(datos.error), valores };
 
   const supabase = await createClient();
-  const { error } = await supabase
-    .from("consultas")
-    .update({ nombre: datos.data.nombre })
-    .eq("id", sesion.consulta.id);
+  const { error } = await supabase.from("consultas").update(datos.data).eq("id", sesion.consulta.id);
   if (error) return { error: ERROR_GENERICO, valores };
 
   refresh();
-  return { ok: "Nombre actualizado.", valores };
+  return { ok: "Datos guardados.", valores };
+}
+
+export async function enviarCorreoPrueba(): Promise<EstadoFormulario> {
+  const sesion = await obtenerSesionMedico();
+  if (!correoConfigurado()) {
+    return { error: "El servicio de correos aún no está configurado: falta la llave de Resend en Vercel." };
+  }
+  const supabase = await createClient();
+  const { data: consulta } = await supabase
+    .from("consultas")
+    .select("nombre, telefono, direccion, email_contacto")
+    .eq("id", sesion.consulta.id)
+    .single();
+  if (!consulta) return { error: ERROR_GENERICO };
+
+  const correo = componerRecordatorio({
+    pacienteNombres: "Paciente de ejemplo",
+    fechaControl: sumarDias(hoyEnChile(), 7),
+    citaInicio: null,
+    examenes: "Hemograma, perfil hepático, creatinina",
+    consulta,
+  });
+  const resultado = await enviarCorreo({
+    para: sesion.email,
+    correo: { ...correo, asunto: `[Prueba] ${correo.asunto}` },
+    nombreRemitente: consulta.nombre,
+    responderA: consulta.email_contacto ?? sesion.email,
+  });
+  if (!resultado.ok) return { error: `No se pudo enviar: ${resultado.error}` };
+  return { ok: `Listo: revisa ${sesion.email} (y la carpeta de spam).` };
 }
 
 export async function invitarSecretaria(

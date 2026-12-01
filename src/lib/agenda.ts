@@ -24,3 +24,17 @@ export const PLAZOS_CONTROL = [
   { meses: 6, texto: "6 meses" },
   { meses: 12, texto: "1 año" },
 ] as const;
+
+/** Vistas de la agenda. */
+export const VISTAS_AGENDA = [
+  { valor: "dia", texto: "Día" },
+  { valor: "semana", texto: "Semana" },
+  { valor: "mes", texto: "Mes" },
+  { valor: "anio", texto: "Año" },
+] as const;
+export type VistaAgenda = (typeof VISTAS_AGENDA)[number]["valor"];
+export const COOKIE_VISTA = "vista_agenda";
+
+export function esVista(v: unknown): v is VistaAgenda {
+  return VISTAS_AGENDA.some((x) => x.valor === v);
+}

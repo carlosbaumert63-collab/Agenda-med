@@ -4,21 +4,76 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { BotonEnviar } from "@/components/boton-enviar";
 import { Aviso, CampoTexto, clasesBotonSecundario } from "@/components/ui";
 import { estadoInicial } from "@/lib/formularios";
-import { invitarSecretaria, renombrarConsulta } from "./actions";
+import { enviarCorreoPrueba, guardarConsulta, invitarSecretaria } from "./actions";
 
-export function FormularioNombreConsulta({ nombre }: { nombre: string }) {
-  const [estado, enviar] = useActionState(renombrarConsulta, estadoInicial);
+export function FormularioDatosConsulta({
+  consulta,
+  emailMedico,
+}: {
+  consulta: {
+    nombre: string;
+    telefono: string | null;
+    direccion: string | null;
+    email_contacto: string | null;
+    recordatorios_activos: boolean;
+  };
+  emailMedico: string;
+}) {
+  const [estado, enviar] = useActionState(guardarConsulta, estadoInicial);
+  const v = estado.valores;
+  const e = estado.errores ?? {};
+  const activos = v ? v.recordatorios_activos === "on" : consulta.recordatorios_activos;
   return (
-    <form action={enviar} className="space-y-3">
+    <form action={enviar} className="space-y-4" noValidate>
       {estado.error && <Aviso tipo="error">{estado.error}</Aviso>}
       <CampoTexto
         label="Nombre de la consulta"
         name="nombre"
         required
-        defaultValue={estado.valores?.nombre ?? nombre}
-        error={estado.errores?.nombre}
-        ayuda="Aparece arriba en la app y, más adelante, en las recetas y correos."
+        defaultValue={v?.nombre ?? consulta.nombre}
+        error={e.nombre}
+        ayuda="Aparece arriba en la app, como remitente de los correos y, más adelante, en las recetas."
       />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <CampoTexto
+          label="Teléfono de la consulta"
+          name="telefono"
+          type="tel"
+          inputMode="tel"
+          placeholder="+56 2 2345 6789"
+          defaultValue={v?.telefono ?? consulta.telefono ?? ""}
+          error={e.telefono}
+        />
+        <CampoTexto
+          label="Correo para respuestas"
+          name="email_contacto"
+          type="email"
+          inputMode="email"
+          autoCapitalize="none"
+          placeholder={emailMedico}
+          defaultValue={v?.email_contacto ?? consulta.email_contacto ?? ""}
+          error={e.email_contacto}
+        />
+      </div>
+      <CampoTexto
+        label="Dirección"
+        name="direccion"
+        placeholder="Ej: Av. Apoquindo 1234, of. 501, Las Condes"
+        defaultValue={v?.direccion ?? consulta.direccion ?? ""}
+        error={e.direccion}
+      />
+      <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-marca-200 bg-marca-50 p-3.5">
+        <input
+          type="checkbox"
+          name="recordatorios_activos"
+          defaultChecked={activos}
+          className="mt-0.5 size-5 shrink-0 accent-marca-600"
+        />
+        <span className="text-sm text-slate-700">
+          <span className="block font-semibold text-slate-900">Enviar recordatorios automáticos</span>
+          Cada mañana se envía un correo a los pacientes cuyo control se acerca (solo a quienes lo autorizaron).
+        </span>
+      </label>
       <div className="flex items-center justify-end gap-3">
         {estado.ok && (
           <span role="status" className="text-sm font-medium text-emerald-700">
@@ -27,6 +82,19 @@ export function FormularioNombreConsulta({ nombre }: { nombre: string }) {
         )}
         <BotonEnviar>Guardar</BotonEnviar>
       </div>
+    </form>
+  );
+}
+
+export function BotonCorreoPrueba() {
+  const [estado, enviar] = useActionState(enviarCorreoPrueba, estadoInicial);
+  return (
+    <form action={enviar} className="space-y-3">
+      {estado.error && <Aviso tipo="error">{estado.error}</Aviso>}
+      {estado.ok && <Aviso tipo="ok">{estado.ok}</Aviso>}
+      <BotonEnviar enviando="Enviando…" className={clasesBotonSecundario}>
+        Enviarme un correo de prueba
+      </BotonEnviar>
     </form>
   );
 }
@@ -68,7 +136,7 @@ export function FormularioInvitacion({ urlRegistro }: { urlRegistro: string }) {
         <Aviso tipo="ok">
           <p className="font-semibold">Invitación creada para {estado.ok}</p>
           <p className="mt-1">Envíale este mensaje (por WhatsApp o correo) para que cree su cuenta:</p>
-          <p className="mt-2 rounded-lg bg-white/70 p-2.5 text-slate-700">{mensaje}</p>
+          <p className="mt-2 rounded-lg bg-superficie/70 p-2.5 text-slate-700">{mensaje}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <a
               href={`https://wa.me/?text=${encodeURIComponent(mensaje)}`}

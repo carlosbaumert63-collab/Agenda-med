@@ -31,7 +31,7 @@ export function FormularioLogin() {
         required
         error={estado.errores?.password}
       />
-      <BotonEnviar enviando="Entrando…" className="w-full rounded-xl bg-marca-600 px-4 py-3 text-base font-semibold text-white shadow-sm transition hover:bg-marca-700 disabled:opacity-60">
+      <BotonEnviar enviando="Entrando…" className="w-full rounded-xl bg-marca-600 px-4 py-3 text-base font-semibold text-white shadow-sm transition hover:brightness-110 disabled:opacity-60">
         Entrar
       </BotonEnviar>
     </form>

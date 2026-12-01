@@ -1,8 +1,16 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { Logo } from "@/components/logo";
 import { obtenerSesion } from "@/lib/sesion";
-import { cerrarSesion } from "../(auth)/actions";
 import { NavegacionInferior, NavegacionSuperior } from "./navegacion";
+
+function iniciales(nombre: string) {
+  const partes = nombre
+    .replace(/^(dra?|sra?|srta)\.?\s+/i, "")
+    .trim()
+    .split(/\s+/);
+  return ((partes[0]?.[0] ?? "") + (partes[1]?.[0] ?? "")).toUpperCase() || "?";
+}
 
 async function Encabezado() {
   const sesion = await obtenerSesion();
@@ -15,6 +23,14 @@ async function Encabezado() {
         </p>
       </div>
       <NavegacionSuperior esMedico={sesion.esMedico} />
+      <Link
+        href="/ajustes"
+        aria-label="Ajustes"
+        title="Ajustes"
+        className="flex size-9 shrink-0 items-center justify-center rounded-full bg-marca-50 text-sm font-semibold text-marca-700 ring-1 ring-marca-200 hover:bg-marca-100"
+      >
+        {iniciales(sesion.nombre)}
+      </Link>
     </>
   );
 }
@@ -27,20 +43,12 @@ async function Pestañas() {
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur">
+      <header className="sticky top-0 z-20 border-b border-slate-200 bg-superficie/95 pt-[env(safe-area-inset-top)] backdrop-blur">
         <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-2.5">
           <Logo className="size-9 shrink-0" />
           <Suspense fallback={<div className="flex-1" />}>
             <Encabezado />
           </Suspense>
-          <form action={cerrarSesion}>
-            <button
-              type="submit"
-              className="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100"
-            >
-              Salir
-            </button>
-          </form>
         </div>
       </header>
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-28 pt-4 md:pb-10">{children}</main>

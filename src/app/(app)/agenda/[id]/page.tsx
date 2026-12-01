@@ -39,7 +39,7 @@ async function DetalleCita({ params }: { params: PageProps<"/agenda/[id]">["para
   return (
     <>
       <div>
-        <Link href={`/agenda?dia=${fecha}`} className="text-sm font-medium text-marca-700">
+        <Link href={`/agenda?vista=dia&dia=${fecha}`} className="text-sm font-medium text-marca-700">
           ‹ Agenda
         </Link>
         <div className="mt-1 flex items-start justify-between gap-3">
@@ -115,7 +115,7 @@ async function DetalleCita({ params }: { params: PageProps<"/agenda/[id]">["para
         )}
       </Tarjeta>
 
-      <details className="group rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <details className="group rounded-2xl border border-slate-200 bg-superficie shadow-sm">
         <summary className="flex cursor-pointer list-none items-center justify-between p-4 font-semibold text-slate-900 sm:p-5">
           Cambiar fecha u hora
           <span className="text-slate-400 transition group-open:rotate-90" aria-hidden="true">

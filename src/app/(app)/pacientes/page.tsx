@@ -34,7 +34,7 @@ async function ListaPacientes({ q }: { q: string }) {
     return q ? (
       <p className="py-10 text-center text-slate-500">No hay pacientes que coincidan con «{q}».</p>
     ) : (
-      <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
+      <div className="rounded-2xl border border-dashed border-slate-300 bg-superficie px-6 py-12 text-center">
         <p className="font-semibold text-slate-900">Aún no hay pacientes</p>
         <p className="mt-1 text-sm text-slate-500">Registra el primero para empezar a usar la agenda.</p>
         <Link href="/pacientes/nuevo" className={`${clasesBoton} mt-5`}>
@@ -46,7 +46,7 @@ async function ListaPacientes({ q }: { q: string }) {
 
   return (
     <div className="space-y-2">
-      <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-superficie shadow-sm">
         {pacientes.map((p) => (
           <li key={p.id}>
             <Link
@@ -103,7 +103,7 @@ async function Resultados({ searchParams }: { searchParams: PageProps<"/paciente
           defaultValue={texto}
           placeholder="Buscar por nombre o RUT"
           autoComplete="off"
-          className="block w-full rounded-xl border border-slate-300 bg-white py-3 pl-11 pr-4 shadow-sm outline-none focus:border-marca-500 focus:ring-4 focus:ring-marca-100"
+          className="block w-full rounded-xl border border-slate-300 bg-superficie py-3 pl-11 pr-4 shadow-sm outline-none focus:border-marca-500 focus:ring-4 focus:ring-marca-100"
         />
         <svg
           viewBox="0 0 24 24"

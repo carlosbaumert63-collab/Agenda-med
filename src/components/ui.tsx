@@ -1,14 +1,14 @@
 import type { ComponentProps, ReactNode } from "react";
 
 export const clasesBoton =
-  "inline-flex items-center justify-center gap-2 rounded-xl bg-marca-600 px-4 py-3 text-base font-semibold text-white shadow-sm transition hover:bg-marca-700 active:bg-marca-800 disabled:opacity-60";
+  "inline-flex items-center justify-center gap-2 rounded-xl bg-marca-600 px-4 py-3 text-base font-semibold text-white shadow-sm transition hover:brightness-110 active:brightness-95 disabled:opacity-60";
 export const clasesBotonSecundario =
-  "inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-3 text-base font-semibold text-slate-800 transition hover:bg-slate-50 active:bg-slate-100 disabled:opacity-60";
+  "inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-superficie px-4 py-3 text-base font-semibold text-slate-800 transition hover:bg-slate-50 active:bg-slate-100 disabled:opacity-60";
 export const clasesBotonPeligro =
-  "inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-3 text-base font-semibold text-red-700 transition hover:bg-red-50 active:bg-red-100 disabled:opacity-60";
+  "inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-superficie px-4 py-3 text-base font-semibold text-red-700 transition hover:bg-red-50 active:bg-red-100 disabled:opacity-60";
 
 const clasesInput =
-  "block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-marca-500 focus:ring-4 focus:ring-marca-100 aria-[invalid=true]:border-red-400 aria-[invalid=true]:ring-red-100";
+  "block w-full rounded-xl border border-slate-300 bg-superficie px-3.5 py-3 text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-marca-500 focus:ring-4 focus:ring-marca-100 aria-[invalid=true]:border-red-400 aria-[invalid=true]:ring-red-100";
 
 type BaseCampo = {
   label: string;
@@ -124,7 +124,7 @@ export function Tarjeta({
   children: ReactNode;
 }) {
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+    <section className="rounded-2xl border border-slate-200 bg-superficie p-4 shadow-sm sm:p-5">
       {(titulo || accion) && (
         <div className="mb-3 flex items-center justify-between gap-3">
           {titulo && <h2 className="text-base font-semibold text-slate-900">{titulo}</h2>}

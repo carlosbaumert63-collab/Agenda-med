@@ -10,7 +10,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
           <p className="text-sm text-slate-500">Pacientes, controles y recetas en un solo lugar</p>
         </div>
       </div>
-      <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-superficie p-5 shadow-sm sm:p-6">
         {children}
       </div>
     </main>

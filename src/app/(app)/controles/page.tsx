@@ -38,7 +38,7 @@ async function ListaControles() {
 
   if (!porAgendar.length && !agendados.length) {
     return (
-      <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
+      <div className="rounded-2xl border border-dashed border-slate-300 bg-superficie px-6 py-12 text-center">
         <p className="font-semibold text-slate-900">No hay controles pendientes</p>
         <p className="mt-1 text-sm text-slate-500">
           Indica el próximo control desde la ficha de cada paciente (por ejemplo, «en 3 meses»).
@@ -55,7 +55,7 @@ async function ListaControles() {
           <span className="text-sm text-slate-500">{porAgendar.length}</span>
         </h2>
         {porAgendar.length ? (
-          <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-superficie shadow-sm">
             {porAgendar.map((c) => {
               const plazo = etiquetaPlazo(c.fecha_objetivo, hoy);
               const p = c.paciente;
@@ -89,7 +89,7 @@ async function ListaControles() {
             })}
           </ul>
         ) : (
-          <p className="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-6 text-center text-sm text-slate-500">
+          <p className="rounded-2xl border border-dashed border-slate-300 bg-superficie px-4 py-6 text-center text-sm text-slate-500">
             Todos los controles tienen hora agendada.
           </p>
         )}
@@ -101,7 +101,7 @@ async function ListaControles() {
             <span className="text-base font-semibold text-slate-900">Con hora agendada</span>
             <span className="text-sm text-slate-500">{agendados.length}</span>
           </h2>
-          <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-superficie shadow-sm">
             {agendados.map((c) => {
               const p = c.paciente;
               if (!p || !c.cita) return null;

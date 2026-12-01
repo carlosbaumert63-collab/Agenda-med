@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { Suspense } from "react";
 import { Cargando, Tarjeta } from "@/components/ui";
-import { formatearFechaHora } from "@/lib/fechas";
+import { formatearFecha, formatearFechaHora } from "@/lib/fechas";
+import { correoConfigurado, enModoPrueba, remitenteActual } from "@/lib/recordatorios/resend";
 import { obtenerSesionMedico } from "@/lib/sesion";
 import { createClient } from "@/lib/supabase/server";
 import { anularInvitacion, quitarAcceso } from "./actions";
-import { FormularioInvitacion, FormularioNombreConsulta } from "./formularios";
+import { BotonCorreoPrueba, FormularioDatosConsulta, FormularioInvitacion } from "./formularios";
 import { BotonConfirmar } from "@/components/boton-confirmar";
 
 export const metadata: Metadata = { title: "Consulta" };
@@ -21,20 +22,77 @@ async function urlRegistro() {
 async function ContenidoConsulta() {
   const sesion = await obtenerSesionMedico();
   const supabase = await createClient();
-  const [{ data: miembros }, { data: invitaciones }, url] = await Promise.all([
+  const [{ data: consulta }, { data: miembros }, { data: invitaciones }, { data: historial }, url] = await Promise.all([
+    supabase
+      .from("consultas")
+      .select("nombre, telefono, direccion, email_contacto, recordatorios_activos")
+      .eq("id", sesion.consulta.id)
+      .single(),
     supabase.from("miembros").select("id, nombre_completo, email, rol").order("created_at"),
     supabase
       .from("invitaciones")
       .select("id, email, created_at")
       .is("aceptada_at", null)
       .order("created_at", { ascending: false }),
+    supabase
+      .from("recordatorios")
+      .select("id, created_at, estado, email, fecha_control, detalle, paciente:pacientes(id, nombres, apellidos)")
+      .order("created_at", { ascending: false })
+      .limit(20),
     urlRegistro(),
   ]);
+  const servicioListo = correoConfigurado();
 
   return (
     <>
       <Tarjeta titulo="Datos de la consulta">
-        <FormularioNombreConsulta nombre={sesion.consulta.nombre} />
+        {consulta && <FormularioDatosConsulta consulta={consulta} emailMedico={sesion.email} />}
+      </Tarjeta>
+
+      <Tarjeta titulo="Recordatorios por correo">
+        <div className="space-y-4">
+          <p className="flex items-start gap-2 text-sm text-slate-700">
+            <span
+              className={`mt-1 size-2.5 shrink-0 rounded-full ${servicioListo ? (enModoPrueba() ? "bg-amber-400" : "bg-emerald-500") : "bg-red-400"}`}
+              aria-hidden="true"
+            />
+            <span>
+              {!servicioListo
+                ? "El servicio de correos aún no está configurado. Los recordatorios no se están enviando."
+                : enModoPrueba()
+                  ? "Modo prueba: los correos solo llegan al dueño de la cuenta de Resend. Para escribir a pacientes falta verificar un dominio propio."
+                  : `Activo. Los correos salen desde ${remitenteActual()} cada mañana (alrededor de las 9:00).`}
+            </span>
+          </p>
+          <BotonCorreoPrueba />
+          <div className="border-t border-slate-100 pt-4">
+            <h3 className="text-sm font-semibold text-slate-700">Últimos envíos</h3>
+            {historial?.length ? (
+              <ul className="mt-2 divide-y divide-slate-100">
+                {historial.map((h) => (
+                  <li key={h.id} className="flex items-start gap-3 py-2.5 text-sm">
+                    <span
+                      className={`mt-1.5 size-2 shrink-0 rounded-full ${h.estado === "enviado" ? "bg-emerald-500" : "bg-red-500"}`}
+                      aria-hidden="true"
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-medium text-slate-900">
+                        {h.paciente ? `${h.paciente.nombres} ${h.paciente.apellidos}` : h.email}
+                      </span>
+                      <span className="block text-slate-500">
+                        {h.estado === "enviado" ? "Enviado" : "Error"} el {formatearFechaHora(h.created_at)} · control{" "}
+                        {formatearFecha(h.fecha_control)}
+                        {h.estado === "error" && h.detalle ? ` · ${h.detalle}` : ""}
+                      </span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-2 text-sm text-slate-500">Aún no se ha enviado ningún recordatorio.</p>
+            )}
+          </div>
+        </div>
       </Tarjeta>
 
       <Tarjeta titulo="Equipo">

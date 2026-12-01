@@ -16,7 +16,7 @@ Cada push a la rama principal del repositorio se publica automáticamente.
 | 1 | Login, roles médico/secretaria, fichas de pacientes | ✅ |
 | 2 | Agenda de citas y controles (fecha aproximada o exacta) | ✅ |
 | 3 | Recetas crónicas, exámenes por tratamiento, receta PDF (Chile) | Pendiente |
-| 4 | Recordatorio automático por correo antes de cada control (Resend) | Pendiente |
+| 4 | Recordatorio automático por correo antes de cada control (Resend) | ✅ (falta llave de Resend) |
 | 5 | Publicación en Vercel e instalación en el teléfono | ✅ |
 
 ## Qué hace la app
@@ -33,6 +33,31 @@ Cada push a la rama principal del repositorio se publica automáticamente.
   marca atendida, el control queda realizado; si se cancela o no asiste, vuelve a
   quedar pendiente para reagendarlo.
 - **Controles**: lista de pacientes que deben volver, con los atrasados primero.
+
+### Vistas y apariencia
+
+- La agenda se ve por **día, semana, mes o año**; en Ajustes se elige con cuál abre.
+- **Tema claro, oscuro o automático** (sigue al teléfono), guardado en cada dispositivo.
+
+### Recordatorios por correo (fase 4)
+
+- Todos los días a las 12:00 UTC (9:00 en Chile en verano, 8:00 en invierno) Vercel
+  llama a `/api/recordatorios`, que envía un correo a cada paciente cuyo control
+  cae entre hoy y hoy + «días de aviso», si autorizó recordatorios y tiene correo.
+- Si el control ya tiene hora, el correo indica día y hora; si no, pide reservarla.
+  Incluye los exámenes que debe traer y los datos de contacto de la consulta.
+- Cada envío queda en el historial (pantalla Consulta y ficha del paciente) y no
+  se repite. Si un día falla, al siguiente se pone al día.
+- La tarea no usa llaves de administrador: llama a dos funciones de la base que
+  exigen el token `CRON_SECRET` (en la base solo se guarda su hash SHA-256).
+
+Variables en Vercel:
+
+| Variable | Para qué |
+| --- | --- |
+| `CRON_SECRET` | Token de la tarea diaria (ya configurado). |
+| `RESEND_API_KEY` | Llave de Resend para enviar correos. **Falta agregarla.** |
+| `RECORDATORIOS_REMITENTE` | Correo remitente con dominio verificado en Resend (ej. `recordatorios@tudominio.cl`). Sin esto se usa el modo prueba de Resend, que solo entrega al dueño de la cuenta. |
 
 ### Pacientes y equipo (fase 1)
 

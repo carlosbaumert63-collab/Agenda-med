@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+/*
+ * Tema: <html data-theme="light|dark">. Lo fija un script en <head> antes de
+ * pintar, según la preferencia guardada en este dispositivo (Ajustes).
+ * El modo oscuro redefine las variables de color, así los componentes usan
+ * las mismas clases (bg-superficie, text-slate-900, ...) en ambos temas.
+ */
+
 :root {
   --background: #f4f7f8;
   --foreground: #14232b;
@@ -11,6 +18,10 @@
   --color-foreground: var(--foreground);
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
+}
+
+@theme {
+  --color-superficie: #ffffff;
 
   --color-marca-50: #ecf8f8;
   --color-marca-100: #cfeeee;
@@ -19,6 +30,61 @@
   --color-marca-600: #17737a;
   --color-marca-700: #145d63;
   --color-marca-800: #134b50;
+}
+
+:root[data-theme="dark"] {
+  --background: #0c1417;
+  --foreground: #e8eef1;
+  color-scheme: dark;
+
+  --color-superficie: #141f24;
+
+  --color-slate-50: #1a272d;
+  --color-slate-100: #202f36;
+  --color-slate-200: #2a3a42;
+  --color-slate-300: #3a4c55;
+  --color-slate-400: #6c818c;
+  --color-slate-500: #94a7b1;
+  --color-slate-600: #afbfc8;
+  --color-slate-700: #c8d5dc;
+  --color-slate-800: #dce5ea;
+  --color-slate-900: #eef3f6;
+
+  --color-marca-50: #10302f;
+  --color-marca-100: #163f40;
+  --color-marca-200: #22585a;
+  --color-marca-500: #2bb0b2;
+  --color-marca-600: #1b8486;
+  --color-marca-700: #6fd2d3;
+  --color-marca-800: #a9e7e7;
+
+  --color-red-50: #3a1619;
+  --color-red-100: #4a1c20;
+  --color-red-200: #6b2a2f;
+  --color-red-400: #f07a7a;
+  --color-red-500: #f26363;
+  --color-red-600: #f88a8a;
+  --color-red-700: #fca5a5;
+  --color-red-800: #fecaca;
+
+  --color-amber-50: #36290f;
+  --color-amber-200: #6b5016;
+  --color-amber-400: #f5b324;
+  --color-amber-600: #f5b324;
+  --color-amber-700: #fcd34d;
+  --color-amber-800: #fde68a;
+  --color-amber-900: #fef3c7;
+
+  --color-emerald-50: #0f2f24;
+  --color-emerald-200: #1f5a44;
+  --color-emerald-500: #22c58b;
+  --color-emerald-700: #6ee7b7;
+  --color-emerald-800: #a7f3d0;
+
+  --color-sky-50: #0d2b3b;
+  --color-sky-200: #1e4a63;
+  --color-sky-700: #7dd3fc;
+  --color-sky-800: #bae6fd;
 }
 
 html {
