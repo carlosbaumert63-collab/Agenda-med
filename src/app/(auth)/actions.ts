@@ -57,7 +57,7 @@ export async function iniciarSesion(
     return { error: "No se pudo iniciar sesión. Intenta de nuevo en unos minutos.", valores };
   }
 
-  redirect("/pacientes");
+  redirect("/agenda");
 }
 
 export async function registrarse(
@@ -75,7 +75,7 @@ export async function registrarse(
     email,
     password,
     options: {
-      emailRedirectTo: `${await urlDelSitio()}/auth/confirm?next=/pacientes`,
+      emailRedirectTo: `${await urlDelSitio()}/auth/confirm?next=/agenda`,
       data: {
         modo,
         nombre_completo,
@@ -97,7 +97,7 @@ export async function registrarse(
     if (modo === "invitacion" && /database error/i.test(error.message)) {
       return {
         error:
-          "No encontramos una invitación para este correo. Pide al médico que te invite desde «Equipo» usando exactamente este correo.",
+          "No encontramos una invitación para este correo. Pide al médico que te invite desde «Consulta» usando exactamente este correo.",
         valores,
       };
     }
@@ -105,7 +105,7 @@ export async function registrarse(
   }
 
   // Si el proyecto no exige confirmar el correo, la sesión ya viene iniciada.
-  if (data.session) redirect("/pacientes");
+  if (data.session) redirect("/agenda");
 
   return {
     ok: `Listo. Te enviamos un correo a ${email} para confirmar tu cuenta. Ábrelo y toca el enlace; después podrás entrar.`,

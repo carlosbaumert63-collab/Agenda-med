@@ -8,6 +8,8 @@ export type EstadoFormulario = {
   ok?: string;
   /** Errores por campo. */
   errores?: Record<string, string>;
+  /** Advertencia que se puede ignorar confirmando (ej. choque de horario). */
+  advertencia?: string;
   /** Valores enviados, para no perderlos si hay errores. */
   valores?: Record<string, string>;
 };

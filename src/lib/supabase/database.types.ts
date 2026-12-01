@@ -16,6 +16,56 @@ export type Database = {
   }
   public: {
     Tables: {
+      citas: {
+        Row: {
+          consulta_id: string
+          created_at: string
+          created_by: string | null
+          duracion_min: number
+          estado: Database["public"]["Enums"]["estado_cita"]
+          id: string
+          inicio: string
+          motivo: string | null
+          notas: string | null
+          paciente_id: string
+          updated_at: string
+        }
+        Insert: {
+          consulta_id?: string
+          created_at?: string
+          created_by?: string | null
+          duracion_min?: number
+          estado?: Database["public"]["Enums"]["estado_cita"]
+          id?: string
+          inicio: string
+          motivo?: string | null
+          notas?: string | null
+          paciente_id: string
+          updated_at?: string
+        }
+        Update: {
+          consulta_id?: string
+          created_at?: string
+          created_by?: string | null
+          duracion_min?: number
+          estado?: Database["public"]["Enums"]["estado_cita"]
+          id?: string
+          inicio?: string
+          motivo?: string | null
+          notas?: string | null
+          paciente_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "citas_paciente_id_consulta_id_fkey"
+            columns: ["paciente_id", "consulta_id"]
+            isOneToOne: false
+            referencedRelation: "pacientes"
+            referencedColumns: ["id", "consulta_id"]
+          },
+        ]
+      }
       consultas: {
         Row: {
           created_at: string
@@ -33,6 +83,63 @@ export type Database = {
           nombre?: string
         }
         Relationships: []
+      }
+      controles: {
+        Row: {
+          cita_id: string | null
+          consulta_id: string
+          created_at: string
+          created_by: string | null
+          dias_aviso: number
+          estado: Database["public"]["Enums"]["estado_control"]
+          examenes: string | null
+          fecha_objetivo: string
+          id: string
+          paciente_id: string
+          updated_at: string
+        }
+        Insert: {
+          cita_id?: string | null
+          consulta_id?: string
+          created_at?: string
+          created_by?: string | null
+          dias_aviso?: number
+          estado?: Database["public"]["Enums"]["estado_control"]
+          examenes?: string | null
+          fecha_objetivo: string
+          id?: string
+          paciente_id: string
+          updated_at?: string
+        }
+        Update: {
+          cita_id?: string | null
+          consulta_id?: string
+          created_at?: string
+          created_by?: string | null
+          dias_aviso?: number
+          estado?: Database["public"]["Enums"]["estado_control"]
+          examenes?: string | null
+          fecha_objetivo?: string
+          id?: string
+          paciente_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "controles_cita_id_consulta_id_fkey"
+            columns: ["cita_id", "consulta_id"]
+            isOneToOne: false
+            referencedRelation: "citas"
+            referencedColumns: ["id", "consulta_id"]
+          },
+          {
+            foreignKeyName: "controles_paciente_id_consulta_id_fkey"
+            columns: ["paciente_id", "consulta_id"]
+            isOneToOne: false
+            referencedRelation: "pacientes"
+            referencedColumns: ["id", "consulta_id"]
+          },
+        ]
       }
       fichas_clinicas: {
         Row: {
@@ -262,6 +369,13 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
+      estado_cita:
+        | "agendada"
+        | "confirmada"
+        | "atendida"
+        | "no_asistio"
+        | "cancelada"
+      estado_control: "pendiente" | "agendado" | "realizado" | "cancelado"
       rol_miembro: "medico" | "secretaria"
     }
     CompositeTypes: {
@@ -373,6 +487,14 @@ export type Enums<
 export const Constants = {
   public: {
     Enums: {
+      estado_cita: [
+        "agendada",
+        "confirmada",
+        "atendida",
+        "no_asistio",
+        "cancelada",
+      ],
+      estado_control: ["pendiente", "agendado", "realizado", "cancelado"],
       rol_miembro: ["medico", "secretaria"],
     },
   },

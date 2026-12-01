@@ -10,6 +10,7 @@ import { obtenerSesion } from "@/lib/sesion";
 import { createClient } from "@/lib/supabase/server";
 import { agregarNota, eliminarPaciente, guardarFichaClinica } from "../actions";
 import { BotonEliminarPaciente, FormularioFicha, FormularioNota } from "./formularios-clinicos";
+import { SeccionAgenda } from "./seccion-agenda";
 
 export const metadata: Metadata = { title: "Paciente" };
 
@@ -131,6 +132,8 @@ async function DetallePaciente({ params }: { params: PageProps<"/pacientes/[id]"
           <Dato etiqueta="Dirección">{[p.direccion, p.comuna].filter(Boolean).join(", ")}</Dato>
         </dl>
       </Tarjeta>
+
+      <SeccionAgenda pacienteId={p.id} aceptaRecordatorios={Boolean(p.acepta_recordatorios && p.email)} />
 
       <Tarjeta titulo="Recordatorios por correo">
         {p.acepta_recordatorios && p.consentimiento_at ? (

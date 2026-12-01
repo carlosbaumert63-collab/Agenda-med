@@ -14,6 +14,22 @@ const iconoPacientes = (
   </svg>
 );
 
+const iconoAgenda = (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-6" aria-hidden="true">
+    <rect x="3" y="4.5" width="18" height="17" rx="2.5" />
+    <path d="M8 2.5v4M16 2.5v4M3 10h18" strokeLinecap="round" />
+    <path d="M8 14h2M14 14h2M8 17.5h2" strokeLinecap="round" />
+  </svg>
+);
+
+const iconoControles = (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-6" aria-hidden="true">
+    <rect x="5" y="3.5" width="14" height="18" rx="2.5" />
+    <path d="M9 3.5V2.5h6v1" strokeLinejoin="round" />
+    <path d="m9 12.5 2 2 4-4.5" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
 const iconoEquipo = (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-6" aria-hidden="true">
     <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" />
@@ -26,7 +42,9 @@ const iconoEquipo = (
 
 function items(esMedico: boolean): Item[] {
   return [
+    { href: "/agenda", texto: "Agenda", icono: iconoAgenda },
     { href: "/pacientes", texto: "Pacientes", icono: iconoPacientes },
+    { href: "/controles", texto: "Controles", icono: iconoControles },
     ...(esMedico ? [{ href: "/consulta", texto: "Consulta", icono: iconoEquipo }] : []),
   ];
 }

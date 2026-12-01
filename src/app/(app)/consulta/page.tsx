@@ -7,7 +7,7 @@ import { obtenerSesionMedico } from "@/lib/sesion";
 import { createClient } from "@/lib/supabase/server";
 import { anularInvitacion, quitarAcceso } from "./actions";
 import { FormularioInvitacion, FormularioNombreConsulta } from "./formularios";
-import { BotonConfirmar } from "./boton-confirmar";
+import { BotonConfirmar } from "@/components/boton-confirmar";
 
 export const metadata: Metadata = { title: "Consulta" };
 

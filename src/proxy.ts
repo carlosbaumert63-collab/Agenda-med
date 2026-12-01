@@ -52,7 +52,7 @@ export async function proxy(request: NextRequest) {
 
   if (!conSesion && !esPublica(pathname)) return redirigir("/login");
   if (conSesion && (pathname === "/" || pathname === "/login" || pathname === "/registro")) {
-    return redirigir("/pacientes");
+    return redirigir("/agenda");
   }
 
   return response;

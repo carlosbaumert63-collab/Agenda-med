@@ -14,12 +14,27 @@ Cada push a la rama principal del repositorio se publica automáticamente.
 | Fase | Contenido | Estado |
 | --- | --- | --- |
 | 1 | Login, roles médico/secretaria, fichas de pacientes | ✅ |
-| 2 | Agenda de citas y controles (fecha aproximada o exacta) | Pendiente |
+| 2 | Agenda de citas y controles (fecha aproximada o exacta) | ✅ |
 | 3 | Recetas crónicas, exámenes por tratamiento, receta PDF (Chile) | Pendiente |
 | 4 | Recordatorio automático por correo antes de cada control (Resend) | Pendiente |
 | 5 | Publicación en Vercel e instalación en el teléfono | ✅ |
 
-## Qué hace la fase 1
+## Qué hace la app
+
+### Agenda y controles (fase 2)
+
+- **Agenda** por día con tira semanal. Cada cita tiene fecha, hora, duración,
+  motivo y estado (agendada, confirmada, atendida, no asistió, cancelada).
+  Si la hora choca con otra cita, avisa y permite agendar igual.
+- **Próximo control**: desde la ficha se indica «en 1, 2, 3, 6 meses o 1 año»
+  (o una fecha), los exámenes que debe traer y con cuántos días de anticipación
+  avisarle por correo (7 por defecto). Cada paciente tiene un solo control activo.
+- Al agendar la hora del control, el control toma la fecha exacta. Si la cita se
+  marca atendida, el control queda realizado; si se cancela o no asiste, vuelve a
+  quedar pendiente para reagendarlo.
+- **Controles**: lista de pacientes que deben volver, con los atrasados primero.
+
+### Pacientes y equipo (fase 1)
 
 - **Registro y login.** El médico se registra y se crea su consulta. Invita a su
   secretaria desde «Consulta»; ella se registra con «Me invitaron» usando ese correo.
@@ -33,6 +48,8 @@ Cada push a la rama principal del repositorio se publica automáticamente.
 | | Médico | Secretaria |
 | --- | :---: | :---: |
 | Lista y datos de contacto de pacientes | ✅ | ✅ |
+| Agenda, citas y controles | ✅ | ✅ |
+| Eliminar citas | ✅ | ❌ |
 | Registrar / editar pacientes | ✅ | ✅ |
 | Eliminar pacientes | ✅ | ❌ |
 | Ficha clínica y notas | ✅ | ❌ |

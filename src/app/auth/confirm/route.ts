@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 
 /** Solo rutas internas, para no redirigir a sitios externos. */
 function destinoSeguro(next: string | null) {
-  return next && next.startsWith("/") && !next.startsWith("//") ? next : "/pacientes";
+  return next && next.startsWith("/") && !next.startsWith("//") ? next : "/agenda";
 }
 
 /**

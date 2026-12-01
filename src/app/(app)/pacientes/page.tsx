@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Cargando, clasesBoton } from "@/components/ui";
+import { palabrasDeBusqueda } from "@/lib/busqueda";
 import { calcularEdad } from "@/lib/fechas";
 import { formatearRut } from "@/lib/rut";
 import { obtenerSesion } from "@/lib/sesion";
@@ -10,19 +11,6 @@ import { createClient } from "@/lib/supabase/server";
 export const metadata: Metadata = { title: "Pacientes" };
 
 const LIMITE = 50;
-
-/** "Pérez 12.345" -> ["perez", "12345"]: igual que la columna "busqueda". */
-function palabrasDeBusqueda(q: string) {
-  return q
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase()
-    .replace(/\./g, "")
-    .split(/\s+/)
-    .map((p) => p.replace(/[^a-z0-9-]/g, ""))
-    .filter(Boolean)
-    .slice(0, 5);
-}
 
 async function ListaPacientes({ q }: { q: string }) {
   await obtenerSesion();

@@ -1,0 +1,149 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Suspense } from "react";
+import { Cargando } from "@/components/ui";
+import { diasEntre, fechaEnChile, formatearFecha, horaEnChile, hoyEnChile } from "@/lib/fechas";
+import { obtenerSesion } from "@/lib/sesion";
+import { createClient } from "@/lib/supabase/server";
+
+export const metadata: Metadata = { title: "Controles" };
+
+function etiquetaPlazo(fecha: string, hoy: string) {
+  const dias = diasEntre(hoy, fecha);
+  if (dias < 0) return { texto: `Atrasado ${-dias} ${dias === -1 ? "día" : "días"}`, clases: "bg-red-50 text-red-700" };
+  if (dias === 0) return { texto: "Hoy", clases: "bg-amber-50 text-amber-800" };
+  if (dias <= 30) return { texto: `En ${dias} ${dias === 1 ? "día" : "días"}`, clases: "bg-amber-50 text-amber-800" };
+  return { texto: `En ${Math.round(dias / 30)} ${Math.round(dias / 30) === 1 ? "mes" : "meses"}`, clases: "bg-slate-100 text-slate-600" };
+}
+
+async function ListaControles() {
+  await obtenerSesion();
+  const hoy = hoyEnChile();
+  const supabase = await createClient();
+  const { data: controles, error } = await supabase
+    .from("controles")
+    .select(
+      "id, fecha_objetivo, examenes, estado, paciente:pacientes(id, nombres, apellidos, email, acepta_recordatorios), cita:citas(id, inicio)",
+    )
+    .in("estado", ["pendiente", "agendado"])
+    .order("fecha_objetivo")
+    .limit(300);
+
+  if (error) {
+    return <p className="py-10 text-center text-red-700">No se pudo cargar la lista. Intenta de nuevo.</p>;
+  }
+
+  const porAgendar = (controles ?? []).filter((c) => c.estado === "pendiente" || !c.cita);
+  const agendados = (controles ?? []).filter((c) => c.estado === "agendado" && c.cita);
+
+  if (!porAgendar.length && !agendados.length) {
+    return (
+      <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
+        <p className="font-semibold text-slate-900">No hay controles pendientes</p>
+        <p className="mt-1 text-sm text-slate-500">
+          Indica el próximo control desde la ficha de cada paciente (por ejemplo, «en 3 meses»).
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <section className="space-y-2" aria-labelledby="por-agendar">
+        <h2 id="por-agendar" className="flex items-baseline justify-between px-1">
+          <span className="text-base font-semibold text-slate-900">Por agendar hora</span>
+          <span className="text-sm text-slate-500">{porAgendar.length}</span>
+        </h2>
+        {porAgendar.length ? (
+          <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            {porAgendar.map((c) => {
+              const plazo = etiquetaPlazo(c.fecha_objetivo, hoy);
+              const p = c.paciente;
+              if (!p) return null;
+              const fechaCita = c.fecha_objetivo > hoy ? c.fecha_objetivo : hoy;
+              return (
+                <li key={c.id} className="flex items-center gap-3 px-4 py-3.5">
+                  <Link href={`/pacientes/${p.id}#proximo-control`} className="min-w-0 flex-1">
+                    <span className="flex items-center gap-2">
+                      <span className="truncate font-semibold text-slate-900">
+                        {p.nombres} {p.apellidos}
+                      </span>
+                    </span>
+                    <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-sm text-slate-500">
+                      <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${plazo.clases}`}>{plazo.texto}</span>
+                      aprox. {formatearFecha(c.fecha_objetivo)}
+                      {!(p.acepta_recordatorios && p.email) && (
+                        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">sin correo</span>
+                      )}
+                    </span>
+                    {c.examenes && <span className="mt-1 block truncate text-sm text-slate-500">{c.examenes}</span>}
+                  </Link>
+                  <Link
+                    href={`/agenda/nueva?paciente=${p.id}&control=${c.id}&fecha=${fechaCita}`}
+                    className="shrink-0 rounded-lg bg-marca-50 px-3 py-2 text-sm font-semibold text-marca-700 hover:bg-marca-100"
+                  >
+                    Agendar
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-6 text-center text-sm text-slate-500">
+            Todos los controles tienen hora agendada.
+          </p>
+        )}
+      </section>
+
+      {agendados.length > 0 && (
+        <section className="space-y-2" aria-labelledby="agendados">
+          <h2 id="agendados" className="flex items-baseline justify-between px-1">
+            <span className="text-base font-semibold text-slate-900">Con hora agendada</span>
+            <span className="text-sm text-slate-500">{agendados.length}</span>
+          </h2>
+          <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            {agendados.map((c) => {
+              const p = c.paciente;
+              if (!p || !c.cita) return null;
+              return (
+                <li key={c.id}>
+                  <Link
+                    href={`/agenda/${c.cita.id}`}
+                    className="flex items-center gap-3 px-4 py-3.5 hover:bg-slate-50 active:bg-slate-100"
+                  >
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-semibold text-slate-900">
+                        {p.nombres} {p.apellidos}
+                      </span>
+                      <span className="block text-sm text-slate-500">
+                        {formatearFecha(fechaEnChile(c.cita.inicio))}, {horaEnChile(c.cita.inicio)}
+                        {c.examenes && ` · ${c.examenes}`}
+                      </span>
+                    </span>
+                    <span className="text-slate-300" aria-hidden="true">
+                      ›
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+    </>
+  );
+}
+
+export default function PaginaControles() {
+  return (
+    <div className="space-y-4">
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Controles</h1>
+        <p className="text-sm text-slate-500">Pacientes que deben volver y si ya tienen hora.</p>
+      </div>
+      <Suspense fallback={<Cargando />}>
+        <ListaControles />
+      </Suspense>
+    </div>
+  );
+}
