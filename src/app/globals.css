@@ -22,6 +22,8 @@
 
 @theme {
   --color-superficie: #ffffff;
+  /* Línea de los gráficos (validada: croma y contraste sobre la superficie). */
+  --color-grafico: #008c99;
 
   --color-marca-50: #ecf8f8;
   --color-marca-100: #cfeeee;
@@ -38,6 +40,7 @@
   color-scheme: dark;
 
   --color-superficie: #141f24;
+  --color-grafico: #2bb0b2;
 
   --color-slate-50: #1a272d;
   --color-slate-100: #202f36;

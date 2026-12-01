@@ -162,7 +162,7 @@ async function ContenidoConsulta() {
 
       <Tarjeta titulo="Respaldo de datos">
         <p className="text-sm text-slate-700">
-          Descarga un Excel con tus pacientes, citas, controles, recetas, fichas clínicas y notas. Contiene datos de
+          Descarga un Excel con tus pacientes, citas, controles, recetas, resultados de exámenes, fichas clínicas y notas. Contiene datos de
           salud: guárdalo en un lugar seguro.
         </p>
         <a href="/consulta/respaldo" download className={`${clasesBotonSecundario} mt-3 w-full sm:w-auto`}>

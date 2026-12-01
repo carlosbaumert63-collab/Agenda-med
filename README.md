@@ -39,7 +39,15 @@ Cada push a la rama principal del repositorio se publica automáticamente.
 - **Plantillas de exámenes por medicamento** (Consulta → Plantillas), con
   sugerencias iniciales editables. En cada receta se sugieren los exámenes y se
   pueden sumar al próximo control (y por lo tanto al correo de recordatorio).
-- La secretaria no ve recetas, plantillas ni la firma.
+- **Orden de exámenes en PDF** (ficha → «Orden de exámenes»): prellenada con
+  los exámenes del próximo control, botones para agregar exámenes frecuentes y
+  firma opcional. No se guarda; se arma al momento.
+- **Resultados de exámenes**: se registran valores por fecha (hemoglobina, VHS,
+  PCR, transaminasas, creatinina, etc.) y se ve su evolución en un gráfico por
+  examen, con el último valor y la variación en la ficha.
+- **Respaldo en Excel** (Consulta → «Descargar respaldo»): pacientes, citas,
+  controles, recetas, resultados, fichas y notas.
+- La secretaria no ve recetas, resultados, plantillas ni la firma.
 
 ### Portal de pacientes (versión de prueba)
 

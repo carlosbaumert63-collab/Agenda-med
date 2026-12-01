@@ -33,7 +33,7 @@ function hoja(libro: ExcelJS.Workbook, nombre: string, columnas: { titulo: strin
 
 /** Arma el Excel con todos los datos de la consulta (solo lo llama el médico). */
 export async function generarRespaldo(supabase: Cliente, nombreConsulta: string): Promise<ArrayBuffer> {
-  const [pacientes, citas, controles, recetas, fichas, notas] = await Promise.all([
+  const [pacientes, citas, controles, recetas, fichas, notas, resultados] = await Promise.all([
     todas((a, b) =>
       supabase
         .from("pacientes")
@@ -72,6 +72,13 @@ export async function generarRespaldo(supabase: Cliente, nombreConsulta: string)
       supabase
         .from("notas_clinicas")
         .select("fecha, contenido, paciente:pacientes(nombres, apellidos, rut)")
+        .order("fecha")
+        .range(a, b),
+    ),
+    todas((a, b) =>
+      supabase
+        .from("resultados_examenes")
+        .select("fecha, examen, valor, unidad, paciente:pacientes(nombres, apellidos, rut)")
         .order("fecha")
         .range(a, b),
     ),
@@ -226,6 +233,20 @@ export async function generarRespaldo(supabase: Cliente, nombreConsulta: string)
       { titulo: "Nota", ancho: 90 },
     ],
     notas.map((n) => [n.fecha, nombre(n.paciente), rut(n.paciente), n.contenido]),
+  );
+
+  hoja(
+    libro,
+    "Resultados de exámenes",
+    [
+      { titulo: "Fecha", ancho: 12 },
+      { titulo: "Paciente", ancho: 28 },
+      { titulo: "RUT", ancho: 14 },
+      { titulo: "Examen", ancho: 24 },
+      { titulo: "Valor", ancho: 10 },
+      { titulo: "Unidad", ancho: 10 },
+    ],
+    resultados.map((x) => [x.fecha, nombre(x.paciente), rut(x.paciente), x.examen, Number(x.valor), x.unidad ?? ""]),
   );
 
   return libro.xlsx.writeBuffer() as Promise<ArrayBuffer>;

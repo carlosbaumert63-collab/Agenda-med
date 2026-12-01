@@ -210,6 +210,50 @@ export type Database = {
         }
         Relationships: []
       }
+      resultados_examenes: {
+        Row: {
+          consulta_id: string
+          created_at: string
+          created_by: string | null
+          examen: string
+          fecha: string
+          id: string
+          paciente_id: string
+          unidad: string | null
+          valor: number
+        }
+        Insert: {
+          consulta_id?: string
+          created_at?: string
+          created_by?: string | null
+          examen: string
+          fecha: string
+          id?: string
+          paciente_id: string
+          unidad?: string | null
+          valor: number
+        }
+        Update: {
+          consulta_id?: string
+          created_at?: string
+          created_by?: string | null
+          examen?: string
+          fecha?: string
+          id?: string
+          paciente_id?: string
+          unidad?: string | null
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "resultados_examenes_paciente_id_consulta_id_fkey"
+            columns: ["paciente_id", "consulta_id"]
+            isOneToOne: false
+            referencedRelation: "pacientes"
+            referencedColumns: ["id", "consulta_id"]
+          },
+        ]
+      }
       solicitudes: {
         Row: {
           acepta_recordatorios: boolean
