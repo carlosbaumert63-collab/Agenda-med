@@ -1,18 +1,43 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useActionState, useState } from "react";
 import { BotonEnviar } from "@/components/boton-enviar";
 import { Aviso, CampoTexto } from "@/components/ui";
 import { estadoInicial } from "@/lib/formularios";
 import { registrarse } from "../actions";
 
-type Modo = "medico" | "invitacion";
+type Modo = "paciente" | "medico" | "invitacion";
+
+const MODOS: { valor: Modo; texto: string; ayuda: string }[] = [
+  {
+    valor: "paciente",
+    texto: "Soy paciente",
+    ayuda: "Busca a tu médico por nombre o especialidad y pídele hora.",
+  },
+  {
+    valor: "medico",
+    texto: "Soy médico",
+    ayuda: "Se crea tu consulta y quedas como médico. Después puedes invitar a tu secretaria.",
+  },
+  {
+    valor: "invitacion",
+    texto: "Me invitaron",
+    ayuda: "Para secretarias: usa el mismo correo con el que el médico te invitó.",
+  },
+];
+
+function esModo(v: unknown): v is Modo {
+  return v === "paciente" || v === "medico" || v === "invitacion";
+}
 
 export function FormularioRegistro() {
   const [estado, accion] = useActionState(registrarse, estadoInicial);
-  const [modo, setModo] = useState<Modo>(
-    estado.valores?.modo === "invitacion" ? "invitacion" : "medico",
-  );
+  const parametro = useSearchParams().get("modo");
+  const previo = estado.valores?.modo;
+  const [modo, setModo] = useState<Modo>(esModo(previo) ? previo : esModo(parametro) ? parametro : "medico");
+  const v = estado.valores;
+  const e = estado.errores ?? {};
 
   if (estado.ok) {
     return <Aviso tipo="ok">{estado.ok}</Aviso>;
@@ -21,59 +46,96 @@ export function FormularioRegistro() {
   return (
     <form action={accion} className="space-y-4" noValidate>
       <fieldset>
-        <legend className="mb-2 text-sm font-medium text-slate-700">¿Cómo usarás la agenda?</legend>
-        <div className="grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1">
-          {(
-            [
-              ["medico", "Soy médico"],
-              ["invitacion", "Me invitaron"],
-            ] as const
-          ).map(([valor, texto]) => (
+        <legend className="mb-2 text-sm font-medium text-slate-700">¿Cómo usarás Agenda Med?</legend>
+        <div className="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1">
+          {MODOS.map((m) => (
             <label
-              key={valor}
-              className={`cursor-pointer rounded-lg px-3 py-2.5 text-center text-sm font-semibold transition has-focus-visible:ring-2 has-focus-visible:ring-marca-500 ${
-                modo === valor ? "bg-superficie text-marca-700 shadow-sm" : "text-slate-600"
+              key={m.valor}
+              className={`cursor-pointer rounded-lg px-1.5 py-2.5 text-center text-sm font-semibold transition has-focus-visible:ring-2 has-focus-visible:ring-marca-500 ${
+                modo === m.valor ? "bg-superficie text-marca-700 shadow-sm" : "text-slate-600"
               }`}
             >
               <input
                 type="radio"
                 name="modo"
-                value={valor}
-                checked={modo === valor}
-                onChange={() => setModo(valor)}
+                value={m.valor}
+                checked={modo === m.valor}
+                onChange={() => setModo(m.valor)}
                 className="sr-only"
               />
-              {texto}
+              {m.texto}
             </label>
           ))}
         </div>
-        <p className="mt-2 text-sm text-slate-500">
-          {modo === "medico"
-            ? "Se crea tu consulta y quedas como médico. Después puedes invitar a tu secretaria."
-            : "Para secretarias: usa el mismo correo con el que el médico te invitó."}
-        </p>
+        <p className="mt-2 text-sm text-slate-500">{MODOS.find((m) => m.valor === modo)?.ayuda}</p>
       </fieldset>
 
       {estado.error && <Aviso tipo="error">{estado.error}</Aviso>}
 
-      <CampoTexto
-        label="Nombre completo"
-        name="nombre_completo"
-        autoComplete="name"
-        required
-        placeholder={modo === "medico" ? "Ej: Dra. Carolina Muñoz" : "Ej: María González"}
-        defaultValue={estado.valores?.nombre_completo}
-        error={estado.errores?.nombre_completo}
-      />
-      {modo === "medico" && (
-        <CampoTexto
-          label="Nombre de la consulta"
-          name="nombre_consulta"
-          required
-          placeholder="Ej: Reumatología Dra. Muñoz"
-          defaultValue={estado.valores?.nombre_consulta}
-          error={estado.errores?.nombre_consulta}
-        />
+      {modo === "paciente" ? (
+        <>
+          <div className="grid grid-cols-2 gap-3">
+            <CampoTexto
+              label="Nombres"
+              name="nombres"
+              autoComplete="given-name"
+              required
+              defaultValue={v?.nombres}
+              error={e.nombres}
+            />
+            <CampoTexto
+              label="Apellidos"
+              name="apellidos"
+              autoComplete="family-name"
+              required
+              defaultValue={v?.apellidos}
+              error={e.apellidos}
+            />
+          </div>
+          <CampoTexto
+            label="RUT"
+            name="rut"
+            required
+            autoComplete="off"
+            autoCapitalize="characters"
+            placeholder="12.345.678-5"
+            defaultValue={v?.rut}
+            error={e.rut}
+          />
+          <CampoTexto
+            label="Teléfono"
+            name="telefono"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            placeholder="+56 9 1234 5678"
+            defaultValue={v?.telefono}
+            error={e.telefono}
+            ayuda="Para que la consulta pueda contactarte."
+          />
+        </>
+      ) : (
+        <>
+          <CampoTexto
+            label="Nombre completo"
+            name="nombre_completo"
+            autoComplete="name"
+            required
+            placeholder={modo === "medico" ? "Ej: Dra. Carolina Muñoz" : "Ej: María González"}
+            defaultValue={v?.nombre_completo}
+            error={e.nombre_completo}
+          />
+          {modo === "medico" && (
+            <CampoTexto
+              label="Nombre de la consulta"
+              name="nombre_consulta"
+              required
+              placeholder="Ej: Reumatología Dra. Muñoz"
+              defaultValue={v?.nombre_consulta}
+              error={e.nombre_consulta}
+            />
+          )}
+        </>
       )}
       <CampoTexto
         label="Correo electrónico"
@@ -83,8 +145,8 @@ export function FormularioRegistro() {
         inputMode="email"
         autoCapitalize="none"
         required
-        defaultValue={estado.valores?.email}
-        error={estado.errores?.email}
+        defaultValue={v?.email}
+        error={e.email}
       />
       <CampoTexto
         label="Contraseña"
@@ -94,7 +156,7 @@ export function FormularioRegistro() {
         required
         minLength={8}
         ayuda="Mínimo 8 caracteres."
-        error={estado.errores?.password}
+        error={e.password}
       />
       <BotonEnviar enviando="Creando cuenta…" className="w-full rounded-xl bg-marca-600 px-4 py-3 text-base font-semibold text-white shadow-sm transition hover:brightness-110 active:scale-[0.97] disabled:opacity-60">
         Crear cuenta

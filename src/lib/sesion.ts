@@ -15,8 +15,9 @@ export type Sesion = {
 };
 
 /**
- * Usuario actual con su rol y consulta. Redirige a /login si no hay sesión
- * y a /sin-acceso si el usuario ya no pertenece a ninguna consulta.
+ * Usuario actual con su rol y consulta. Redirige a /login si no hay sesión,
+ * a /portal si es un paciente y a /sin-acceso si ya no pertenece a ninguna
+ * consulta.
  * Se ejecuta una sola vez por request (React cache).
  */
 export const obtenerSesion = cache(async (): Promise<Sesion> => {
@@ -34,7 +35,11 @@ export const obtenerSesion = cache(async (): Promise<Sesion> => {
     .eq("id", userId)
     .maybeSingle();
 
-  if (!miembro?.consulta) redirect("/sin-acceso");
+  if (!miembro?.consulta) {
+    // Los pacientes tienen su propia sección.
+    const { data: cuenta } = await supabase.from("cuentas_paciente").select("id").eq("id", userId).maybeSingle();
+    redirect(cuenta ? "/portal" : "/sin-acceso");
+  }
 
   return {
     userId,

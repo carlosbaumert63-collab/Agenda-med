@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { PESTANA } from "@/components/transicion";
 
-type Item = { href: string; texto: string; icono: ReactNode };
+type Item = { href: string; texto: string; icono: ReactNode; contador?: number };
 
 const iconoPacientes = (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-6" aria-hidden="true">
@@ -41,13 +41,31 @@ const iconoEquipo = (
   </svg>
 );
 
-function items(esMedico: boolean): Item[] {
+const iconoSolicitudes = (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-6" aria-hidden="true">
+    <path d="M3 13.5h5l1.5 2.5h5l1.5-2.5h5" strokeLinejoin="round" />
+    <path d="M5.5 5.5h13l2.5 8v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5l2.5-8Z" strokeLinejoin="round" />
+  </svg>
+);
+
+function items(esMedico: boolean, pendientes: number): Item[] {
   return [
     { href: "/agenda", texto: "Agenda", icono: iconoAgenda },
     { href: "/pacientes", texto: "Pacientes", icono: iconoPacientes },
     { href: "/controles", texto: "Controles", icono: iconoControles },
+    { href: "/solicitudes", texto: "Solicitudes", icono: iconoSolicitudes, contador: pendientes },
     ...(esMedico ? [{ href: "/consulta", texto: "Consulta", icono: iconoEquipo }] : []),
   ];
+}
+
+function Contador({ n, className }: { n?: number; className: string }) {
+  if (!n) return null;
+  return (
+    <span className={`rounded-full bg-red-600 text-center text-[11px] font-bold leading-[18px] text-white ${className}`}>
+      {n > 9 ? "9+" : n}
+      <span className="sr-only"> por responder</span>
+    </span>
+  );
 }
 
 function useActivo() {
@@ -56,7 +74,7 @@ function useActivo() {
 }
 
 /** Pestañas inferiores (celular). */
-export function NavegacionInferior({ esMedico }: { esMedico: boolean }) {
+export function NavegacionInferior({ esMedico, pendientes = 0 }: { esMedico: boolean; pendientes?: number }) {
   const activo = useActivo();
   return (
     <nav
@@ -65,7 +83,7 @@ export function NavegacionInferior({ esMedico }: { esMedico: boolean }) {
       className="fixed inset-x-0 bottom-0 z-20 border-t border-slate-200 bg-superficie/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
     >
       <ul className="mx-auto flex max-w-md">
-        {items(esMedico).map((item) => (
+        {items(esMedico, pendientes).map((item) => (
           <li key={item.href} className="flex-1">
             <Link transitionTypes={PESTANA}
               href={item.href}
@@ -75,11 +93,12 @@ export function NavegacionInferior({ esMedico }: { esMedico: boolean }) {
               }`}
             >
               <span
-                className={`rounded-full px-4 py-0.5 transition-colors duration-300 ${
+                className={`relative rounded-full px-4 py-0.5 transition-colors duration-300 ${
                   activo(item.href) ? "bg-marca-50" : "bg-transparent"
                 }`}
               >
                 {item.icono}
+                <Contador n={item.contador} className="absolute -top-1 right-1.5 h-[18px] min-w-[18px] px-1" />
               </span>
               {item.texto}
             </Link>
@@ -91,12 +110,12 @@ export function NavegacionInferior({ esMedico }: { esMedico: boolean }) {
 }
 
 /** Enlaces de la barra superior (computador / tablet). */
-export function NavegacionSuperior({ esMedico }: { esMedico: boolean }) {
+export function NavegacionSuperior({ esMedico, pendientes = 0 }: { esMedico: boolean; pendientes?: number }) {
   const activo = useActivo();
   return (
     <nav aria-label="Principal" className="hidden md:block">
       <ul className="flex gap-1">
-        {items(esMedico).map((item) => (
+        {items(esMedico, pendientes).map((item) => (
           <li key={item.href}>
             <Link transitionTypes={PESTANA}
               href={item.href}
@@ -106,6 +125,7 @@ export function NavegacionSuperior({ esMedico }: { esMedico: boolean }) {
               }`}
             >
               {item.texto}
+              <Contador n={item.contador} className="ml-1.5 inline-block h-[18px] min-w-[18px] px-1 align-[1px]" />
             </Link>
           </li>
         ))}

@@ -5,7 +5,8 @@ import { Cargando, Tarjeta, clasesBotonSecundario } from "@/components/ui";
 import { COOKIE_VISTA, esVista } from "@/lib/agenda";
 import { obtenerSesion } from "@/lib/sesion";
 import { cerrarSesion } from "../../(auth)/actions";
-import { SelectorTema, SelectorVista } from "./selectores";
+import { SelectorTema } from "@/components/selector-tema";
+import { SelectorVista } from "./selectores";
 import { TransicionPagina } from "@/components/transicion";
 
 export const metadata: Metadata = { title: "Ajustes" };

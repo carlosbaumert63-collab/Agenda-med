@@ -68,31 +68,46 @@ export type Database = {
       }
       consultas: {
         Row: {
+          comuna: string | null
           created_at: string
           direccion: string | null
           email_contacto: string | null
+          especialidad: string | null
           id: string
           nombre: string
+          previsiones: string[]
           recordatorios_activos: boolean
           telefono: string | null
+          valor_consulta: number | null
+          visible_en_buscador: boolean
         }
         Insert: {
+          comuna?: string | null
           created_at?: string
           direccion?: string | null
           email_contacto?: string | null
+          especialidad?: string | null
           id?: string
           nombre: string
+          previsiones?: string[]
           recordatorios_activos?: boolean
           telefono?: string | null
+          valor_consulta?: number | null
+          visible_en_buscador?: boolean
         }
         Update: {
+          comuna?: string | null
           created_at?: string
           direccion?: string | null
           email_contacto?: string | null
+          especialidad?: string | null
           id?: string
           nombre?: string
+          previsiones?: string[]
           recordatorios_activos?: boolean
           telefono?: string | null
+          valor_consulta?: number | null
+          visible_en_buscador?: boolean
         }
         Relationships: []
       }
@@ -146,6 +161,119 @@ export type Database = {
           },
           {
             foreignKeyName: "controles_paciente_id_consulta_id_fkey"
+            columns: ["paciente_id", "consulta_id"]
+            isOneToOne: false
+            referencedRelation: "pacientes"
+            referencedColumns: ["id", "consulta_id"]
+          },
+        ]
+      }
+      cuentas_paciente: {
+        Row: {
+          apellidos: string
+          created_at: string
+          email: string
+          id: string
+          nombres: string
+          rut: string
+          telefono: string | null
+        }
+        Insert: {
+          apellidos: string
+          created_at?: string
+          email: string
+          id: string
+          nombres: string
+          rut: string
+          telefono?: string | null
+        }
+        Update: {
+          apellidos?: string
+          created_at?: string
+          email?: string
+          id?: string
+          nombres?: string
+          rut?: string
+          telefono?: string | null
+        }
+        Relationships: []
+      }
+      solicitudes: {
+        Row: {
+          acepta_recordatorios: boolean
+          cita_id: string | null
+          comentario: string | null
+          consulta_id: string
+          created_at: string
+          dias: string[]
+          estado: Database["public"]["Enums"]["estado_solicitud"]
+          franja: string
+          id: string
+          motivo: string
+          paciente_cuenta_id: string
+          paciente_id: string | null
+          respondida_at: string | null
+          respondida_por: string | null
+          respuesta: string | null
+        }
+        Insert: {
+          acepta_recordatorios?: boolean
+          cita_id?: string | null
+          comentario?: string | null
+          consulta_id: string
+          created_at?: string
+          dias?: string[]
+          estado?: Database["public"]["Enums"]["estado_solicitud"]
+          franja?: string
+          id?: string
+          motivo: string
+          paciente_cuenta_id: string
+          paciente_id?: string | null
+          respondida_at?: string | null
+          respondida_por?: string | null
+          respuesta?: string | null
+        }
+        Update: {
+          acepta_recordatorios?: boolean
+          cita_id?: string | null
+          comentario?: string | null
+          consulta_id?: string
+          created_at?: string
+          dias?: string[]
+          estado?: Database["public"]["Enums"]["estado_solicitud"]
+          franja?: string
+          id?: string
+          motivo?: string
+          paciente_cuenta_id?: string
+          paciente_id?: string | null
+          respondida_at?: string | null
+          respondida_por?: string | null
+          respuesta?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "solicitudes_cita_id_consulta_id_fkey"
+            columns: ["cita_id", "consulta_id"]
+            isOneToOne: false
+            referencedRelation: "citas"
+            referencedColumns: ["id", "consulta_id"]
+          },
+          {
+            foreignKeyName: "solicitudes_consulta_id_fkey"
+            columns: ["consulta_id"]
+            isOneToOne: false
+            referencedRelation: "consultas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "solicitudes_paciente_cuenta_id_fkey"
+            columns: ["paciente_cuenta_id"]
+            isOneToOne: false
+            referencedRelation: "cuentas_paciente"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "solicitudes_paciente_id_consulta_id_fkey"
             columns: ["paciente_id", "consulta_id"]
             isOneToOne: false
             referencedRelation: "pacientes"
@@ -439,12 +567,99 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      aceptar_solicitud: {
+        Args: {
+          p_duracion: number
+          p_inicio: string
+          p_respuesta: string | null
+          p_solicitud: string
+        }
+        Returns: string
+      }
+      aviso_nueva_solicitud: {
+        Args: { p_solicitud: string; p_token: string }
+        Returns: {
+          comentario: string | null
+          consulta_nombre: string
+          dias: string[]
+          email_aviso: string | null
+          franja: string
+          motivo: string
+          paciente_nombre: string
+        }[]
+      }
+      buscar_medicos: {
+        Args: {
+          p_comuna?: string | null
+          p_consulta?: string | null
+          p_especialidad?: string | null
+          p_prevision?: string | null
+          p_texto?: string | null
+          p_valor_max?: number | null
+        }
+        Returns: {
+          comuna: string | null
+          consulta_id: string
+          consulta_nombre: string
+          direccion: string | null
+          especialidad: string
+          medico_nombre: string
+          previsiones: string[]
+          valor_consulta: number | null
+        }[]
+      }
+      cancelar_solicitud: { Args: { p_solicitud: string }; Returns: undefined }
       citas_por_dia: {
         Args: { p_desde: string; p_hasta: string }
         Returns: {
           cantidad: number
           dia: string
         }[]
+      }
+      mis_solicitudes: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          cita_estado: Database["public"]["Enums"]["estado_cita"] | null
+          cita_inicio: string | null
+          comentario: string | null
+          comuna: string | null
+          consulta_id: string
+          consulta_nombre: string
+          created_at: string
+          dias: string[]
+          direccion: string | null
+          especialidad: string | null
+          estado: Database["public"]["Enums"]["estado_solicitud"]
+          franja: string
+          id: string
+          medico_nombre: string | null
+          motivo: string
+          respondida_at: string | null
+          respuesta: string | null
+          telefono: string | null
+        }[]
+      }
+      opciones_buscador: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          tipo: string
+          valor: string
+        }[]
+      }
+      pedir_hora: {
+        Args: {
+          p_acepta_recordatorios: boolean
+          p_comentario: string | null
+          p_consulta: string
+          p_dias: string[]
+          p_franja: string
+          p_motivo: string
+        }
+        Returns: string
+      }
+      rechazar_solicitud: {
+        Args: { p_respuesta: string | null; p_solicitud: string }
+        Returns: undefined
       }
       recordatorios_pendientes: {
         Args: { p_token: string }
@@ -482,6 +697,7 @@ export type Database = {
         | "cancelada"
       estado_control: "pendiente" | "agendado" | "realizado" | "cancelado"
       estado_recordatorio: "enviado" | "error"
+      estado_solicitud: "pendiente" | "aceptada" | "rechazada" | "cancelada"
       rol_miembro: "medico" | "secretaria"
     }
     CompositeTypes: {
@@ -602,6 +818,7 @@ export const Constants = {
       ],
       estado_control: ["pendiente", "agendado", "realizado", "cancelado"],
       estado_recordatorio: ["enviado", "error"],
+      estado_solicitud: ["pendiente", "aceptada", "rechazada", "cancelada"],
       rol_miembro: ["medico", "secretaria"],
     },
   },

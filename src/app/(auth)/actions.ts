@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { erroresDe, valoresDe, type EstadoFormulario } from "@/lib/formularios";
+import { normalizarRut } from "@/lib/rut";
 
 const email = z
   .string()
@@ -17,18 +18,39 @@ const esquemaLogin = z.object({
   password: z.string().min(1, "Escribe tu contraseña"),
 });
 
-const esquemaRegistro = z
-  .object({
-    modo: z.enum(["medico", "invitacion"]),
-    nombre_completo: z.string().trim().min(3, "Escribe tu nombre completo").max(120),
-    nombre_consulta: z.string().trim().max(120, "Máximo 120 caracteres").optional(),
+const password = z.string().min(8, "La contraseña debe tener al menos 8 caracteres").max(72);
+const nombreCompleto = z.string().trim().min(3, "Escribe tu nombre completo").max(120);
+
+const esquemaRegistro = z.discriminatedUnion("modo", [
+  z.object({
+    modo: z.literal("medico"),
+    nombre_completo: nombreCompleto,
+    nombre_consulta: z.string().trim().min(1, "Escribe el nombre de tu consulta").max(120, "Máximo 120 caracteres"),
     email,
-    password: z.string().min(8, "La contraseña debe tener al menos 8 caracteres").max(72),
-  })
-  .refine((d) => d.modo !== "medico" || (d.nombre_consulta ?? "").length > 0, {
-    path: ["nombre_consulta"],
-    message: "Escribe el nombre de tu consulta",
-  });
+    password,
+  }),
+  z.object({ modo: z.literal("invitacion"), nombre_completo: nombreCompleto, email, password }),
+  z.object({
+    modo: z.literal("paciente"),
+    nombres: z.string().trim().min(1, "Escribe tus nombres").max(100),
+    apellidos: z.string().trim().min(1, "Escribe tus apellidos").max(100),
+    rut: z
+      .string()
+      .trim()
+      .min(1, "Escribe tu RUT")
+      .transform((v, ctx) => {
+        const rut = normalizarRut(v);
+        if (!rut) {
+          ctx.addIssue({ code: "custom", message: "RUT no válido. Revisa el número y el dígito verificador." });
+          return z.NEVER;
+        }
+        return rut;
+      }),
+    telefono: z.string().trim().max(30, "Máximo 30 caracteres").default(""),
+    email,
+    password,
+  }),
+]);
 
 async function urlDelSitio() {
   const origen = (await headers()).get("origin");
@@ -45,7 +67,7 @@ export async function iniciarSesion(
   if (!datos.success) return { errores: erroresDe(datos.error), valores };
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword(datos.data);
+  const { data, error } = await supabase.auth.signInWithPassword(datos.data);
 
   if (error) {
     if (error.code === "email_not_confirmed") {
@@ -57,7 +79,7 @@ export async function iniciarSesion(
     return { error: "No se pudo iniciar sesión. Intenta de nuevo en unos minutos.", valores };
   }
 
-  redirect("/agenda");
+  redirect(data.user?.user_metadata?.modo === "paciente" ? "/portal" : "/agenda");
 }
 
 export async function registrarse(
@@ -69,18 +91,29 @@ export async function registrarse(
   const datos = esquemaRegistro.safeParse(Object.fromEntries(formData));
   if (!datos.success) return { errores: erroresDe(datos.error), valores };
 
-  const { modo, nombre_completo, nombre_consulta, email, password } = datos.data;
+  const { modo, email, password } = datos.data;
+  const metadatos =
+    datos.data.modo === "paciente"
+      ? {
+          modo,
+          nombres: datos.data.nombres,
+          apellidos: datos.data.apellidos,
+          nombre_completo: `${datos.data.nombres} ${datos.data.apellidos}`,
+          rut: datos.data.rut,
+          telefono: datos.data.telefono,
+        }
+      : datos.data.modo === "medico"
+        ? { modo, nombre_completo: datos.data.nombre_completo, nombre_consulta: datos.data.nombre_consulta }
+        : { modo, nombre_completo: datos.data.nombre_completo };
+  const destino = modo === "paciente" ? "/portal" : "/agenda";
+
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
-      emailRedirectTo: `${await urlDelSitio()}/auth/confirm?next=/agenda`,
-      data: {
-        modo,
-        nombre_completo,
-        ...(modo === "medico" ? { nombre_consulta } : {}),
-      },
+      emailRedirectTo: `${await urlDelSitio()}/auth/confirm?next=${destino}`,
+      data: metadatos,
     },
   });
 
@@ -91,8 +124,21 @@ export async function registrarse(
     if (error.code === "weak_password") {
       return { errores: { password: "Esa contraseña es muy débil. Usa una más larga o distinta." }, valores };
     }
+    if (error.code === "email_address_not_authorized") {
+      return {
+        error:
+          "Versión de prueba: todavía no podemos enviar el correo de confirmación a esta dirección. Avísale al administrador de Agenda Med.",
+        valores,
+      };
+    }
     if (error.code === "over_email_send_rate_limit") {
       return { error: "Se enviaron demasiados correos. Espera unos minutos e intenta de nuevo.", valores };
+    }
+    if (modo === "paciente" && /database error/i.test(error.message)) {
+      return {
+        errores: { rut: "No se pudo crear la cuenta con este RUT. Puede que ya exista una cuenta con él." },
+        valores,
+      };
     }
     if (modo === "invitacion" && /database error/i.test(error.message)) {
       return {
@@ -105,7 +151,7 @@ export async function registrarse(
   }
 
   // Si el proyecto no exige confirmar el correo, la sesión ya viene iniciada.
-  if (data.session) redirect("/agenda");
+  if (data.session) redirect(destino);
 
   return {
     ok: `Listo. Te enviamos un correo a ${email} para confirmar tu cuenta. Ábrelo y toca el enlace; después podrás entrar.`,

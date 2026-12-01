@@ -53,7 +53,9 @@ export async function proxy(request: NextRequest) {
 
   if (!conSesion && !esPublica(pathname)) return redirigir("/login");
   if (conSesion && (pathname === "/" || pathname === "/login" || pathname === "/registro")) {
-    return redirigir("/agenda");
+    // Solo para elegir la pantalla de inicio; los permisos los revisa cada página.
+    const esPaciente = (data?.claims?.user_metadata as { modo?: string } | undefined)?.modo === "paciente";
+    return redirigir(esPaciente ? "/portal" : "/agenda");
   }
 
   return response;
@@ -62,6 +64,6 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     // Todo excepto archivos estáticos, imágenes, iconos y manifest.
-    "/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|icons/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|robots.txt|icons/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };

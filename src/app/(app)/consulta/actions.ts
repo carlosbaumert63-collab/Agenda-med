@@ -6,6 +6,7 @@ import { obtenerSesionMedico } from "@/lib/sesion";
 import { createClient } from "@/lib/supabase/server";
 import { hoyEnChile, sumarDias } from "@/lib/fechas";
 import { erroresDe, valoresDe, type EstadoFormulario } from "@/lib/formularios";
+import { ESPECIALIDADES, PREVISIONES_ATENCION } from "@/lib/portal";
 import { componerRecordatorio } from "@/lib/recordatorios/plantilla";
 import { correoConfigurado, enviarCorreo } from "@/lib/recordatorios/resend";
 
@@ -138,4 +139,54 @@ export async function quitarAcceso(miembroId: string) {
   const supabase = await createClient();
   await supabase.from("miembros").delete().eq("id", miembroId);
   refresh();
+}
+
+const esquemaPerfil = z
+  .object({
+    visible_en_buscador: z
+      .literal("on")
+      .optional()
+      .transform((v) => v === "on"),
+    especialidad: z
+      .union([z.literal(""), z.enum(ESPECIALIDADES, { message: "Elige una especialidad de la lista" })])
+      .transform((v) => (v === "" ? null : v)),
+    comuna: z
+      .string()
+      .trim()
+      .max(80, "Máximo 80 caracteres")
+      .transform((v) => (v ? v : null)),
+    valor_consulta: z
+      .string()
+      .trim()
+      .transform((v) => v.replace(/[$.\s]/g, ""))
+      .refine((v) => v === "" || /^\d{1,8}$/.test(v), "Escribe el valor en pesos, solo números")
+      .transform((v) => (v === "" ? null : Number(v))),
+  })
+  .refine((d) => !d.visible_en_buscador || d.especialidad, {
+    path: ["especialidad"],
+    message: "Elige tu especialidad para aparecer en el buscador",
+  });
+
+export async function guardarPerfilBuscador(
+  _previo: EstadoFormulario,
+  formData: FormData,
+): Promise<EstadoFormulario> {
+  const sesion = await obtenerSesionMedico();
+  const previsiones = PREVISIONES_ATENCION.filter((p) => formData.getAll("previsiones").includes(p));
+  const valores = { ...valoresDe(formData), previsiones: previsiones.join(",") };
+  const datos = esquemaPerfil.safeParse(Object.fromEntries(formData));
+  if (!datos.success) return { errores: erroresDe(datos.error), valores };
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("consultas")
+    .update({ ...datos.data, previsiones })
+    .eq("id", sesion.consulta.id);
+  if (error) return { error: ERROR_GENERICO, valores };
+
+  refresh();
+  return {
+    ok: datos.data.visible_en_buscador ? "Guardado. Ya apareces en el buscador." : "Guardado. No apareces en el buscador.",
+    valores,
+  };
 }

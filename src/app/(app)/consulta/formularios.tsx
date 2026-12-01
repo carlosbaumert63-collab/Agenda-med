@@ -2,9 +2,9 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import { BotonEnviar } from "@/components/boton-enviar";
-import { Aviso, CampoTexto, clasesBotonSecundario } from "@/components/ui";
+import { Aviso, CampoSelect, CampoTexto, clasesBotonSecundario } from "@/components/ui";
 import { estadoInicial } from "@/lib/formularios";
-import { enviarCorreoPrueba, guardarConsulta, invitarSecretaria } from "./actions";
+import { enviarCorreoPrueba, guardarConsulta, guardarPerfilBuscador, invitarSecretaria } from "./actions";
 
 export function FormularioDatosConsulta({
   consulta,
@@ -181,5 +181,125 @@ export function FormularioInvitacion({ urlRegistro }: { urlRegistro: string }) {
         </Aviso>
       )}
     </div>
+  );
+}
+
+const COMUNAS_FRECUENTES = [
+  "Santiago",
+  "Providencia",
+  "Las Condes",
+  "Vitacura",
+  "Ñuñoa",
+  "La Florida",
+  "Maipú",
+  "Puente Alto",
+  "San Miguel",
+  "La Reina",
+  "Lo Barnechea",
+  "Viña del Mar",
+  "Valparaíso",
+  "Concepción",
+  "Temuco",
+  "La Serena",
+  "Antofagasta",
+  "Rancagua",
+  "Talca",
+  "Puerto Montt",
+];
+
+export function FormularioPerfilBuscador({
+  perfil,
+  especialidades,
+  previsionesPosibles,
+}: {
+  perfil: {
+    visible_en_buscador: boolean;
+    especialidad: string | null;
+    comuna: string | null;
+    previsiones: string[];
+    valor_consulta: number | null;
+  };
+  especialidades: readonly string[];
+  previsionesPosibles: readonly string[];
+}) {
+  const [estado, enviar] = useActionState(guardarPerfilBuscador, estadoInicial);
+  const v = estado.valores;
+  const e = estado.errores ?? {};
+  const visible = v ? v.visible_en_buscador === "on" : perfil.visible_en_buscador;
+  const previsiones = v ? (v.previsiones ? v.previsiones.split(",") : []) : perfil.previsiones;
+
+  return (
+    <form action={enviar} className="space-y-4" noValidate>
+      {estado.error && <Aviso tipo="error">{estado.error}</Aviso>}
+      <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-marca-200 bg-marca-50 p-3.5">
+        <input
+          type="checkbox"
+          name="visible_en_buscador"
+          defaultChecked={visible}
+          className="mt-0.5 size-5 shrink-0 accent-marca-600"
+        />
+        <span className="text-sm text-slate-700">
+          <span className="block font-semibold text-slate-900">Aparecer en el buscador de pacientes</span>
+          Los pacientes podrán encontrarte y pedirte hora. Las solicitudes te llegan a «Solicitudes».
+        </span>
+      </label>
+      <CampoSelect
+        label="Especialidad"
+        name="especialidad"
+        defaultValue={v?.especialidad ?? perfil.especialidad ?? ""}
+        error={e.especialidad}
+        opciones={[{ valor: "", texto: "Elige tu especialidad" }, ...especialidades.map((x) => ({ valor: x, texto: x }))]}
+      />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <CampoTexto
+          label="Comuna"
+          name="comuna"
+          list="comunas-frecuentes"
+          autoComplete="off"
+          placeholder="Ej: Providencia"
+          defaultValue={v?.comuna ?? perfil.comuna ?? ""}
+          error={e.comuna}
+        />
+        <CampoTexto
+          label="Valor de la consulta"
+          name="valor_consulta"
+          inputMode="numeric"
+          placeholder="Ej: 45000"
+          defaultValue={v?.valor_consulta ?? (perfil.valor_consulta != null ? String(perfil.valor_consulta) : "")}
+          error={e.valor_consulta}
+          ayuda="En pesos. Déjalo vacío si prefieres no mostrarlo."
+        />
+      </div>
+      <datalist id="comunas-frecuentes">
+        {COMUNAS_FRECUENTES.map((c) => (
+          <option key={c} value={c} />
+        ))}
+      </datalist>
+      <fieldset>
+        <legend className="mb-1.5 block text-sm font-medium text-slate-700">Previsiones que atiendes</legend>
+        <div className="flex flex-wrap gap-2">
+          {previsionesPosibles.map((p) => (
+            <label
+              key={p}
+              className="cursor-pointer rounded-full border border-slate-300 bg-superficie px-4 py-2 text-sm font-semibold text-slate-700 transition has-checked:border-marca-500 has-checked:bg-marca-50 has-checked:text-marca-700 has-focus-visible:ring-2 has-focus-visible:ring-marca-500"
+            >
+              <input type="checkbox" name="previsiones" value={p} defaultChecked={previsiones.includes(p)} className="sr-only" />
+              {p}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <p className="text-sm text-slate-500">
+        En el buscador también aparecen tu nombre, el nombre de la consulta y la dirección de «Datos de la consulta».
+      </p>
+      <div className="flex items-center justify-end gap-3">
+        {estado.ok && (
+          <span role="status" className="text-sm font-medium text-emerald-700">
+            {estado.ok}
+          </span>
+        )}
+        <BotonEnviar>Guardar</BotonEnviar>
+      </div>
+    </form>
   );
 }

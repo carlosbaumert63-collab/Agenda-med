@@ -15,6 +15,8 @@ export const metadata: Metadata = {
     statusBarStyle: "default",
   },
   formatDetection: { telephone: false },
+  // Versión de prueba: que los buscadores no la muestren.
+  robots: { index: false, follow: false },
   icons: {
     icon: [
       { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },

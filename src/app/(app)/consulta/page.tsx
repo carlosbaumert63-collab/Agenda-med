@@ -7,7 +7,13 @@ import { correoConfigurado, enModoPrueba, remitenteActual } from "@/lib/recordat
 import { obtenerSesionMedico } from "@/lib/sesion";
 import { createClient } from "@/lib/supabase/server";
 import { anularInvitacion, quitarAcceso } from "./actions";
-import { FormularioCorreoPrueba, FormularioDatosConsulta, FormularioInvitacion } from "./formularios";
+import {
+  FormularioCorreoPrueba,
+  FormularioDatosConsulta,
+  FormularioInvitacion,
+  FormularioPerfilBuscador,
+} from "./formularios";
+import { ESPECIALIDADES, PREVISIONES_ATENCION } from "@/lib/portal";
 import { BotonConfirmar } from "@/components/boton-confirmar";
 import { TransicionPagina } from "@/components/transicion";
 
@@ -26,7 +32,9 @@ async function ContenidoConsulta() {
   const [{ data: consulta }, { data: miembros }, { data: invitaciones }, { data: historial }, url] = await Promise.all([
     supabase
       .from("consultas")
-      .select("nombre, telefono, direccion, email_contacto, recordatorios_activos")
+      .select(
+        "nombre, telefono, direccion, email_contacto, recordatorios_activos, visible_en_buscador, especialidad, comuna, previsiones, valor_consulta",
+      )
       .eq("id", sesion.consulta.id)
       .single(),
     supabase.from("miembros").select("id, nombre_completo, email, rol").order("created_at"),
@@ -48,6 +56,16 @@ async function ContenidoConsulta() {
     <>
       <Tarjeta titulo="Datos de la consulta">
         {consulta && <FormularioDatosConsulta consulta={consulta} emailMedico={sesion.email} />}
+      </Tarjeta>
+
+      <Tarjeta titulo="Perfil en el buscador">
+        {consulta && (
+          <FormularioPerfilBuscador
+            perfil={consulta}
+            especialidades={ESPECIALIDADES}
+            previsionesPosibles={PREVISIONES_ATENCION}
+          />
+        )}
       </Tarjeta>
 
       <Tarjeta titulo="Recordatorios por correo">

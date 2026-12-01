@@ -3,8 +3,9 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { ESTADOS_ACTIVOS, type EstadoCita } from "@/lib/agenda";
-import { esFecha, esHora, horaEnChile, horaFin, momentoChile, sumarDias } from "@/lib/fechas";
+import type { EstadoCita } from "@/lib/agenda";
+import { buscarChoque } from "@/lib/citas";
+import { esFecha, esHora, horaEnChile, horaFin, momentoChile } from "@/lib/fechas";
 import { erroresDe, valoresDe, type EstadoFormulario } from "@/lib/formularios";
 import { obtenerSesion, obtenerSesionMedico } from "@/lib/sesion";
 import { createClient } from "@/lib/supabase/server";
@@ -32,36 +33,6 @@ const esquemaCita = z.object({
   control_id: z.uuid().optional().or(z.literal("").transform(() => undefined)),
   forzar: z.literal("on").optional(),
 });
-
-function minutos(hora: string) {
-  const [h, m] = hora.split(":").map(Number);
-  return h * 60 + m;
-}
-
-/** Busca otra cita activa que se cruce con el horario pedido ese día. */
-async function buscarChoque(
-  supabase: Awaited<ReturnType<typeof createClient>>,
-  fecha: string,
-  hora: string,
-  duracion: number,
-  excluirId: string | null,
-) {
-  let consulta = supabase
-    .from("citas")
-    .select("id, inicio, duracion_min, paciente:pacientes(nombres, apellidos)")
-    .gte("inicio", momentoChile(fecha))
-    .lt("inicio", momentoChile(sumarDias(fecha, 1)))
-    .in("estado", ESTADOS_ACTIVOS);
-  if (excluirId) consulta = consulta.neq("id", excluirId);
-  const { data } = await consulta;
-
-  const desde = minutos(hora);
-  const hasta = desde + duracion;
-  return (data ?? []).find((c) => {
-    const inicio = minutos(horaEnChile(c.inicio));
-    return inicio < hasta && inicio + c.duracion_min > desde;
-  });
-}
 
 export async function guardarCita(
   citaId: string | null,

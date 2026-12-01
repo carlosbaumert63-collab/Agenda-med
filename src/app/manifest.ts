@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "Agenda Med",
     description: "Agenda personal para médicos: pacientes, controles, recetas y recordatorios.",
     lang: "es-CL",
-    start_url: "/agenda",
+    start_url: "/",
     scope: "/",
     display: "standalone",
     background_color: "#f4f7f8",

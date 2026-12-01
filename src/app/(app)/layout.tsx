@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { Logo } from "@/components/logo";
+import { AvisoPrueba } from "@/components/aviso-prueba";
 import { obtenerSesion } from "@/lib/sesion";
+import { contarSolicitudesPendientes } from "@/lib/solicitudes";
 import { NavegacionInferior, NavegacionSuperior } from "./navegacion";
 import { PESTANA } from "@/components/transicion";
 
@@ -14,7 +16,7 @@ function iniciales(nombre: string) {
 }
 
 async function Encabezado() {
-  const sesion = await obtenerSesion();
+  const [sesion, pendientes] = await Promise.all([obtenerSesion(), contarSolicitudesPendientes()]);
   return (
     <>
       <div className="min-w-0 flex-1">
@@ -23,7 +25,7 @@ async function Encabezado() {
           {sesion.nombre} · {sesion.esMedico ? "Médico" : "Secretaria"}
         </p>
       </div>
-      <NavegacionSuperior esMedico={sesion.esMedico} />
+      <NavegacionSuperior esMedico={sesion.esMedico} pendientes={pendientes} />
       <Link transitionTypes={PESTANA}
         href="/ajustes"
         aria-label="Ajustes"
@@ -37,8 +39,8 @@ async function Encabezado() {
 }
 
 async function Pestañas() {
-  const sesion = await obtenerSesion();
-  return <NavegacionInferior esMedico={sesion.esMedico} />;
+  const [sesion, pendientes] = await Promise.all([obtenerSesion(), contarSolicitudesPendientes()]);
+  return <NavegacionInferior esMedico={sesion.esMedico} pendientes={pendientes} />;
 }
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
@@ -47,6 +49,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       <header
         style={{ viewTransitionName: "encabezado" }}
         className="sticky top-0 z-20 border-b border-slate-200 bg-superficie/95 pt-[env(safe-area-inset-top)] backdrop-blur">
+        <AvisoPrueba />
         <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-2.5">
           <Logo className="size-9 shrink-0" />
           <Suspense fallback={<div className="flex-1" />}>

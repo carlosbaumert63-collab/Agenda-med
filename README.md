@@ -16,10 +16,26 @@ Cada push a la rama principal del repositorio se publica automáticamente.
 | 1 | Login, roles médico/secretaria, fichas de pacientes | ✅ |
 | 2 | Agenda de citas y controles (fecha aproximada o exacta) | ✅ |
 | 3 | Recetas crónicas, exámenes por tratamiento, receta PDF (Chile) | Pendiente |
-| 4 | Recordatorio automático por correo antes de cada control (Resend) | ✅ (falta llave de Resend) |
+| 4 | Recordatorio automático por correo antes de cada control (Resend) | ✅ (modo prueba de Resend) |
 | 5 | Publicación en Vercel e instalación en el teléfono | ✅ |
+| — | Portal de pacientes: buscador de médicos y solicitudes de hora | 🧪 Versión de prueba |
 
 ## Qué hace la app
+
+### Portal de pacientes (versión de prueba)
+
+- El paciente crea su cuenta («Soy paciente»: nombres, RUT, teléfono, correo).
+- **Buscar médico**: por nombre, con filtros de especialidad, comuna, previsión
+  y valor de la consulta. Solo aparecen los médicos que activan «Aparecer en el
+  buscador» en *Consulta → Perfil en el buscador*.
+- **Pedir hora**: motivo, días y horario que le acomodan, comentario,
+  autorización de uso de datos y (opcional) recordatorios por correo.
+- **Solicitudes** (médico y secretaria): pestaña con contador. Al aceptar se
+  elige la hora exacta (avisa si choca con otra cita); se crea la cita y, si no
+  existe, la ficha del paciente (se reconoce por RUT). También se puede rechazar
+  con un mensaje. El paciente recibe un correo en ambos casos.
+- **Mis horas** (paciente): solicitudes pendientes, horas confirmadas e historial.
+- Toda la app muestra la franja «Versión de prueba» y no se indexa en buscadores.
 
 ### Agenda y controles (fase 2)
 
@@ -114,3 +130,10 @@ En el panel de Supabase → **Authentication → URL Configuration**:
 - **Redirect URLs**: `https://agenda-med.vercel.app/**`
 
 Sin esto, el enlace del correo de confirmación apunta a `localhost`.
+
+**Correos de confirmación**: el servicio de correo incluido en Supabase solo
+envía a los correos del equipo de la organización (otros fallan con
+`email_address_not_authorized`). Para que pacientes se registren hay que
+configurar un SMTP propio (por ejemplo Resend, en *Authentication → Emails →
+SMTP Settings*) o, solo mientras sea versión de prueba, desactivar
+*Confirm email* en *Authentication → Sign In / Providers → Email*.

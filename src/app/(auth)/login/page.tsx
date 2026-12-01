@@ -30,12 +30,23 @@ export default function PaginaLogin({ searchParams }: PageProps<"/login">) {
         <AvisoEnlace searchParams={searchParams} />
       </Suspense>
       <FormularioLogin />
-      <p className="text-center text-sm text-slate-600">
-        ¿No tienes cuenta?{" "}
-        <Link href="/registro" className="font-semibold text-marca-700 underline-offset-2 hover:underline">
-          Regístrate
-        </Link>
-      </p>
+      <div className="space-y-2 border-t border-slate-100 pt-4 text-center text-sm text-slate-600">
+        <p>
+          ¿Eres paciente?{" "}
+          <Link
+            href="/registro?modo=paciente"
+            className="font-semibold text-marca-700 underline-offset-2 hover:underline"
+          >
+            Crea tu cuenta y pide hora
+          </Link>
+        </p>
+        <p>
+          ¿Eres médico?{" "}
+          <Link href="/registro?modo=medico" className="font-semibold text-marca-700 underline-offset-2 hover:underline">
+            Regístrate
+          </Link>
+        </p>
+      </div>
     </div>
   );
 }
