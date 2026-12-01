@@ -1,0 +1,53 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { z } from "zod";
+import { Cargando } from "@/components/ui";
+import { obtenerSesion } from "@/lib/sesion";
+import { createClient } from "@/lib/supabase/server";
+import { editarPaciente } from "../../actions";
+import { FormularioPaciente } from "../../formulario-paciente";
+
+export const metadata: Metadata = { title: "Editar paciente" };
+
+async function Edicion({ params }: { params: PageProps<"/pacientes/[id]/editar">["params"] }) {
+  const { id } = await params;
+  if (!z.uuid().safeParse(id).success) notFound();
+
+  await obtenerSesion();
+  const supabase = await createClient();
+  const { data: paciente } = await supabase
+    .from("pacientes")
+    .select(
+      "id, rut, nombres, apellidos, fecha_nacimiento, sexo, email, telefono, direccion, comuna, prevision, acepta_recordatorios",
+    )
+    .eq("id", id)
+    .maybeSingle();
+  if (!paciente) notFound();
+
+  return (
+    <div className="space-y-4">
+      <div>
+        <Link href={`/pacientes/${id}`} className="text-sm font-medium text-marca-700">
+          ‹ {paciente.nombres} {paciente.apellidos}
+        </Link>
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">Editar paciente</h1>
+      </div>
+      <FormularioPaciente
+        accion={editarPaciente.bind(null, id)}
+        paciente={paciente}
+        volverA={`/pacientes/${id}`}
+        textoBoton="Guardar cambios"
+      />
+    </div>
+  );
+}
+
+export default function EditarPaciente({ params }: PageProps<"/pacientes/[id]/editar">) {
+  return (
+    <Suspense fallback={<Cargando />}>
+      <Edicion params={params} />
+    </Suspense>
+  );
+}

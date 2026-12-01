@@ -1,0 +1,110 @@
+import type { Metadata } from "next";
+import { headers } from "next/headers";
+import { Suspense } from "react";
+import { Cargando, Tarjeta } from "@/components/ui";
+import { formatearFechaHora } from "@/lib/fechas";
+import { obtenerSesionMedico } from "@/lib/sesion";
+import { createClient } from "@/lib/supabase/server";
+import { anularInvitacion, quitarAcceso } from "./actions";
+import { FormularioInvitacion, FormularioNombreConsulta } from "./formularios";
+import { BotonConfirmar } from "./boton-confirmar";
+
+export const metadata: Metadata = { title: "Consulta" };
+
+async function urlRegistro() {
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host");
+  const protocolo = h.get("x-forwarded-proto") ?? "https";
+  return host ? `${protocolo}://${host}/registro` : `${process.env.NEXT_PUBLIC_SITE_URL}/registro`;
+}
+
+async function ContenidoConsulta() {
+  const sesion = await obtenerSesionMedico();
+  const supabase = await createClient();
+  const [{ data: miembros }, { data: invitaciones }, url] = await Promise.all([
+    supabase.from("miembros").select("id, nombre_completo, email, rol").order("created_at"),
+    supabase
+      .from("invitaciones")
+      .select("id, email, created_at")
+      .is("aceptada_at", null)
+      .order("created_at", { ascending: false }),
+    urlRegistro(),
+  ]);
+
+  return (
+    <>
+      <Tarjeta titulo="Datos de la consulta">
+        <FormularioNombreConsulta nombre={sesion.consulta.nombre} />
+      </Tarjeta>
+
+      <Tarjeta titulo="Equipo">
+        <ul className="divide-y divide-slate-100">
+          {(miembros ?? []).map((m) => (
+            <li key={m.id} className="flex items-center gap-3 py-3">
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-semibold text-slate-900">
+                  {m.nombre_completo}
+                  {m.id === sesion.userId && <span className="font-normal text-slate-500"> (tú)</span>}
+                </p>
+                <p className="truncate text-sm text-slate-500">
+                  {m.rol === "medico" ? "Médico" : "Secretaria"} · {m.email}
+                </p>
+              </div>
+              {m.id !== sesion.userId && (
+                <BotonConfirmar
+                  accion={quitarAcceso.bind(null, m.id)}
+                  pregunta={`¿Quitar el acceso de ${m.nombre_completo}? Ya no podrá entrar a la agenda.`}
+                >
+                  Quitar acceso
+                </BotonConfirmar>
+              )}
+            </li>
+          ))}
+        </ul>
+      </Tarjeta>
+
+      <Tarjeta titulo="Invitar secretaria">
+        <p className="mb-4 text-sm text-slate-600">
+          Tu secretaria podrá ver la lista de pacientes y sus datos de contacto, y registrar o editar pacientes.
+          No verá fichas clínicas ni notas de consulta.
+        </p>
+        <FormularioInvitacion urlRegistro={url} />
+
+        {invitaciones && invitaciones.length > 0 && (
+          <div className="mt-5 border-t border-slate-100 pt-4">
+            <h3 className="text-sm font-semibold text-slate-700">Invitaciones pendientes</h3>
+            <ul className="mt-2 divide-y divide-slate-100">
+              {invitaciones.map((inv) => (
+                <li key={inv.id} className="flex items-center gap-3 py-2.5">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-slate-900">{inv.email}</p>
+                    <p className="text-xs text-slate-500">
+                      Invitada el {formatearFechaHora(inv.created_at)} · aún no crea su cuenta
+                    </p>
+                  </div>
+                  <BotonConfirmar
+                    accion={anularInvitacion.bind(null, inv.id)}
+                    pregunta={`¿Anular la invitación de ${inv.email}?`}
+                  >
+                    Anular
+                  </BotonConfirmar>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </Tarjeta>
+    </>
+  );
+}
+
+export default function PaginaConsulta() {
+  return (
+    <div className="space-y-4">
+      <h1 className="text-2xl font-bold tracking-tight text-slate-900">Consulta</h1>
+      <Suspense fallback={<Cargando />}>
+        <ContenidoConsulta />
+      </Suspense>
+    </div>
+  );
+}

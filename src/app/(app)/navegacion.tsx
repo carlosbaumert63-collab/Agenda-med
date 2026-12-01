@@ -1,0 +1,89 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
+
+type Item = { href: string; texto: string; icono: ReactNode };
+
+const iconoPacientes = (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-6" aria-hidden="true">
+    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" strokeLinecap="round" />
+    <circle cx="9" cy="7" r="4" />
+    <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" strokeLinecap="round" />
+  </svg>
+);
+
+const iconoEquipo = (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-6" aria-hidden="true">
+    <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" />
+    <path
+      d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+function items(esMedico: boolean): Item[] {
+  return [
+    { href: "/pacientes", texto: "Pacientes", icono: iconoPacientes },
+    ...(esMedico ? [{ href: "/consulta", texto: "Consulta", icono: iconoEquipo }] : []),
+  ];
+}
+
+function useActivo() {
+  const pathname = usePathname();
+  return (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+}
+
+/** Pestañas inferiores (celular). */
+export function NavegacionInferior({ esMedico }: { esMedico: boolean }) {
+  const activo = useActivo();
+  return (
+    <nav
+      aria-label="Principal"
+      className="fixed inset-x-0 bottom-0 z-20 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+    >
+      <ul className="mx-auto flex max-w-md">
+        {items(esMedico).map((item) => (
+          <li key={item.href} className="flex-1">
+            <Link
+              href={item.href}
+              aria-current={activo(item.href) ? "page" : undefined}
+              className={`flex flex-col items-center gap-0.5 py-2 text-xs font-medium ${
+                activo(item.href) ? "text-marca-700" : "text-slate-500"
+              }`}
+            >
+              {item.icono}
+              {item.texto}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+/** Enlaces de la barra superior (computador / tablet). */
+export function NavegacionSuperior({ esMedico }: { esMedico: boolean }) {
+  const activo = useActivo();
+  return (
+    <nav aria-label="Principal" className="hidden md:block">
+      <ul className="flex gap-1">
+        {items(esMedico).map((item) => (
+          <li key={item.href}>
+            <Link
+              href={item.href}
+              aria-current={activo(item.href) ? "page" : undefined}
+              className={`rounded-lg px-3 py-2 text-sm font-semibold ${
+                activo(item.href) ? "bg-marca-50 text-marca-700" : "text-slate-600 hover:bg-slate-100"
+              }`}
+            >
+              {item.texto}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
