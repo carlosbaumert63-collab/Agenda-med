@@ -1,4 +1,5 @@
 import "server-only";
+import { explicarErrorResend } from "./errores";
 import type { Correo } from "./plantilla";
 
 /** Remitente por defecto de Resend: solo entrega al correo dueño de la cuenta (modo prueba). */
@@ -60,12 +61,16 @@ export async function enviarCorreo({
       }),
       signal: AbortSignal.timeout(15_000),
     });
-    const cuerpo = (await respuesta.json().catch(() => ({}))) as { id?: string; message?: string };
+    const cuerpo = (await respuesta.json().catch(() => ({}))) as { id?: string; name?: string; message?: string };
     if (!respuesta.ok || !cuerpo.id) {
-      return { ok: false, error: cuerpo.message || `Resend respondió ${respuesta.status}` };
+      return { ok: false, error: explicarErrorResend(respuesta.status, cuerpo) };
     }
     return { ok: true, id: cuerpo.id };
   } catch (e) {
-    return { ok: false, error: e instanceof Error ? e.message : "Error de red al enviar" };
+    const tiempoAgotado = e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError");
+    return {
+      ok: false,
+      error: tiempoAgotado ? "Resend tardó demasiado en responder." : "Error de red al conectar con Resend.",
+    };
   }
 }

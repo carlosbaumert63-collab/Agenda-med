@@ -7,7 +7,7 @@ import { correoConfigurado, enModoPrueba, remitenteActual } from "@/lib/recordat
 import { obtenerSesionMedico } from "@/lib/sesion";
 import { createClient } from "@/lib/supabase/server";
 import { anularInvitacion, quitarAcceso } from "./actions";
-import { BotonCorreoPrueba, FormularioDatosConsulta, FormularioInvitacion } from "./formularios";
+import { FormularioCorreoPrueba, FormularioDatosConsulta, FormularioInvitacion } from "./formularios";
 import { BotonConfirmar } from "@/components/boton-confirmar";
 import { TransicionPagina } from "@/components/transicion";
 
@@ -62,10 +62,20 @@ async function ContenidoConsulta() {
                 ? "El servicio de correos aún no está configurado. Los recordatorios no se están enviando."
                 : enModoPrueba()
                   ? "Modo prueba: los correos solo llegan al dueño de la cuenta de Resend. Para escribir a pacientes falta verificar un dominio propio."
-                  : `Activo. Los correos salen desde ${remitenteActual()} cada mañana (alrededor de las 9:00).`}
+                  : `Activo. Los correos salen desde ${remitenteActual()}.`}
+              {servicioListo && consulta && !consulta.recordatorios_activos
+                ? " Están desactivados para tu consulta (actívalos arriba)."
+                : servicioListo
+                  ? " Cada mañana, alrededor de las 9:00, se revisan los controles y se envían los avisos que correspondan."
+                  : ""}
             </span>
           </p>
-          <BotonCorreoPrueba />
+          {servicioListo && (
+            <FormularioCorreoPrueba
+              emailInicial={consulta?.email_contacto ?? sesion.email}
+              modoPrueba={enModoPrueba()}
+            />
+          )}
           <div className="border-t border-slate-100 pt-4">
             <h3 className="text-sm font-semibold text-slate-700">Últimos envíos</h3>
             {historial?.length ? (

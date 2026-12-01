@@ -86,14 +86,31 @@ export function FormularioDatosConsulta({
   );
 }
 
-export function BotonCorreoPrueba() {
+export function FormularioCorreoPrueba({ emailInicial, modoPrueba }: { emailInicial: string; modoPrueba: boolean }) {
   const [estado, enviar] = useActionState(enviarCorreoPrueba, estadoInicial);
   return (
-    <form action={enviar} className="space-y-3">
+    <form action={enviar} className="space-y-3 rounded-xl bg-slate-50 p-3.5" noValidate>
+      <p className="text-sm font-semibold text-slate-800">Probar el envío</p>
       {estado.error && <Aviso tipo="error">{estado.error}</Aviso>}
       {estado.ok && <Aviso tipo="ok">{estado.ok}</Aviso>}
-      <BotonEnviar enviando="Enviando…" className={clasesBotonSecundario}>
-        Enviarme un correo de prueba
+      <CampoTexto
+        label="Enviar un recordatorio de ejemplo a"
+        name="destino"
+        type="email"
+        inputMode="email"
+        autoCapitalize="none"
+        autoComplete="email"
+        required
+        defaultValue={estado.valores?.destino ?? emailInicial}
+        error={estado.errores?.destino}
+        ayuda={
+          modoPrueba
+            ? "En modo prueba solo llega al correo con que creaste tu cuenta de Resend."
+            : "Llega igual que el recordatorio que reciben los pacientes."
+        }
+      />
+      <BotonEnviar enviando="Enviando…" className={`${clasesBotonSecundario} w-full sm:w-auto`}>
+        Enviar correo de prueba
       </BotonEnviar>
     </form>
   );

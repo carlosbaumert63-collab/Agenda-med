@@ -95,7 +95,7 @@ export async function SeccionAgenda({
                 {control.examenes && <p className="mt-2 text-sm text-slate-700">Exámenes: {control.examenes}</p>}
                 <p className="mt-2 text-sm text-slate-600">
                   {aceptaRecordatorios
-                    ? `Recordatorio por correo ${control.dias_aviso} días antes.`
+                    ? `Recordatorio por correo ${control.dias_aviso} ${control.dias_aviso === 1 ? "día" : "días"} antes.`
                     : "No recibirá recordatorio por correo: falta su consentimiento o correo."}
                   {ultimoAviso &&
                     (ultimoAviso.estado === "enviado"

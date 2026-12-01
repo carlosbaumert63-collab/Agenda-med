@@ -53,10 +53,22 @@ export async function guardarConsulta(
   return { ok: "Datos guardados.", valores };
 }
 
-export async function enviarCorreoPrueba(): Promise<EstadoFormulario> {
+const esquemaPrueba = z.object({
+  destino: z.string().trim().toLowerCase().pipe(z.email("Escribe un correo válido")),
+});
+
+export async function enviarCorreoPrueba(
+  _previo: EstadoFormulario,
+  formData: FormData,
+): Promise<EstadoFormulario> {
   const sesion = await obtenerSesionMedico();
+  const valores = valoresDe(formData);
+  const datos = esquemaPrueba.safeParse(Object.fromEntries(formData));
+  if (!datos.success) return { errores: erroresDe(datos.error), valores };
+  const { destino } = datos.data;
+
   if (!correoConfigurado()) {
-    return { error: "El servicio de correos aún no está configurado: falta la llave de Resend en Vercel." };
+    return { error: "El servicio de correos aún no está configurado: falta la llave de Resend en Vercel.", valores };
   }
   const supabase = await createClient();
   const { data: consulta } = await supabase
@@ -64,7 +76,7 @@ export async function enviarCorreoPrueba(): Promise<EstadoFormulario> {
     .select("nombre, telefono, direccion, email_contacto")
     .eq("id", sesion.consulta.id)
     .single();
-  if (!consulta) return { error: ERROR_GENERICO };
+  if (!consulta) return { error: ERROR_GENERICO, valores };
 
   const correo = componerRecordatorio({
     pacienteNombres: "Paciente de ejemplo",
@@ -74,13 +86,13 @@ export async function enviarCorreoPrueba(): Promise<EstadoFormulario> {
     consulta,
   });
   const resultado = await enviarCorreo({
-    para: sesion.email,
+    para: destino,
     correo: { ...correo, asunto: `[Prueba] ${correo.asunto}` },
     nombreRemitente: consulta.nombre,
     responderA: consulta.email_contacto ?? sesion.email,
   });
-  if (!resultado.ok) return { error: `No se pudo enviar: ${resultado.error}` };
-  return { ok: `Listo: revisa ${sesion.email} (y la carpeta de spam).` };
+  if (!resultado.ok) return { error: `No se pudo enviar. ${resultado.error}`, valores };
+  return { ok: `Enviado. Revisa ${destino} en unos minutos (también la carpeta de spam).`, valores };
 }
 
 export async function invitarSecretaria(
