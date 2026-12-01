@@ -6,6 +6,9 @@ automáticos por correo. Es una app web instalable (PWA): en iPhone se abre en
 Safari y se agrega con **Compartir → Agregar a pantalla de inicio**. Funciona
 igual en Android y en computador.
 
+**App publicada:** https://agenda-med.vercel.app (Vercel, región São Paulo).
+Cada push a la rama principal del repositorio se publica automáticamente.
+
 ## Estado
 
 | Fase | Contenido | Estado |
@@ -14,7 +17,7 @@ igual en Android y en computador.
 | 2 | Agenda de citas y controles (fecha aproximada o exacta) | Pendiente |
 | 3 | Recetas crónicas, exámenes por tratamiento, receta PDF (Chile) | Pendiente |
 | 4 | Recordatorio automático por correo antes de cada control (Resend) | Pendiente |
-| 5 | Publicación en Vercel e instalación en el teléfono | Pendiente |
+| 5 | Publicación en Vercel e instalación en el teléfono | ✅ |
 
 ## Qué hace la fase 1
 
@@ -61,11 +64,11 @@ npm run build
 Las migraciones están en `supabase/migrations/` y ya están aplicadas al
 proyecto. Si cambias el esquema, regenera `src/lib/supabase/database.types.ts`.
 
-## Configuración pendiente en Supabase (antes de publicar)
+## Configuración de Supabase Auth
 
 En el panel de Supabase → **Authentication → URL Configuration**:
 
-- **Site URL**: la dirección pública de la app (cuando esté publicada en Vercel).
-- **Redirect URLs**: agregar `https://<tu-dominio>/auth/confirm`.
+- **Site URL**: `https://agenda-med.vercel.app`
+- **Redirect URLs**: `https://agenda-med.vercel.app/**`
 
 Sin esto, el enlace del correo de confirmación apunta a `localhost`.
