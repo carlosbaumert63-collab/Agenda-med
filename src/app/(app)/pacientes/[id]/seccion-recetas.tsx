@@ -19,15 +19,24 @@ export async function SeccionRecetas({ pacienteId }: { pacienteId: string }) {
 
   return (
     <Tarjeta
-      titulo="Recetas"
+      titulo="Recetas y órdenes"
       accion={
-        <Link
-          transitionTypes={ADELANTE}
-          href={`/pacientes/${pacienteId}/recetas/nueva`}
-          className={`${clasesBotonSecundario} py-1.5 text-sm`}
-        >
-          + Nueva receta
-        </Link>
+        <div className="flex gap-2">
+          <Link
+            transitionTypes={ADELANTE}
+            href={`/pacientes/${pacienteId}/orden-examenes`}
+            className={`${clasesBotonSecundario} px-3 py-1.5 text-sm`}
+          >
+            Orden de exámenes
+          </Link>
+          <Link
+            transitionTypes={ADELANTE}
+            href={`/pacientes/${pacienteId}/recetas/nueva`}
+            className={`${clasesBotonSecundario} px-3 py-1.5 text-sm`}
+          >
+            + Receta
+          </Link>
+        </div>
       }
     >
       {recetas?.length ? (

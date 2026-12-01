@@ -54,3 +54,20 @@ describe("PDF de la receta", () => {
     expect(bytes.length).toBeGreaterThan(1000);
   });
 });
+
+describe("PDF de la orden de exámenes", () => {
+  it("genera la orden con la lista de exámenes", async () => {
+    const { generarOrdenExamenesPdf } = await import("./pdf");
+    const { items: _items, cronicaHasta: _c, ...comun } = base;
+    void _items;
+    void _c;
+    const bytes = await generarOrdenExamenesPdf({
+      ...comun,
+      examenes: ["Hemograma", "VHS", "PCR", "Perfil hepático", "Creatinina"],
+      indicaciones: "Ayuno de 8 horas",
+    });
+    const doc = await PDFDocument.load(bytes);
+    expect(doc.getPageCount()).toBe(1);
+    expect(doc.getTitle()).toContain("Orden de exámenes");
+  });
+});

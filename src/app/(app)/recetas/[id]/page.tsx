@@ -13,7 +13,7 @@ import { formatearRut } from "@/lib/rut";
 import { obtenerSesionMedico } from "@/lib/sesion";
 import { createClient } from "@/lib/supabase/server";
 import { agregarExamenesAlControl, anularReceta } from "../actions";
-import { AccionesPdf } from "./compartir";
+import { AccionesPdf } from "@/components/acciones-pdf";
 
 export const metadata: Metadata = { title: "Receta" };
 

@@ -1,7 +1,7 @@
 import { PDFDocument, StandardFonts, degrees, rgb, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
 import type { ItemReceta } from "@/lib/medicamentos";
 
-export type DatosRecetaPdf = {
+type DatosBasePdf = {
   tamano: "carta" | "media_carta";
   medico: { nombre: string; especialidad: string | null; rut: string | null; registro: string | null };
   consulta: {
@@ -15,14 +15,19 @@ export type DatosRecetaPdf = {
   /** "1 de diciembre de 2026" */
   fechaTexto: string;
   diagnostico: string | null;
-  items: ItemReceta[];
   indicaciones: string | null;
-  /** Si es crónica: "1 de marzo de 2027". */
-  cronicaHasta: string | null;
   firma: { bytes: Uint8Array; tipo: "png" | "jpg" } | null;
   folio: string;
   anulada: boolean;
 };
+
+export type DatosRecetaPdf = DatosBasePdf & {
+  items: ItemReceta[];
+  /** Si es crónica: "1 de marzo de 2027". */
+  cronicaHasta: string | null;
+};
+
+export type DatosOrdenPdf = DatosBasePdf & { examenes: string[] };
 
 // Caracteres extra (fuera de Latin-1) que sí existen en la codificación WinAnsi
 // de las fuentes estándar del PDF.
@@ -82,10 +87,24 @@ const GRIS = rgb(0.38, 0.45, 0.5);
 const MARCA = rgb(0.09, 0.45, 0.48);
 
 /** Genera el PDF de una receta médica simple (formato chileno). */
-export async function generarRecetaPdf(d: DatosRecetaPdf): Promise<Uint8Array> {
+export function generarRecetaPdf(d: DatosRecetaPdf): Promise<Uint8Array> {
+  return generarDocumento(d, { tipo: "receta", items: d.items, cronicaHasta: d.cronicaHasta });
+}
+
+/** Genera el PDF de una orden de exámenes con el mismo formato de la receta. */
+export function generarOrdenExamenesPdf(d: DatosOrdenPdf): Promise<Uint8Array> {
+  return generarDocumento(d, { tipo: "orden", examenes: d.examenes });
+}
+
+type Cuerpo =
+  | { tipo: "receta"; items: ItemReceta[]; cronicaHasta: string | null }
+  | { tipo: "orden"; examenes: string[] };
+
+async function generarDocumento(d: DatosBasePdf, cuerpo: Cuerpo): Promise<Uint8Array> {
+  const titulo = cuerpo.tipo === "receta" ? "RECETA MÉDICA" : "ORDEN DE EXÁMENES";
   const m = MEDIDAS[d.tamano];
   const pdf = await PDFDocument.create();
-  pdf.setTitle(textoParaPdf(`Receta médica - ${d.paciente.nombre}`));
+  pdf.setTitle(textoParaPdf(`${cuerpo.tipo === "receta" ? "Receta médica" : "Orden de exámenes"} - ${d.paciente.nombre}`));
   pdf.setAuthor(textoParaPdf(d.medico.nombre));
   pdf.setCreator("Agenda Med");
 
@@ -137,7 +156,10 @@ export async function generarRecetaPdf(d: DatosRecetaPdf): Promise<Uint8Array> {
   const nuevaPagina = () => {
     pagina = pdf.addPage([m.ancho, m.alto]);
     y = m.alto - m.margen;
-    escribir(`Receta de ${d.paciente.nombre} (continuación)`, { fuente: cursiva, color: GRIS });
+    escribir(`${cuerpo.tipo === "receta" ? "Receta" : "Orden de exámenes"} de ${d.paciente.nombre} (continuación)`, {
+      fuente: cursiva,
+      color: GRIS,
+    });
     y -= interlinea * 0.5;
   };
 
@@ -163,7 +185,7 @@ export async function generarRecetaPdf(d: DatosRecetaPdf): Promise<Uint8Array> {
   // Título y fecha.
   const fecha = textoParaPdf([d.consulta.comuna, d.fechaTexto].filter(Boolean).join(", "));
   const anchoFecha = normal.widthOfTextAtSize(fecha, m.texto);
-  pagina.drawText("RECETA MÉDICA", { x: m.margen, y: y - m.titulo, size: m.titulo, font: negrita, color: NEGRO });
+  pagina.drawText(textoParaPdf(titulo), { x: m.margen, y: y - m.titulo, size: m.titulo, font: negrita, color: NEGRO });
   pagina.drawText(fecha, {
     x: m.ancho - m.margen - anchoFecha,
     y: y - m.titulo,
@@ -181,28 +203,41 @@ export async function generarRecetaPdf(d: DatosRecetaPdf): Promise<Uint8Array> {
   linea();
   y -= interlinea * 0.7;
 
-  // Medicamentos.
-  escribir("Rp.", { fuente: negrita, tamano: m.titulo });
-  y -= interlinea * 0.2;
   const sangria = m.margen + m.texto * 1.6;
-  d.items.forEach((item, i) => {
-    if (y - interlinea * 3 < limiteInferior) nuevaPagina();
-    const numero = `${i + 1}.`;
-    pagina.drawText(numero, { x: m.margen, y: y - m.texto, size: m.texto, font: negrita, color: NEGRO });
-    escribir(item.medicamento, { fuente: negrita, x: sangria });
-    escribir(item.indicacion, { x: sangria });
-    if (item.cantidad) escribir(`Cantidad: ${item.cantidad}`, { x: sangria, color: GRIS });
-    y -= interlinea * 0.5;
-  });
+  const numero = (i: number) =>
+    pagina.drawText(`${i + 1}.`, { x: m.margen, y: y - m.texto, size: m.texto, font: negrita, color: NEGRO });
+
+  if (cuerpo.tipo === "receta") {
+    // Medicamentos.
+    escribir("Rp.", { fuente: negrita, tamano: m.titulo });
+    y -= interlinea * 0.2;
+    cuerpo.items.forEach((item, i) => {
+      if (y - interlinea * 3 < limiteInferior) nuevaPagina();
+      numero(i);
+      escribir(item.medicamento, { fuente: negrita, x: sangria });
+      escribir(item.indicacion, { x: sangria });
+      if (item.cantidad) escribir(`Cantidad: ${item.cantidad}`, { x: sangria, color: GRIS });
+      y -= interlinea * 0.5;
+    });
+  } else {
+    escribir("Solicito los siguientes exámenes:", { fuente: negrita });
+    y -= interlinea * 0.3;
+    cuerpo.examenes.forEach((examen, i) => {
+      if (y - interlinea * 1.5 < limiteInferior) nuevaPagina();
+      numero(i);
+      escribir(examen, { x: sangria });
+      y -= interlinea * 0.15;
+    });
+  }
 
   if (d.indicaciones) {
     y -= interlinea * 0.3;
     escribir("Indicaciones", { fuente: negrita });
     escribir(d.indicaciones);
   }
-  if (d.cronicaHasta) {
+  if (cuerpo.tipo === "receta" && cuerpo.cronicaHasta) {
     y -= interlinea * 0.3;
-    escribir(`Receta de uso crónico. Válida hasta el ${d.cronicaHasta}.`, { fuente: cursiva });
+    escribir(`Receta de uso crónico. Válida hasta el ${cuerpo.cronicaHasta}.`, { fuente: cursiva });
   }
 
   // Firma (siempre en la última página, abajo a la derecha).
