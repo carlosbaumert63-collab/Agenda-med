@@ -129,3 +129,21 @@ export async function agregarNota(
   refresh();
   return { ok: "Nota agregada." };
 }
+
+export async function vincularCuenta(pacienteId: string) {
+  await obtenerSesionMedico();
+  if (!uuid.safeParse(pacienteId).success) return;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("vincular_cuenta_ficha", { p_paciente: pacienteId });
+  if (error) throw new Error("No se pudo vincular la cuenta.");
+  refresh();
+}
+
+export async function desvincularCuenta(pacienteId: string) {
+  await obtenerSesionMedico();
+  if (!uuid.safeParse(pacienteId).success) return;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("desvincular_cuenta_ficha", { p_paciente: pacienteId });
+  if (error) throw new Error("No se pudo desvincular la cuenta.");
+  refresh();
+}

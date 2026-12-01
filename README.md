@@ -34,7 +34,13 @@ Cada push a la rama principal del repositorio se publica automáticamente.
   elige la hora exacta (avisa si choca con otra cita); se crea la cita y, si no
   existe, la ficha del paciente (se reconoce por RUT). También se puede rechazar
   con un mensaje. El paciente recibe un correo en ambos casos.
-- **Mis horas** (paciente): solicitudes pendientes, horas confirmadas e historial.
+- **Mis horas** (paciente): horas confirmadas, próximo control con sus exámenes,
+  solicitudes pendientes e historial.
+- **Cuenta unida a la ficha por RUT**: si el médico ya tenía la ficha, la cuenta
+  del paciente se une sola cuando coinciden RUT y correo. Si solo coincide el
+  RUT, la ficha muestra «Vincular cuenta» y el médico decide (también puede
+  desvincular). Con la ficha unida, el paciente ve todas sus horas (aunque las
+  agende la consulta) y su próximo control; nunca la ficha clínica ni las notas.
 - Toda la app muestra la franja «Versión de prueba» y no se indexa en buscadores.
 
 ### Agenda y controles (fase 2)

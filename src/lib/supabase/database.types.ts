@@ -438,6 +438,7 @@ export type Database = {
           comuna: string | null
           consentimiento_at: string | null
           consulta_id: string
+          cuenta_id: string | null
           created_at: string
           created_by: string | null
           direccion: string | null
@@ -458,6 +459,7 @@ export type Database = {
           comuna?: string | null
           consentimiento_at?: string | null
           consulta_id?: string
+          cuenta_id?: string | null
           created_at?: string
           created_by?: string | null
           direccion?: string | null
@@ -478,6 +480,7 @@ export type Database = {
           comuna?: string | null
           consentimiento_at?: string | null
           consulta_id?: string
+          cuenta_id?: string | null
           created_at?: string
           created_by?: string | null
           direccion?: string | null
@@ -492,6 +495,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "pacientes_cuenta_id_fkey"
+            columns: ["cuenta_id"]
+            isOneToOne: false
+            referencedRelation: "cuentas_paciente"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "pacientes_consulta_id_fkey"
             columns: ["consulta_id"]
@@ -616,10 +626,50 @@ export type Database = {
           dia: string
         }[]
       }
+      desvincular_cuenta_ficha: { Args: { p_paciente: string }; Returns: undefined }
+      estado_cuenta_ficha: {
+        Args: { p_paciente: string }
+        Returns: {
+          email_cuenta: string | null
+          hay_cuenta: boolean
+          vinculada: boolean
+        }[]
+      }
+      mis_citas: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          cita_id: string
+          comuna: string | null
+          consulta_nombre: string
+          direccion: string | null
+          duracion_min: number
+          especialidad: string | null
+          estado: Database["public"]["Enums"]["estado_cita"]
+          inicio: string
+          medico_nombre: string | null
+          motivo: string | null
+          telefono: string | null
+        }[]
+      }
+      mis_controles: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          cita_inicio: string | null
+          consulta_nombre: string
+          control_id: string
+          especialidad: string | null
+          estado: Database["public"]["Enums"]["estado_control"]
+          examenes: string | null
+          fecha_objetivo: string
+          medico_nombre: string | null
+          telefono: string | null
+        }[]
+      }
       mis_solicitudes: {
         Args: Record<PropertyKey, never>
         Returns: {
           cita_estado: Database["public"]["Enums"]["estado_cita"] | null
+          cita_id: string | null
           cita_inicio: string | null
           comentario: string | null
           comuna: string | null
@@ -687,6 +737,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      vincular_cuenta_ficha: { Args: { p_paciente: string }; Returns: undefined }
     }
     Enums: {
       estado_cita:

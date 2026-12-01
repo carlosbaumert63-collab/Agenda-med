@@ -11,6 +11,7 @@ import { createClient } from "@/lib/supabase/server";
 import { agregarNota, eliminarPaciente, guardarFichaClinica } from "../actions";
 import { BotonEliminarPaciente, FormularioFicha, FormularioNota } from "./formularios-clinicos";
 import { SeccionAgenda } from "./seccion-agenda";
+import { CuentaPaciente } from "./cuenta-paciente";
 import { ADELANTE, ATRAS, TransicionPagina } from "@/components/transicion";
 
 export const metadata: Metadata = { title: "Paciente" };
@@ -133,6 +134,8 @@ async function DetallePaciente({ params }: { params: PageProps<"/pacientes/[id]"
           <Dato etiqueta="Dirección">{[p.direccion, p.comuna].filter(Boolean).join(", ")}</Dato>
         </dl>
       </Tarjeta>
+
+      <CuentaPaciente pacienteId={p.id} esMedico={sesion.esMedico} />
 
       <SeccionAgenda pacienteId={p.id} aceptaRecordatorios={Boolean(p.acepta_recordatorios && p.email)} />
 
