@@ -161,7 +161,7 @@ async function Detalle({
 export default function PaginaReceta({ params, searchParams }: PageProps<"/recetas/[id]">) {
   return (
     <TransicionPagina>
-      <div className="escalonado space-y-3 sm:space-y-4">
+      <div className="escalonado mx-auto w-full max-w-3xl space-y-3 sm:space-y-4">
         <Suspense fallback={<Cargando />}>
           <Detalle params={params} searchParams={searchParams} />
         </Suspense>

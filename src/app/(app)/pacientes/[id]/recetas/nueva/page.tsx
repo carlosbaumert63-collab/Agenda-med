@@ -92,7 +92,7 @@ async function Contenido({
 export default function PaginaNuevaReceta({ params, searchParams }: PageProps<"/pacientes/[id]/recetas/nueva">) {
   return (
     <TransicionPagina>
-      <div className="escalonado space-y-3 sm:space-y-4">
+      <div className="escalonado mx-auto w-full max-w-3xl space-y-3 sm:space-y-4">
         <Suspense fallback={<Cargando />}>
           <VolverAFicha params={params} />
         </Suspense>

@@ -62,7 +62,7 @@ async function Contenido({ params }: { params: PageProps<"/pacientes/[id]/result
 export default function PaginaNuevosResultados({ params }: PageProps<"/pacientes/[id]/resultados/nuevo">) {
   return (
     <TransicionPagina>
-      <div className="escalonado space-y-3 sm:space-y-4">
+      <div className="escalonado mx-auto w-full max-w-3xl space-y-3 sm:space-y-4">
         <Suspense fallback={<Cargando />}>
           <Contenido params={params} />
         </Suspense>

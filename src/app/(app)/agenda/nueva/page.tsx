@@ -163,7 +163,7 @@ async function NuevaCita({ searchParams }: { searchParams: Params }) {
 export default function PaginaNuevaCita({ searchParams }: PageProps<"/agenda/nueva">) {
   return (
     <TransicionPagina>
-      <div className="escalonado space-y-3 sm:space-y-4">
+      <div className="escalonado mx-auto w-full max-w-3xl space-y-3 sm:space-y-4">
         <div>
           <Link transitionTypes={ATRAS} href="/agenda" className="text-sm font-medium text-marca-700">
             ‹ Agenda

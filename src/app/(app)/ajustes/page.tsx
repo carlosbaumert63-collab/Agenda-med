@@ -71,7 +71,7 @@ async function Contenido() {
 export default function PaginaAjustes() {
   return (
     <TransicionPagina>
-      <div className="escalonado space-y-3 sm:space-y-4">
+      <div className="escalonado mx-auto w-full max-w-3xl space-y-3 sm:space-y-4">
         <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Ajustes</h1>
         <Suspense fallback={<Cargando />}>
           <Contenido />

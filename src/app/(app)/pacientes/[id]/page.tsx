@@ -20,9 +20,9 @@ export const metadata: Metadata = { title: "Paciente" };
 
 const SEXO: Record<string, string> = { F: "Femenino", M: "Masculino", X: "Otro" };
 
-function Dato({ etiqueta, children }: { etiqueta: string; children: ReactNode }) {
+function Dato({ etiqueta, children, ancho = false }: { etiqueta: string; children: ReactNode; ancho?: boolean }) {
   return (
-    <div className="flex justify-between gap-4 py-2.5 sm:block sm:py-0">
+    <div className={`flex justify-between gap-4 py-2.5 sm:block sm:py-0 ${ancho ? "sm:col-span-2" : ""}`}>
       <dt className="text-sm text-slate-500">{etiqueta}</dt>
       <dd className="text-right font-medium text-slate-900 sm:mt-0.5 sm:text-left">{children || "—"}</dd>
     </div>
@@ -114,6 +114,15 @@ async function DetallePaciente({ params }: { params: PageProps<"/pacientes/[id]"
         </div>
       </div>
 
+      {/* En computador: datos y agenda a la izquierda; lo clínico a la derecha. */}
+      <div
+        className={
+          sesion.esMedico
+            ? "space-y-3 sm:space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-5 lg:space-y-0"
+            : "space-y-3 sm:space-y-4 lg:max-w-3xl"
+        }
+      >
+      <div className="space-y-3 sm:space-y-4 lg:space-y-5">
       <Tarjeta titulo="Datos del paciente">
         <dl className="divide-y divide-slate-100 sm:grid sm:grid-cols-2 sm:gap-x-6 sm:gap-y-4 sm:divide-y-0">
           <Dato etiqueta="Fecha de nacimiento">{p.fecha_nacimiento && formatearFecha(p.fecha_nacimiento)}</Dato>
@@ -126,14 +135,14 @@ async function DetallePaciente({ params }: { params: PageProps<"/pacientes/[id]"
               </a>
             )}
           </Dato>
-          <Dato etiqueta="Correo">
+          <Dato etiqueta="Dirección">{[p.direccion, p.comuna].filter(Boolean).join(", ")}</Dato>
+          <Dato etiqueta="Correo" ancho>
             {p.email && (
               <a href={`mailto:${p.email}`} className="break-all text-marca-700 underline-offset-2 hover:underline">
                 {p.email}
               </a>
             )}
           </Dato>
-          <Dato etiqueta="Dirección">{[p.direccion, p.comuna].filter(Boolean).join(", ")}</Dato>
         </dl>
       </Tarjeta>
 
@@ -163,15 +172,21 @@ async function DetallePaciente({ params }: { params: PageProps<"/pacientes/[id]"
         )}
       </Tarjeta>
 
+      {sesion.esMedico && <SeccionRecetas pacienteId={p.id} />}
+      </div>
+
       {sesion.esMedico && (
-        <>
-          <SeccionRecetas pacienteId={p.id} />
+        <div className="space-y-3 sm:space-y-4 lg:space-y-5">
           <SeccionResultados pacienteId={p.id} />
           <SeccionClinica pacienteId={p.id} nombre={nombre} />
-          <div className="flex justify-end pt-2">
-            <BotonEliminarPaciente accion={eliminarPaciente.bind(null, p.id)} nombre={nombre} />
-          </div>
-        </>
+        </div>
+      )}
+      </div>
+
+      {sesion.esMedico && (
+        <div className="flex justify-end pt-2">
+          <BotonEliminarPaciente accion={eliminarPaciente.bind(null, p.id)} nombre={nombre} />
+        </div>
       )}
     </div>
   );

@@ -21,18 +21,19 @@ export async function SeccionRecetas({ pacienteId }: { pacienteId: string }) {
     <Tarjeta
       titulo="Recetas y órdenes"
       accion={
-        <div className="flex gap-2">
+        <div className="flex shrink-0 gap-2">
           <Link
             transitionTypes={ADELANTE}
             href={`/pacientes/${pacienteId}/orden-examenes`}
-            className={`${clasesBotonSecundario} px-3 py-1.5 text-sm`}
+            className={`${clasesBotonSecundario} whitespace-nowrap px-3 py-1.5 text-sm`}
           >
-            Orden de exámenes
+            <span className="sm:hidden">+ Orden</span>
+            <span className="hidden sm:inline">Orden de exámenes</span>
           </Link>
           <Link
             transitionTypes={ADELANTE}
             href={`/pacientes/${pacienteId}/recetas/nueva`}
-            className={`${clasesBotonSecundario} px-3 py-1.5 text-sm`}
+            className={`${clasesBotonSecundario} whitespace-nowrap px-3 py-1.5 text-sm`}
           >
             + Receta
           </Link>

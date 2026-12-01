@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { formatearValor, marcasEje } from "@/lib/examenes";
 
 export type Punto = { fecha: string; valor: number };
 
-const ANCHO = 340;
-const ALTO = 190;
+const ANCHO_INICIAL = 340;
+const ALTO_BASE = 190;
 const M = { izq: 44, der: 16, arriba: 18, abajo: 26 };
 
 const tiempo = (fecha: string) => Date.parse(`${fecha}T12:00:00Z`);
@@ -23,6 +23,21 @@ const fechaCorta = (fecha: string) =>
 export function GraficoEvolucion({ puntos, unidad, examen }: { puntos: Punto[]; unidad: string | null; examen: string }) {
   const datos = [...puntos].sort((a, b) => a.fecha.localeCompare(b.fecha));
   const [activo, setActivo] = useState<number | null>(null);
+  // El dibujo usa el ancho real del contenedor: así el texto y la línea no se
+  // agrandan en pantallas anchas (computador) y el gráfico gana espacio útil.
+  const contenedor = useRef<HTMLDivElement>(null);
+  const [ancho, setAncho] = useState(ANCHO_INICIAL);
+  useEffect(() => {
+    const el = contenedor.current;
+    if (!el) return;
+    const medir = () => setAncho(Math.max(260, Math.round(el.clientWidth)));
+    medir();
+    const obs = new ResizeObserver(medir);
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+  const alto = ancho >= 560 ? 250 : ALTO_BASE;
+  const letra = ancho >= 560 ? 12 : 10;
   if (!datos.length) return null;
 
   const valores = datos.map((p) => p.valor);
@@ -31,8 +46,8 @@ export function GraficoEvolucion({ puntos, unidad, examen }: { puntos: Punto[]; 
   const yMax = marcas[marcas.length - 1];
   const t0 = tiempo(datos[0].fecha);
   const t1 = tiempo(datos[datos.length - 1].fecha);
-  const anchoUtil = ANCHO - M.izq - M.der;
-  const altoUtil = ALTO - M.arriba - M.abajo;
+  const anchoUtil = ancho - M.izq - M.der;
+  const altoUtil = alto - M.arriba - M.abajo;
   const x = (fecha: string) => (t1 === t0 ? M.izq + anchoUtil / 2 : M.izq + ((tiempo(fecha) - t0) / (t1 - t0)) * anchoUtil);
   const y = (valor: number) => M.arriba + (1 - (valor - yMin) / (yMax - yMin)) * altoUtil;
   const coords = datos.map((p) => ({ ...p, cx: x(p.fecha), cy: y(p.valor) }));
@@ -43,7 +58,7 @@ export function GraficoEvolucion({ puntos, unidad, examen }: { puntos: Punto[]; 
 
   const alMover = (e: PointerEvent<SVGSVGElement>) => {
     const caja = e.currentTarget.getBoundingClientRect();
-    const px = ((e.clientX - caja.left) / caja.width) * ANCHO;
+    const px = ((e.clientX - caja.left) / caja.width) * ancho;
     let mejor = 0;
     coords.forEach((c, i) => {
       if (Math.abs(c.cx - px) < Math.abs(coords[mejor].cx - px)) mejor = i;
@@ -59,9 +74,9 @@ export function GraficoEvolucion({ puntos, unidad, examen }: { puntos: Punto[]; 
   const textoUnidad = unidad ? ` ${unidad}` : "";
 
   return (
-    <div className="relative">
+    <div ref={contenedor} className="relative">
       <svg
-        viewBox={`0 0 ${ANCHO} ${ALTO}`}
+        viewBox={`0 0 ${ancho} ${alto}`}
         className="h-auto w-full touch-pan-y select-none outline-none focus-visible:ring-2 focus-visible:ring-marca-500"
         role="img"
         aria-label={`Evolución de ${examen}: ${datos.length} resultados, el último ${formatearValor(ultimo.valor)}${textoUnidad} el ${fechaCorta(ultimo.fecha)}`}
@@ -75,17 +90,17 @@ export function GraficoEvolucion({ puntos, unidad, examen }: { puntos: Punto[]; 
       >
         {marcas.map((m) => (
           <g key={m}>
-            <line x1={M.izq} x2={ANCHO - M.der} y1={y(m)} y2={y(m)} stroke="var(--color-slate-200)" strokeWidth={1} />
-            <text x={M.izq - 6} y={y(m)} dy="0.32em" textAnchor="end" fontSize={10} fill="var(--color-slate-500)">
+            <line x1={M.izq} x2={ancho - M.der} y1={y(m)} y2={y(m)} stroke="var(--color-slate-200)" strokeWidth={1} />
+            <text x={M.izq - 6} y={y(m)} dy="0.32em" textAnchor="end" fontSize={letra} fill="var(--color-slate-500)">
               {formatearValor(m)}
             </text>
           </g>
         ))}
-        <text x={M.izq} y={ALTO - 6} fontSize={10} fill="var(--color-slate-500)">
+        <text x={M.izq} y={alto - 6} fontSize={letra} fill="var(--color-slate-500)">
           {fechaCorta(datos[0].fecha)}
         </text>
         {datos.length > 1 && (
-          <text x={ANCHO - M.der} y={ALTO - 6} textAnchor="end" fontSize={10} fill="var(--color-slate-500)">
+          <text x={ancho - M.der} y={alto - 6} textAnchor="end" fontSize={letra} fill="var(--color-slate-500)">
             {fechaCorta(ultimo.fecha)}
           </text>
         )}
@@ -109,10 +124,10 @@ export function GraficoEvolucion({ puntos, unidad, examen }: { puntos: Punto[]; 
         ))}
         {!sel && (
           <text
-            x={Math.min(ultimo.cx, ANCHO - M.der)}
+            x={Math.min(ultimo.cx, ancho - M.der)}
             y={Math.max(ultimo.cy - 10, 10)}
-            textAnchor={ultimo.cx > ANCHO - 60 ? "end" : "middle"}
-            fontSize={11}
+            textAnchor={ultimo.cx > ancho - 60 ? "end" : "middle"}
+            fontSize={letra + 1}
             fontWeight={600}
             fill="var(--color-slate-900)"
           >
@@ -125,8 +140,8 @@ export function GraficoEvolucion({ puntos, unidad, examen }: { puntos: Punto[]; 
           role="status"
           className="pointer-events-none absolute top-0 rounded-lg border border-slate-200 bg-superficie px-2.5 py-1.5 text-xs shadow-md"
           style={{
-            left: `${(sel.cx / ANCHO) * 100}%`,
-            transform: sel.cx > ANCHO / 2 ? "translateX(calc(-100% - 8px))" : "translateX(8px)",
+            left: `${(sel.cx / ancho) * 100}%`,
+            transform: sel.cx > ancho / 2 ? "translateX(calc(-100% - 8px))" : "translateX(8px)",
           }}
         >
           <span className="block text-sm font-bold text-slate-900">

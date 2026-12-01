@@ -86,6 +86,7 @@ async function Contenido({
             ))}
           </nav>
 
+          <div className="space-y-3 sm:space-y-4 lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start lg:gap-5 lg:space-y-0">
           <Tarjeta
             titulo={
               <>
@@ -99,7 +100,7 @@ async function Contenido({
               unidad={elegido.unidad}
               examen={elegido.examen}
             />
-            <p className="mt-1 text-xs text-slate-500">Toca el gráfico para ver cada valor.</p>
+            <p className="mt-1 text-xs text-slate-500">Toca o pasa el cursor sobre el gráfico para ver cada valor.</p>
           </Tarjeta>
 
           <Tarjeta titulo="Valores">
@@ -121,6 +122,7 @@ async function Contenido({
               ))}
             </ul>
           </Tarjeta>
+          </div>
         </>
       )}
     </>

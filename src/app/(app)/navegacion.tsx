@@ -109,7 +109,35 @@ export function NavegacionInferior({ esMedico, pendientes = 0 }: { esMedico: boo
   );
 }
 
-/** Enlaces de la barra superior (computador / tablet). */
+/** Barra lateral (computador): pestañas con ícono, una bajo otra. */
+export function NavegacionLateral({ esMedico, pendientes = 0 }: { esMedico: boolean; pendientes?: number }) {
+  const activo = useActivo();
+  return (
+    <nav aria-label="Principal">
+      <ul className="space-y-0.5">
+        {items(esMedico, pendientes).map((item) => (
+          <li key={item.href}>
+            <Link transitionTypes={PESTANA}
+              href={item.href}
+              aria-current={activo(item.href) ? "page" : undefined}
+              className={`flex items-center gap-3 rounded-xl px-3 py-2 text-[15px] font-semibold transition-colors ${
+                activo(item.href)
+                  ? "bg-marca-50 text-marca-700"
+                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+              }`}
+            >
+              <span className={activo(item.href) ? "text-marca-600" : "text-slate-400"}>{item.icono}</span>
+              <span className="flex-1">{item.texto}</span>
+              <Contador n={item.contador} className="h-[18px] min-w-[18px] px-1.5" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+/** Enlaces de la barra superior (tablet). */
 export function NavegacionSuperior({ esMedico, pendientes = 0 }: { esMedico: boolean; pendientes?: number }) {
   const activo = useActivo();
   return (

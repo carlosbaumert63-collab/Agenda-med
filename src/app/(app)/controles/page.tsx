@@ -18,12 +18,12 @@ function etiquetaPlazo(fecha: string, hoy: string) {
   return { texto: `En ${Math.round(dias / 30)} ${Math.round(dias / 30) === 1 ? "mes" : "meses"}`, clases: "bg-slate-100 text-slate-600" };
 }
 
-async function RecetasPorVencer({ hoy }: { hoy: string }) {
+async function RecetasPorVencer({ hoy, className = "" }: { hoy: string; className?: string }) {
   const supabase = await createClient();
   const { data: recetas } = await supabase.rpc("recetas_por_vencer", { p_dias: 30 });
   if (!recetas?.length) return null;
   return (
-    <section className="space-y-2" aria-labelledby="recetas-por-vencer">
+    <section className={`space-y-2 ${className}`} aria-labelledby="recetas-por-vencer">
       <h2 id="recetas-por-vencer" className="flex items-baseline justify-between px-1">
         <span className="text-base font-semibold text-slate-900">Recetas por vencer</span>
         <span className="text-sm text-slate-500">{recetas.length}</span>
@@ -78,7 +78,7 @@ async function ListaControles() {
     .in("estado", ["pendiente", "agendado"])
     .order("fecha_objetivo")
     .limit(300);
-  const recetas = sesion.esMedico ? <RecetasPorVencer hoy={hoy} /> : null;
+  const recetas = sesion.esMedico ? <RecetasPorVencer hoy={hoy} className="order-1" /> : null;
 
   if (error) {
     return <p className="py-10 text-center text-red-700">No se pudo cargar la lista. Intenta de nuevo.</p>;
@@ -101,10 +101,11 @@ async function ListaControles() {
     );
   }
 
+  // Celular: recetas, por agendar y agendados, uno bajo otro.
+  // Computador: «Por agendar» a la izquierda; recetas y agendados a la derecha.
   return (
-    <>
-      {recetas}
-      <section className="space-y-2" aria-labelledby="por-agendar">
+    <div className="flex flex-col gap-3 sm:gap-4 lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start lg:gap-6">
+      <section className="order-2 space-y-2 lg:col-start-1 lg:row-start-1" aria-labelledby="por-agendar">
         <h2 id="por-agendar" className="flex items-baseline justify-between px-1">
           <span className="text-base font-semibold text-slate-900">Por agendar hora</span>
           <span className="text-sm text-slate-500">{porAgendar.length}</span>
@@ -150,8 +151,10 @@ async function ListaControles() {
         )}
       </section>
 
+      <div className="contents lg:col-start-2 lg:row-start-1 lg:block lg:space-y-6">
+      {recetas}
       {agendados.length > 0 && (
-        <section className="space-y-2" aria-labelledby="agendados">
+        <section className="order-3 space-y-2" aria-labelledby="agendados">
           <h2 id="agendados" className="flex items-baseline justify-between px-1">
             <span className="text-base font-semibold text-slate-900">Con hora agendada</span>
             <span className="text-sm text-slate-500">{agendados.length}</span>
@@ -185,7 +188,8 @@ async function ListaControles() {
           </ul>
         </section>
       )}
-    </>
+      </div>
+    </div>
   );
 }
 

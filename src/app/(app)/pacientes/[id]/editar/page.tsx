@@ -48,7 +48,7 @@ async function Edicion({ params }: { params: PageProps<"/pacientes/[id]/editar">
 export default function EditarPaciente({ params }: PageProps<"/pacientes/[id]/editar">) {
   return (
     <TransicionPagina>
-        <div>
+        <div className="mx-auto w-full max-w-3xl">
           <Suspense fallback={<Cargando />}>
         <Edicion params={params} />
       </Suspense>

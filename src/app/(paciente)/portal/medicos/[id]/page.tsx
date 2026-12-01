@@ -66,7 +66,7 @@ async function Perfil({ params }: { params: PageProps<"/portal/medicos/[id]">["p
 export default function PaginaMedico({ params }: PageProps<"/portal/medicos/[id]">) {
   return (
     <TransicionPagina>
-      <div className="escalonado space-y-3 sm:space-y-4">
+      <div className="escalonado mx-auto w-full max-w-3xl space-y-3 sm:space-y-4">
         <Link
           transitionTypes={ATRAS}
           href="/portal"

@@ -135,7 +135,7 @@ async function Detalle({ params }: { params: PageProps<"/solicitudes/[id]">["par
 export default function PaginaSolicitud({ params }: PageProps<"/solicitudes/[id]">) {
   return (
     <TransicionPagina>
-      <div className="escalonado space-y-3 sm:space-y-4">
+      <div className="escalonado mx-auto w-full max-w-3xl space-y-3 sm:space-y-4">
         <Link
           transitionTypes={ATRAS}
           href="/solicitudes"

@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Nuevo paciente" };
 export default function NuevoPaciente() {
   return (
     <TransicionPagina>
-      <div className="escalonado space-y-3 sm:space-y-4">
+      <div className="escalonado mx-auto w-full max-w-3xl space-y-3 sm:space-y-4">
         <div>
           <Link transitionTypes={ATRAS} href="/pacientes" className="text-sm font-medium text-marca-700">
             ‹ Pacientes

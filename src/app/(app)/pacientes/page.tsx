@@ -18,7 +18,9 @@ async function ListaPacientes({ q }: { q: string }) {
   const supabase = await createClient();
   let consulta = supabase
     .from("pacientes")
-    .select("id, rut, nombres, apellidos, fecha_nacimiento, acepta_recordatorios", { count: "exact" })
+    .select("id, rut, nombres, apellidos, fecha_nacimiento, acepta_recordatorios, prevision, telefono, comuna", {
+      count: "exact",
+    })
     .order("apellidos")
     .order("nombres")
     .limit(LIMITE);
@@ -45,40 +47,73 @@ async function ListaPacientes({ q }: { q: string }) {
     );
   }
 
+  // En computador la lista se ve como tabla: estas columnas se comparten entre encabezado y filas.
+  const columnas = "lg:grid lg:grid-cols-[minmax(0,2.4fr)_8rem_4.5rem_7rem_minmax(0,1.2fr)_minmax(0,1fr)_7.5rem_1rem] lg:gap-4";
   return (
     <div className="space-y-2">
-      <ul className="escalonado divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-superficie shadow-sm">
-        {pacientes.map((p) => (
-          <li key={p.id}>
-            <Link transitionTypes={ADELANTE}
-              href={`/pacientes/${p.id}`}
-              className="flex items-center gap-3 px-3.5 py-3 transition hover:bg-slate-50 active:bg-slate-100"
-            >
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-marca-50 text-sm font-semibold text-marca-700">
-                {p.nombres[0]}
-                {p.apellidos[0]}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate font-semibold text-slate-900">
-                  {p.apellidos}, {p.nombres}
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-superficie shadow-sm">
+        <div
+          aria-hidden="true"
+          className={`hidden border-b border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-slate-500 ${columnas}`}
+        >
+          <span>Paciente</span>
+          <span>RUT</span>
+          <span>Edad</span>
+          <span>Previsión</span>
+          <span>Teléfono</span>
+          <span>Comuna</span>
+          <span>Recordatorios</span>
+          <span />
+        </div>
+        <ul className="escalonado divide-y divide-slate-100">
+          {pacientes.map((p) => (
+            <li key={p.id}>
+              <Link transitionTypes={ADELANTE}
+                href={`/pacientes/${p.id}`}
+                className={`flex items-center gap-3 px-3.5 py-3 transition hover:bg-slate-50 active:bg-slate-100 lg:items-center lg:px-4 lg:py-2.5 ${columnas}`}
+              >
+                <span className="flex min-w-0 flex-1 items-center gap-3">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-marca-50 text-sm font-semibold text-marca-700 lg:size-8 lg:text-xs">
+                    {p.nombres[0]}
+                    {p.apellidos[0]}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-semibold text-slate-900">
+                      {p.apellidos}, {p.nombres}
+                    </span>
+                    <span className="block text-sm text-slate-500 lg:hidden">
+                      {formatearRut(p.rut)}
+                      {p.fecha_nacimiento && ` · ${calcularEdad(p.fecha_nacimiento)} años`}
+                    </span>
+                  </span>
                 </span>
-                <span className="block text-sm text-slate-500">
-                  {formatearRut(p.rut)}
-                  {p.fecha_nacimiento && ` · ${calcularEdad(p.fecha_nacimiento)} años`}
+                <span className="hidden text-sm tabular-nums text-slate-700 lg:block">{formatearRut(p.rut)}</span>
+                <span className="hidden text-sm tabular-nums text-slate-700 lg:block">
+                  {p.fecha_nacimiento ? `${calcularEdad(p.fecha_nacimiento)} años` : "—"}
                 </span>
-              </span>
-              {!p.acepta_recordatorios && (
-                <span className="hidden shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700 sm:inline">
-                  Sin recordatorios
+                <span className="hidden truncate text-sm text-slate-700 lg:block">{p.prevision || "—"}</span>
+                <span className="hidden truncate text-sm tabular-nums text-slate-700 lg:block">{p.telefono || "—"}</span>
+                <span className="hidden truncate text-sm text-slate-700 lg:block">{p.comuna || "—"}</span>
+                <span className="hidden shrink-0 sm:block">
+                  {p.acepta_recordatorios ? (
+                    <span className="hidden rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700 lg:inline">
+                      Sí
+                    </span>
+                  ) : (
+                    <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">
+                      <span className="lg:hidden">Sin recordatorios</span>
+                      <span className="hidden lg:inline">No</span>
+                    </span>
+                  )}
                 </span>
-              )}
-              <span className="text-slate-300" aria-hidden="true">
-                ›
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+                <span className="text-slate-300" aria-hidden="true">
+                  ›
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
       {count !== null && count > LIMITE && (
         <p className="text-center text-sm text-slate-500">
           Mostrando {LIMITE} de {count}. Usa el buscador para encontrar a los demás.
@@ -93,7 +128,7 @@ async function Resultados({ searchParams }: { searchParams: PageProps<"/paciente
   const texto = typeof q === "string" ? q.trim().slice(0, 80) : "";
   return (
     <>
-      <form role="search" className="relative">
+      <form role="search" className="relative lg:max-w-md">
         <label htmlFor="buscar" className="sr-only">
           Buscar paciente
         </label>

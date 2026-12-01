@@ -75,13 +75,121 @@ function FilaCita({ c, compacta = false }: { c: CitaLista; compacta?: boolean })
   );
 }
 
-/** Vista Día: tira de la semana + citas del día. */
+const DIAS_CABECERA = ["L", "M", "M", "J", "V", "S", "D"];
+
+/** Cita compacta para las cuadrículas de semana y mes en computador. */
+function CitaEnCuadricula({ c, variante = "semana" }: { c: CitaLista; variante?: "semana" | "mes" }) {
+  const inactiva = !ESTADOS_ACTIVOS.includes(c.estado);
+  const nombre = c.paciente ? `${c.paciente.nombres} ${c.paciente.apellidos}` : "Paciente";
+  const borde =
+    c.estado === "confirmada"
+      ? "border-sky-500"
+      : c.estado === "atendida"
+        ? "border-emerald-500"
+        : inactiva
+          ? "border-slate-300"
+          : "border-marca-500";
+  return (
+    <li>
+      <Link
+        transitionTypes={ADELANTE}
+        href={`/agenda/${c.id}`}
+        title={`${horaEnChile(c.inicio)} · ${nombre}${c.motivo ? ` · ${c.motivo}` : ""} · ${ESTADOS_CITA[c.estado].texto}`}
+        className={`block rounded-md border-l-[3px] bg-slate-50 transition hover:bg-marca-50 ${borde} ${
+          variante === "mes" ? "px-1.5 py-0.5" : "px-2 py-1.5"
+        } ${inactiva ? "opacity-60" : ""}`}
+      >
+        {variante === "mes" ? (
+          <span className="flex min-w-0 gap-1.5 text-xs leading-5">
+            <span className="font-semibold tabular-nums text-slate-500">{horaEnChile(c.inicio)}</span>
+            <span className={`truncate font-medium text-slate-900 ${inactiva ? "line-through" : ""}`}>{nombre}</span>
+          </span>
+        ) : (
+          <>
+            <span className="block text-xs font-semibold tabular-nums text-slate-500">
+              {horaEnChile(c.inicio)}
+              {c.controles.length > 0 && <span className="ml-1 text-marca-700">· Control</span>}
+            </span>
+            <span
+              className={`line-clamp-2 text-[13px] font-semibold leading-snug text-slate-900 ${inactiva ? "line-through" : ""}`}
+            >
+              {nombre}
+            </span>
+            {c.motivo && <span className="block truncate text-xs text-slate-500">{c.motivo}</span>}
+          </>
+        )}
+      </Link>
+    </li>
+  );
+}
+
+/** Calendario del mes al costado de la vista Día (solo computador). */
+function MiniMes({
+  fecha,
+  hoy,
+  semanas,
+  porDia,
+}: {
+  fecha: string;
+  hoy: string;
+  semanas: string[][];
+  porDia: Map<string, number>;
+}) {
+  const mes = fecha.slice(0, 7);
+  return (
+    <nav
+      aria-label={`Calendario de ${nombreMes(fecha)}`}
+      className="hidden rounded-2xl border border-slate-200 bg-superficie p-3 shadow-sm lg:sticky lg:top-8 lg:block"
+    >
+      <Link href={urlAgenda("mes", fecha)} className="mb-2 block px-1 text-sm font-semibold text-slate-900 hover:text-marca-700">
+        {nombreMes(fecha)} {fecha.slice(0, 4)}
+      </Link>
+      <div className="grid grid-cols-7 text-center text-[11px] font-semibold text-slate-400" aria-hidden="true">
+        {DIAS_CABECERA.map((d, i) => (
+          <span key={i} className="py-1">
+            {d}
+          </span>
+        ))}
+      </div>
+      <div className="grid grid-cols-7 gap-0.5">
+        {semanas.flat().map((d) => {
+          const cantidad = porDia.get(d) ?? 0;
+          const seleccionado = d === fecha;
+          return (
+            <Link
+              key={d}
+              href={urlAgenda("dia", d)}
+              aria-current={seleccionado ? "date" : undefined}
+              aria-label={`${formatearFechaLarga(d, hoy)}: ${cantidad} citas`}
+              className={`flex aspect-square flex-col items-center justify-center rounded-lg text-sm tabular-nums transition ${
+                seleccionado
+                  ? "bg-marca-600 font-semibold text-white"
+                  : d === hoy
+                    ? "bg-marca-50 font-semibold text-marca-700 ring-1 ring-marca-200"
+                    : "text-slate-700 hover:bg-slate-100"
+              } ${d.startsWith(mes) || seleccionado ? "" : "opacity-40"}`}
+            >
+              {Number(d.slice(8))}
+              <span
+                className={`size-1 rounded-full ${cantidad ? (seleccionado ? "bg-white" : "bg-marca-500") : "bg-transparent"}`}
+              />
+            </Link>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}
+
+/** Vista Día: tira de la semana (en computador, calendario del mes) + citas del día. */
 export async function VistaDia({ fecha, hoy }: { fecha: string; hoy: string }) {
   const lunes = inicioSemana(fecha);
   const diasSemana = Array.from({ length: 7 }, (_, i) => sumarDias(lunes, i));
+  const semanas = cuadriculaMes(fecha);
   const supabase = await createClient();
   const [porDia, { data: citas, error }] = await Promise.all([
-    conteoPorDia(lunes, sumarDias(lunes, 7)),
+    // La cuadrícula del mes incluye siempre la semana del día elegido.
+    conteoPorDia(semanas[0][0], sumarDias(semanas.at(-1)![6], 1)),
     supabase
       .from("citas")
       .select(SELECT_CITA)
@@ -92,8 +200,8 @@ export async function VistaDia({ fecha, hoy }: { fecha: string; hoy: string }) {
   const activas = (citas ?? []).filter((c) => ESTADOS_ACTIVOS.includes(c.estado)).length;
 
   return (
-    <>
-      <ol className="grid grid-cols-7 gap-1 rounded-2xl border border-slate-200 bg-superficie p-2 shadow-sm">
+    <div className="space-y-3 sm:space-y-4 lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start lg:gap-6 lg:space-y-0">
+      <ol className="grid grid-cols-7 gap-1 rounded-2xl border border-slate-200 bg-superficie p-2 shadow-sm lg:hidden">
         {diasSemana.map((d) => {
           const { dia: nombre, numero } = partesDia(d);
           const seleccionado = d === fecha;
@@ -125,6 +233,8 @@ export async function VistaDia({ fecha, hoy }: { fecha: string; hoy: string }) {
         })}
       </ol>
 
+      <MiniMes fecha={fecha} hoy={hoy} semanas={semanas} porDia={porDia} />
+
       <section aria-labelledby="titulo-dia" className="space-y-2">
         <h2 id="titulo-dia" className="flex items-baseline justify-between px-1">
           <span className="text-base font-semibold text-slate-900">{formatearFechaLarga(fecha, hoy)}</span>
@@ -147,7 +257,7 @@ export async function VistaDia({ fecha, hoy }: { fecha: string; hoy: string }) {
           </ul>
         )}
       </section>
-    </>
+    </div>
   );
 }
 
@@ -171,7 +281,61 @@ export async function VistaSemana({ fecha, hoy }: { fecha: string; hoy: string }
   }
 
   return (
-    <div className="space-y-3">
+    <>
+      {/* Computador: una columna por día. */}
+      <div className="hidden grid-cols-7 gap-2 lg:grid">
+        {dias.map((d) => {
+          const lista = porDia.get(d) ?? [];
+          const activas = lista.filter((c) => ESTADOS_ACTIVOS.includes(c.estado)).length;
+          const { dia: nombre, numero } = partesDia(d);
+          const esHoy = d === hoy;
+          return (
+            <section
+              key={d}
+              aria-label={formatearFechaLarga(d, hoy)}
+              className={`flex min-h-72 min-w-0 flex-col overflow-hidden rounded-2xl border bg-superficie shadow-sm ${
+                esHoy ? "border-marca-500" : "border-slate-200"
+              }`}
+            >
+              <Link
+                href={urlAgenda("dia", d)}
+                className={`flex items-baseline justify-between gap-1 border-b px-2.5 py-2 transition hover:bg-slate-50 ${
+                  esHoy ? "border-marca-200 bg-marca-50" : "border-slate-100"
+                }`}
+              >
+                <span className="flex items-baseline gap-1.5">
+                  <span className={`text-[11px] font-semibold uppercase ${esHoy ? "text-marca-700" : "text-slate-500"}`}>
+                    {nombre}
+                  </span>
+                  <span className={`text-lg font-semibold leading-none ${esHoy ? "text-marca-700" : "text-slate-900"}`}>
+                    {numero}
+                  </span>
+                </span>
+                {activas > 0 && <span className="text-[11px] text-slate-500">{activas}</span>}
+              </Link>
+              {lista.length ? (
+                <ul className="flex-1 space-y-1.5 p-1.5">
+                  {lista.map((c) => (
+                    <CitaEnCuadricula key={c.id} c={c} />
+                  ))}
+                </ul>
+              ) : (
+                <Link
+                  transitionTypes={ADELANTE}
+                  href={`/agenda/nueva?fecha=${d}`}
+                  aria-label={`Agendar el ${formatearFechaLarga(d, hoy)}`}
+                  className="group flex flex-1 items-center justify-center text-sm text-slate-400 transition hover:bg-slate-50 hover:text-marca-700"
+                >
+                  <span className="opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">+ Agendar</span>
+                </Link>
+              )}
+            </section>
+          );
+        })}
+      </div>
+
+      {/* Celular y tablet: lista por día. */}
+      <div className="space-y-3 lg:hidden">
       {dias.map((d) => {
         const lista = porDia.get(d) ?? [];
         const activas = lista.filter((c) => ESTADOS_ACTIVOS.includes(c.estado)).length;
@@ -199,24 +363,40 @@ export async function VistaSemana({ fecha, hoy }: { fecha: string; hoy: string }
           </section>
         );
       })}
-    </div>
+      </div>
+    </>
   );
 }
 
-const DIAS_CABECERA = ["L", "M", "M", "J", "V", "S", "D"];
-
-/** Vista Mes: calendario con la cantidad de citas de cada día. */
+/** Vista Mes: calendario con la cantidad de citas de cada día (en computador, con las citas). */
 export async function VistaMes({ fecha, hoy }: { fecha: string; hoy: string }) {
   const semanas = cuadriculaMes(fecha);
   const desde = semanas[0][0];
   const hasta = sumarDias(semanas.at(-1)![6], 1);
-  const porDia = await conteoPorDia(desde, hasta);
+  const supabase = await createClient();
+  const [porDia, { data: citas }] = await Promise.all([
+    conteoPorDia(desde, hasta),
+    supabase
+      .from("citas")
+      .select(SELECT_CITA)
+      .in("estado", ESTADOS_ACTIVOS)
+      .gte("inicio", momentoChile(desde))
+      .lt("inicio", momentoChile(hasta))
+      .order("inicio"),
+  ]);
+  const citasPorDia = new Map<string, CitaLista[]>();
+  for (const c of citas ?? []) {
+    const d = fechaEnChile(c.inicio);
+    citasPorDia.set(d, [...(citasPorDia.get(d) ?? []), c]);
+  }
   const mes = fecha.slice(0, 7);
   const total = [...porDia.entries()].filter(([d]) => d.startsWith(mes)).reduce((s, [, n]) => s + n, 0);
+  const VISIBLES = 3;
 
   return (
     <section aria-label={`Calendario de ${nombreMes(fecha)}`} className="space-y-2">
-      <div className="rounded-2xl border border-slate-200 bg-superficie p-2 shadow-sm">
+      {/* Celular y tablet: cantidad de citas por día. */}
+      <div className="rounded-2xl border border-slate-200 bg-superficie p-2 shadow-sm lg:hidden">
         <div className="grid grid-cols-7 pb-1 text-center text-xs font-semibold text-slate-500" aria-hidden="true">
           {DIAS_CABECERA.map((d, i) => (
             <span key={i}>{d}</span>
@@ -249,8 +429,67 @@ export async function VistaMes({ fecha, hoy }: { fecha: string; hoy: string }) {
           })}
         </div>
       </div>
+
+      {/* Computador: cada día muestra sus primeras citas. */}
+      <div className="hidden overflow-hidden rounded-2xl border border-slate-200 bg-superficie shadow-sm lg:block">
+        <div
+          className="grid grid-cols-7 border-b border-slate-200 bg-slate-50 text-center text-xs font-semibold uppercase tracking-wide text-slate-500"
+          aria-hidden="true"
+        >
+          {["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map((d) => (
+            <span key={d} className="py-2">
+              {d}
+            </span>
+          ))}
+        </div>
+        <div className="grid grid-cols-7">
+          {semanas.flat().map((d, i) => {
+            const lista = citasPorDia.get(d) ?? [];
+            const delMes = d.startsWith(mes);
+            const esHoy = d === hoy;
+            const resto = lista.length - VISIBLES;
+            return (
+              <div
+                key={d}
+                className={`flex min-h-32 min-w-0 flex-col gap-1 border-slate-100 p-1.5 ${i % 7 ? "border-l" : ""} ${
+                  i >= 7 ? "border-t" : ""
+                } ${delMes ? "" : "bg-slate-50/60"}`}
+              >
+                <Link
+                  href={urlAgenda("dia", d)}
+                  aria-label={`${formatearFechaLarga(d, hoy)}: ${lista.length} citas`}
+                  className={`flex size-7 items-center justify-center self-start rounded-full text-sm tabular-nums transition ${
+                    esHoy
+                      ? "bg-marca-600 font-semibold text-white"
+                      : `hover:bg-slate-100 ${delMes ? "font-medium text-slate-800" : "text-slate-400"}`
+                  }`}
+                >
+                  {Number(d.slice(8))}
+                </Link>
+                {lista.length > 0 && (
+                  <ul className="space-y-1">
+                    {lista.slice(0, VISIBLES).map((c) => (
+                      <CitaEnCuadricula key={c.id} c={c} variante="mes" />
+                    ))}
+                  </ul>
+                )}
+                {resto > 0 && (
+                  <Link
+                    href={urlAgenda("dia", d)}
+                    className="self-start rounded px-1.5 text-xs font-semibold text-marca-700 hover:bg-marca-50"
+                  >
+                    {resto === 1 ? "1 más" : `${resto} más`}
+                  </Link>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
       <p className="px-1 text-sm text-slate-500">
-        {total === 1 ? "1 cita" : `${total} citas`} en {nombreMes(fecha).toLowerCase()}. Toca un día para ver el detalle.
+        {total === 1 ? "1 cita" : `${total} citas`} en {nombreMes(fecha).toLowerCase()}.
+        <span className="lg:hidden"> Toca un día para ver el detalle.</span>
       </p>
     </section>
   );
@@ -263,7 +502,7 @@ export async function VistaAnio({ fecha, hoy }: { fecha: string; hoy: string }) 
   const meses = Array.from({ length: 12 }, (_, i) => `${anio}-${String(i + 1).padStart(2, "0")}-01`);
 
   return (
-    <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
+    <div className="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-4 lg:gap-3">
       {meses.map((m) => {
         const prefijo = m.slice(0, 7);
         const total = [...porDia.entries()].filter(([d]) => d.startsWith(prefijo)).reduce((s, [, n]) => s + n, 0);
@@ -279,7 +518,7 @@ export async function VistaAnio({ fecha, hoy }: { fecha: string; hoy: string }) 
               </span>
               <span className="text-xs text-slate-500">{total || ""}</span>
             </span>
-            <span className="grid grid-cols-7 gap-px text-center text-[10px] leading-4">
+            <span className="grid grid-cols-7 gap-px text-center text-[10px] leading-4 lg:text-xs lg:leading-6">
               {cuadriculaMes(m)
                 .flat()
                 .map((d) => {

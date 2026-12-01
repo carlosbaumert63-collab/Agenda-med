@@ -204,18 +204,21 @@ details[open]::details-content {
   animation: 200ms ease-out 60ms both desvanecer;
 }
 
-/* El encabezado y las pestañas quedan quietos mientras cambia el contenido. */
+/* El encabezado, las pestañas y la barra lateral quedan quietos mientras cambia el contenido. */
 ::view-transition-group(encabezado),
-::view-transition-group(pestanas) {
+::view-transition-group(pestanas),
+::view-transition-group(barra-lateral) {
   animation: none;
   z-index: 100;
 }
 ::view-transition-old(encabezado),
-::view-transition-old(pestanas) {
+::view-transition-old(pestanas),
+::view-transition-old(barra-lateral) {
   display: none;
 }
 ::view-transition-new(encabezado),
-::view-transition-new(pestanas) {
+::view-transition-new(pestanas),
+::view-transition-new(barra-lateral) {
   animation: none;
 }
 

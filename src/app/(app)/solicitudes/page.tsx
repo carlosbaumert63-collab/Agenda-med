@@ -54,6 +54,13 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/solicitudes">
       )}
       {listo === "rechazada" && <Aviso tipo="ok">Solicitud rechazada. Le avisamos al paciente.</Aviso>}
 
+      <div
+        className={
+          respondidas.length
+            ? "space-y-3 sm:space-y-4 lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start lg:gap-6 lg:space-y-0"
+            : "lg:max-w-3xl"
+        }
+      >
       <section className="space-y-2" aria-labelledby="pendientes">
         <h2 id="pendientes" className="flex items-baseline justify-between px-1">
           <span className="text-base font-semibold text-slate-900">Por responder</span>
@@ -129,6 +136,7 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/solicitudes">
           </ul>
         </section>
       )}
+      </div>
     </>
   );
 }
