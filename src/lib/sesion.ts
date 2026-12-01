@@ -36,6 +36,10 @@ export const obtenerSesion = cache(async (): Promise<Sesion> => {
     .maybeSingle();
 
   if (!miembro?.consulta) {
+    // Con verificación en dos pasos activada, la base de datos no muestra nada
+    // de la consulta hasta ingresar el código.
+    const { data: faltaCodigo } = await supabase.rpc("necesita_codigo");
+    if (faltaCodigo) redirect("/verificar");
     // Los pacientes tienen su propia sección.
     const { data: cuenta } = await supabase.from("cuentas_paciente").select("id").eq("id", userId).maybeSingle();
     redirect(cuenta ? "/portal" : "/sin-acceso");

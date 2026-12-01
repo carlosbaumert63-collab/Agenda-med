@@ -79,7 +79,34 @@ export async function iniciarSesion(
     return { error: "No se pudo iniciar sesión. Intenta de nuevo en unos minutos.", valores };
   }
 
+  if (data.user?.factors?.some((f) => f.status === "verified")) redirect("/verificar");
   redirect(data.user?.user_metadata?.modo === "paciente" ? "/portal" : "/agenda");
+}
+
+const esquemaCodigo = z.object({
+  codigo: z
+    .string()
+    .transform((v) => v.replace(/\s/g, ""))
+    .pipe(z.string().regex(/^\d{6}$/, "Escribe los 6 dígitos que muestra la app")),
+});
+
+/** Segundo paso del inicio de sesión: el código de la app de autenticación. */
+export async function verificarCodigo(
+  _previo: EstadoFormulario,
+  formData: FormData,
+): Promise<EstadoFormulario> {
+  const datos = esquemaCodigo.safeParse(Object.fromEntries(formData));
+  if (!datos.success) return { errores: erroresDe(datos.error) };
+
+  const supabase = await createClient();
+  const { data: factores } = await supabase.auth.mfa.listFactors();
+  const factor = factores?.totp?.[0];
+  if (!factor) redirect("/");
+  const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: factor.id, code: datos.data.codigo });
+  if (error) {
+    return { errores: { codigo: "Código incorrecto o vencido. Escribe el código que muestra ahora la app." } };
+  }
+  redirect("/");
 }
 
 export async function registrarse(

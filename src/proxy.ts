@@ -52,6 +52,7 @@ export async function proxy(request: NextRequest) {
   };
 
   if (!conSesion && !esPublica(pathname)) return redirigir("/login");
+
   if (conSesion && (pathname === "/" || pathname === "/login" || pathname === "/registro")) {
     // Solo para elegir la pantalla de inicio; los permisos los revisa cada página.
     const esPaciente = (data?.claims?.user_metadata as { modo?: string } | undefined)?.modo === "paciente";

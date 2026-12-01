@@ -7,6 +7,8 @@ import { obtenerSesion } from "@/lib/sesion";
 import { cerrarSesion } from "../../(auth)/actions";
 import { SelectorTema } from "@/components/selector-tema";
 import { SelectorVista } from "./selectores";
+import { VerificacionDosPasos } from "./verificacion";
+import { createClient } from "@/lib/supabase/server";
 import { TransicionPagina } from "@/components/transicion";
 
 export const metadata: Metadata = { title: "Ajustes" };
@@ -15,6 +17,9 @@ async function Contenido() {
   const sesion = await obtenerSesion();
   const guardada = (await cookies()).get(COOKIE_VISTA)?.value;
   const vista = esVista(guardada) ? guardada : "dia";
+  const supabase = await createClient();
+  const { data: factores } = await supabase.auth.mfa.listFactors();
+  const verificacionActiva = Boolean(factores?.totp?.length);
 
   return (
     <>
@@ -28,6 +33,10 @@ async function Contenido() {
       <Tarjeta titulo="Agenda">
         <p className="mb-3 text-sm font-medium text-slate-700">Vista al abrir la agenda</p>
         <SelectorVista inicial={vista} />
+      </Tarjeta>
+
+      <Tarjeta titulo="Verificación en dos pasos">
+        <VerificacionDosPasos activada={verificacionActiva} />
       </Tarjeta>
 
       <Tarjeta titulo="Mi cuenta">

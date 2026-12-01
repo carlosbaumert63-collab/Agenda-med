@@ -787,6 +787,7 @@ export type Database = {
           telefono: string | null
         }[]
       }
+      necesita_codigo: { Args: Record<PropertyKey, never>; Returns: boolean }
       opciones_buscador: {
         Args: Record<PropertyKey, never>
         Returns: {

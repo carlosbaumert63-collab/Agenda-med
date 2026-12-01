@@ -109,6 +109,17 @@ Variables en Vercel:
   El RUT se valida (módulo 11) en la app y en la base de datos.
 - **Ficha clínica y notas de consulta**, visibles solo para el médico.
 
+### Seguridad
+
+- **Verificación en dos pasos** (Ajustes): código de 6 dígitos de una app de
+  autenticación (Google o Microsoft Authenticator) además de la contraseña. Al
+  activarla se muestra un QR y una clave de respaldo para configurar otro
+  teléfono. Si un miembro la activó, la base de datos no entrega ningún dato de
+  la consulta hasta que ingrese el código (se exige en `mi_consulta_id()` y
+  `es_medico()`, en las que se apoyan todas las políticas).
+- Si alguien pierde el teléfono y la clave de respaldo, el administrador puede
+  borrar su factor en Supabase (Authentication → Users → el usuario → MFA).
+
 ### Quién ve qué
 
 | | Médico | Secretaria |
