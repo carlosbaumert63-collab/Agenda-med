@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { Suspense } from "react";
-import { Cargando, Tarjeta } from "@/components/ui";
+import { Cargando, Tarjeta, clasesBotonSecundario } from "@/components/ui";
 import { formatearFecha, formatearFechaHora } from "@/lib/fechas";
 import { correoConfigurado, enModoPrueba, remitenteActual } from "@/lib/recordatorios/resend";
 import { obtenerSesionMedico } from "@/lib/sesion";
@@ -158,6 +158,16 @@ async function ContenidoConsulta() {
             )}
           </div>
         </div>
+      </Tarjeta>
+
+      <Tarjeta titulo="Respaldo de datos">
+        <p className="text-sm text-slate-700">
+          Descarga un Excel con tus pacientes, citas, controles, recetas, fichas clínicas y notas. Contiene datos de
+          salud: guárdalo en un lugar seguro.
+        </p>
+        <a href="/consulta/respaldo" download className={`${clasesBotonSecundario} mt-3 w-full sm:w-auto`}>
+          Descargar respaldo (Excel)
+        </a>
       </Tarjeta>
 
       <Tarjeta titulo="Equipo">
