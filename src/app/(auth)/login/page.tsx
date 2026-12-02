@@ -47,6 +47,11 @@ export default function PaginaLogin({ searchParams }: PageProps<"/login">) {
           </Link>
         </p>
         <p>
+          <Link href="/precios" className="font-semibold text-marca-700 underline-offset-2 hover:underline">
+            Ver planes y precios
+          </Link>
+        </p>
+        <p>
           ¿Eres secretaria y te invitaron?{" "}
           <Link
             href="/registro?modo=invitacion"
