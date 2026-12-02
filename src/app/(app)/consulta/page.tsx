@@ -283,7 +283,18 @@ export default function PaginaConsulta() {
   return (
     <TransicionPagina>
       <div className="escalonado space-y-3 sm:space-y-4">
-        <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Consulta</h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Consulta</h1>
+          <Link
+            href="/estadisticas"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-superficie px-3 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-marca-200 hover:text-marca-700 xl:hidden"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" className="size-4 text-marca-600" aria-hidden="true">
+              <path d="M4 20.5h16M7 17V11M12 17V6M17 17v-4" strokeLinecap="round" />
+            </svg>
+            Estadísticas
+          </Link>
+        </div>
         <Suspense fallback={<Cargando />}>
           <ContenidoConsulta />
         </Suspense>

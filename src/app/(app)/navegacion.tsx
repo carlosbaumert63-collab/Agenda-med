@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { PESTANA } from "@/components/transicion";
 
-type Item = { href: string; texto: string; icono: ReactNode; contador?: number };
+type Item = { href: string; texto: string; icono: ReactNode; contador?: number; soloAncho?: boolean };
 
 const iconoPacientes = (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-[22px]" aria-hidden="true">
@@ -48,13 +48,25 @@ const iconoSolicitudes = (
   </svg>
 );
 
+const iconoEstadisticas = (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-[22px]" aria-hidden="true">
+    <path d="M4 20.5h16" strokeLinecap="round" />
+    <path d="M7 17V11M12 17V6M17 17v-4" strokeLinecap="round" strokeWidth="2.6" />
+  </svg>
+);
+
 function items(esMedico: boolean, pendientes: number): Item[] {
   return [
     { href: "/agenda", texto: "Agenda", icono: iconoAgenda },
     { href: "/pacientes", texto: "Pacientes", icono: iconoPacientes },
     { href: "/controles", texto: "Controles", icono: iconoControles },
     { href: "/solicitudes", texto: "Solicitudes", icono: iconoSolicitudes, contador: pendientes },
-    ...(esMedico ? [{ href: "/consulta", texto: "Consulta", icono: iconoEquipo }] : []),
+    ...(esMedico
+      ? [
+          { href: "/estadisticas", texto: "Estadísticas", icono: iconoEstadisticas, soloAncho: true },
+          { href: "/consulta", texto: "Consulta", icono: iconoEquipo },
+        ]
+      : []),
   ];
 }
 
@@ -83,7 +95,7 @@ export function NavegacionInferior({ esMedico, pendientes = 0 }: { esMedico: boo
       className="fixed inset-x-0 bottom-0 z-20 border-t border-slate-200 bg-superficie/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
     >
       <ul className="mx-auto flex max-w-md">
-        {items(esMedico, pendientes).map((item) => (
+        {items(esMedico, pendientes).filter((item) => !item.soloAncho).map((item) => (
           <li key={item.href} className="flex-1">
             <Link transitionTypes={PESTANA}
               href={item.href}
@@ -144,7 +156,7 @@ export function NavegacionSuperior({ esMedico, pendientes = 0 }: { esMedico: boo
     <nav aria-label="Principal" className="hidden md:block">
       <ul className="flex gap-1">
         {items(esMedico, pendientes).map((item) => (
-          <li key={item.href}>
+          <li key={item.href} className={item.soloAncho ? "hidden lg:block" : undefined}>
             <Link transitionTypes={PESTANA}
               href={item.href}
               aria-current={activo(item.href) ? "page" : undefined}

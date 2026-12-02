@@ -88,6 +88,14 @@ Cada push a la rama principal del repositorio se publica automáticamente.
   quedar pendiente para reagendarlo.
 - **Controles**: lista de pacientes que deben volver, con los atrasados primero.
 
+### Estadísticas (solo médico)
+
+- Últimos 12 meses: atenciones e inasistencias por mes (gráfico con detalle al
+  pasar el cursor o tocar), pacientes nuevos, tasa de inasistencia, controles
+  atrasados, confirmaciones de citas por correo, previsión de los pacientes y
+  diagnósticos más frecuentes (según la evolución). Se calcula en la base con
+  `estadisticas_consulta()`, que respeta los permisos de quien la llama.
+
 ### Vistas y apariencia
 
 - La agenda se ve por **día, semana, mes o año**; en Ajustes se elige con cuál abre.

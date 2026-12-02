@@ -797,6 +797,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      estadisticas_consulta: { Args: Record<PropertyKey, never>; Returns: Json }
       avisos_cita_pendientes: {
         Args: { p_token: string }
         Returns: {
