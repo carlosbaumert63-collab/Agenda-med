@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { z } from "zod";
 import { Cargando, Tarjeta } from "@/components/ui";
 import { ESTADOS_CITA } from "@/lib/agenda";
-import { fechaEnChile, formatearFechaLarga, horaEnChile, horaFin, hoyEnChile } from "@/lib/fechas";
+import { fechaEnChile, formatearFechaHora, formatearFechaLarga, horaEnChile, horaFin, hoyEnChile } from "@/lib/fechas";
 import { clasesColor, leerEtiquetas, nombreColor } from "@/lib/colores";
 import { formatearRut } from "@/lib/rut";
 import { obtenerSesion } from "@/lib/sesion";
@@ -34,6 +34,15 @@ async function DetalleCita({ params }: { params: PageProps<"/agenda/[id]">["para
     supabase.from("consultas").select("etiquetas_color").maybeSingle(),
   ]);
   const etiquetas = leerEtiquetas(consulta?.etiquetas_color);
+  const { data: aviso } = cita
+    ? await supabase
+        .from("avisos_cita")
+        .select("created_at, estado, email, inicio, confirmada_at")
+        .eq("cita_id", cita.id)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle()
+    : { data: null };
   if (!cita || !cita.paciente) notFound();
 
   const fecha = fechaEnChile(cita.inicio);
@@ -110,6 +119,25 @@ async function DetalleCita({ params }: { params: PageProps<"/agenda/[id]">["para
             </div>
           )}
         </dl>
+        {aviso && aviso.inicio === cita.inicio && (
+          <p className="mt-4 flex items-start gap-2 border-t border-slate-100 pt-4 text-sm text-slate-700">
+            <span
+              className={`mt-1.5 size-2 shrink-0 rounded-full ${aviso.estado === "enviado" ? "bg-emerald-500" : "bg-red-500"}`}
+              aria-hidden="true"
+            />
+            <span>
+              {aviso.estado === "enviado"
+                ? `Recordatorio enviado a ${aviso.email} (${formatearFechaHora(aviso.created_at)}).`
+                : `No se pudo enviar el recordatorio (${formatearFechaHora(aviso.created_at)}).`}
+              {aviso.confirmada_at && (
+                <strong className="font-semibold text-emerald-700">
+                  {" "}
+                  El paciente confirmó desde el correo ({formatearFechaHora(aviso.confirmada_at)}).
+                </strong>
+              )}
+            </span>
+          </p>
+        )}
         {control && (
           <div className="mt-4 rounded-xl bg-marca-50 p-3 text-sm text-slate-700">
             <p className="font-semibold text-marca-800">Es el control del paciente</p>

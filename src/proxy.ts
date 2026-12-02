@@ -3,7 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 
 // Rutas que se pueden ver sin haber iniciado sesión.
 // /api/recordatorios se protege con su propio token (CRON_SECRET).
-const RUTAS_PUBLICAS = ["/login", "/registro", "/precios", "/auth", "/api/recordatorios"];
+const RUTAS_PUBLICAS = ["/login", "/registro", "/precios", "/confirmar", "/auth", "/api/recordatorios"];
 
 function esPublica(pathname: string) {
   return RUTAS_PUBLICAS.some((r) => pathname === r || pathname.startsWith(`${r}/`));

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { Suspense } from "react";
 import { Cargando, Tarjeta, clasesBotonSecundario } from "@/components/ui";
-import { formatearFecha, formatearFechaHora } from "@/lib/fechas";
+import { fechaEnChile, formatearFecha, formatearFechaHora, horaEnChile } from "@/lib/fechas";
 import { correoConfigurado, enModoPrueba, remitenteActual } from "@/lib/recordatorios/resend";
 import { obtenerSesionMedico } from "@/lib/sesion";
 import { createClient } from "@/lib/supabase/server";
@@ -39,7 +39,7 @@ async function urlRegistro() {
 async function ContenidoConsulta() {
   const sesion = await obtenerSesionMedico();
   const supabase = await createClient();
-  const [{ data: consulta }, { data: miembros }, { data: invitaciones }, { data: historial }, url] = await Promise.all([
+  const [{ data: consulta }, { data: miembros }, { data: invitaciones }, { data: historialControles }, { data: historialCitas }, url] = await Promise.all([
     supabase
       .from("consultas")
       .select(
@@ -58,8 +58,36 @@ async function ContenidoConsulta() {
       .select("id, created_at, estado, email, fecha_control, detalle, paciente:pacientes(id, nombres, apellidos)")
       .order("created_at", { ascending: false })
       .limit(20),
+    supabase
+      .from("avisos_cita")
+      .select("id, created_at, estado, email, inicio, detalle, confirmada_at, cita:citas(paciente:pacientes(nombres, apellidos))")
+      .order("created_at", { ascending: false })
+      .limit(20),
     urlRegistro(),
   ]);
+  // Un solo historial con los avisos de control y los de cita, del más nuevo al más antiguo.
+  const historial = [
+    ...(historialControles ?? []).map((h) => ({
+      id: h.id,
+      created_at: h.created_at,
+      estado: h.estado,
+      detalle: h.detalle,
+      quien: h.paciente ? `${h.paciente.nombres} ${h.paciente.apellidos}` : h.email,
+      sobre: `control ${formatearFecha(h.fecha_control)}`,
+      confirmo: false,
+    })),
+    ...(historialCitas ?? []).map((h) => ({
+      id: h.id,
+      created_at: h.created_at,
+      estado: h.estado,
+      detalle: h.detalle,
+      quien: h.cita?.paciente ? `${h.cita.paciente.nombres} ${h.cita.paciente.apellidos}` : h.email,
+      sobre: `hora ${formatearFecha(fechaEnChile(h.inicio))}, ${horaEnChile(h.inicio)}`,
+      confirmo: Boolean(h.confirmada_at),
+    })),
+  ]
+    .sort((a, b) => b.created_at.localeCompare(a.created_at))
+    .slice(0, 20);
   const servicioListo = correoConfigurado();
   const { data: firma } = consulta?.firma_actualizada_at
     ? await supabase.storage.from("firmas").createSignedUrl(`${sesion.consulta.id}/firma`, 600)
@@ -152,7 +180,7 @@ async function ContenidoConsulta() {
           )}
           <div className="border-t border-slate-100 pt-4">
             <h3 className="text-sm font-semibold text-slate-700">Últimos envíos</h3>
-            {historial?.length ? (
+            {historial.length ? (
               <ul className="mt-2 divide-y divide-slate-100">
                 {historial.map((h) => (
                   <li key={h.id} className="flex items-start gap-3 py-2.5 text-sm">
@@ -162,11 +190,11 @@ async function ContenidoConsulta() {
                     />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium text-slate-900">
-                        {h.paciente ? `${h.paciente.nombres} ${h.paciente.apellidos}` : h.email}
+                        {h.quien}
                       </span>
                       <span className="block text-slate-500">
-                        {h.estado === "enviado" ? "Enviado" : "Error"} el {formatearFechaHora(h.created_at)} · control{" "}
-                        {formatearFecha(h.fecha_control)}
+                        {h.estado === "enviado" ? "Enviado" : "Error"} el {formatearFechaHora(h.created_at)} · {h.sobre}
+                        {h.confirmo && <span className="font-medium text-emerald-700"> · confirmó asistencia</span>}
                         {h.estado === "error" && h.detalle ? ` · ${h.detalle}` : ""}
                       </span>
                     </span>

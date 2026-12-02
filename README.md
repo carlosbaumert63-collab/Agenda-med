@@ -98,6 +98,14 @@ Cada push a la rama principal del repositorio se publica automáticamente.
 - Todos los días a las 12:00 UTC (9:00 en Chile en verano, 8:00 en invierno) Vercel
   llama a `/api/recordatorios`, que envía un correo a cada paciente cuyo control
   cae entre hoy y hoy + «días de aviso», si autorizó recordatorios y tiene correo.
+- **Recordatorio de cada cita**: la misma tarea envía un correo el día antes de cada
+  hora (agendada o confirmada) a los pacientes que autorizaron recordatorios. Si la
+  cita no está confirmada, trae el botón «Confirmar asistencia»: abre
+  `/confirmar/<enlace>` (sin iniciar sesión), que muestra la hora y un botón para
+  confirmar; abrir el enlace no confirma nada por sí solo (algunos programas de
+  correo abren los enlaces para revisarlos). En la base solo queda el hash del
+  enlace, que deja de servir si se cambia la hora. La cita queda «Confirmada» en la
+  agenda y su detalle dice cuándo confirmó el paciente.
 - Si el control ya tiene hora, el correo indica día y hora; si no, pide reservarla.
   Incluye los exámenes que debe traer y los datos de contacto de la consulta.
 - Cada envío queda en el historial (pantalla Consulta y ficha del paciente) y no

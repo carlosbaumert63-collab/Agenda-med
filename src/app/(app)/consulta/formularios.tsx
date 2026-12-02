@@ -82,7 +82,7 @@ export function FormularioDatosConsulta({
         />
         <span className="text-sm text-slate-700">
           <span className="block font-semibold text-slate-900">Enviar recordatorios automáticos</span>
-          Cada mañana se envía un correo a los pacientes cuyo control se acerca (solo a quienes lo autorizaron).
+          Cada mañana se envía un correo a los pacientes cuyo control se acerca y a quienes tienen hora al día siguiente, con un botón para confirmar asistencia (solo a quienes lo autorizaron).
         </span>
       </label>
       <div className="flex items-center justify-end gap-3">

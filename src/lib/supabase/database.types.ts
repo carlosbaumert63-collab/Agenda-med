@@ -16,6 +16,63 @@ export type Database = {
   }
   public: {
     Tables: {
+      avisos_cita: {
+        Row: {
+          cita_id: string
+          confirmada_at: string | null
+          consulta_id: string
+          created_at: string
+          detalle: string | null
+          email: string
+          estado: Database["public"]["Enums"]["estado_recordatorio"]
+          id: string
+          inicio: string
+          proveedor_id: string | null
+          token_hash: string | null
+        }
+        Insert: {
+          cita_id: string
+          confirmada_at?: string | null
+          consulta_id: string
+          created_at?: string
+          detalle?: string | null
+          email: string
+          estado: Database["public"]["Enums"]["estado_recordatorio"]
+          id?: string
+          inicio: string
+          proveedor_id?: string | null
+          token_hash?: string | null
+        }
+        Update: {
+          cita_id?: string
+          confirmada_at?: string | null
+          consulta_id?: string
+          created_at?: string
+          detalle?: string | null
+          email?: string
+          estado?: Database["public"]["Enums"]["estado_recordatorio"]
+          id?: string
+          inicio?: string
+          proveedor_id?: string | null
+          token_hash?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "avisos_cita_cita_id_fkey"
+            columns: ["cita_id"]
+            isOneToOne: false
+            referencedRelation: "citas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "avisos_cita_consulta_id_fkey"
+            columns: ["consulta_id"]
+            isOneToOne: false
+            referencedRelation: "consultas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       citas: {
         Row: {
           color: string | null
@@ -740,6 +797,49 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      avisos_cita_pendientes: {
+        Args: { p_token: string }
+        Returns: {
+          cita_id: string
+          consulta_direccion: string | null
+          consulta_email: string | null
+          consulta_nombre: string
+          consulta_telefono: string | null
+          estado: Database["public"]["Enums"]["estado_cita"]
+          inicio: string
+          motivo: string | null
+          paciente_email: string
+          paciente_nombres: string
+        }[]
+      }
+      confirmar_asistencia_cita: {
+        Args: { p_enlace: string }
+        Returns: Database["public"]["Enums"]["estado_cita"]
+      }
+      registrar_aviso_cita: {
+        Args: {
+          p_cita_id: string
+          p_detalle: string | null
+          p_enviado: boolean
+          p_inicio: string
+          p_proveedor_id: string | null
+          p_token: string
+          p_token_hash: string | null
+        }
+        Returns: undefined
+      }
+      ver_confirmacion_cita: {
+        Args: { p_enlace: string }
+        Returns: {
+          consulta_direccion: string | null
+          consulta_nombre: string
+          consulta_telefono: string | null
+          duracion_min: number
+          estado: Database["public"]["Enums"]["estado_cita"]
+          inicio: string
+          paciente_nombre: string
+        }[]
+      }
       aceptar_solicitud: {
         Args: {
           p_duracion: number
