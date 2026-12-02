@@ -29,6 +29,12 @@ export type DatosRecetaPdf = DatosBasePdf & {
 
 export type DatosOrdenPdf = DatosBasePdf & { examenes: string[] };
 
+/** Informe de una atención: secciones como «Motivo», «Examen físico», etc. */
+export type DatosInformePdf = DatosBasePdf & { secciones: { titulo: string; texto: string }[] };
+
+/** Certificado médico: un texto libre (puede tener varios párrafos). */
+export type DatosCertificadoPdf = DatosBasePdf & { texto: string };
+
 // Caracteres extra (fuera de Latin-1) que sí existen en la codificación WinAnsi
 // de las fuentes estándar del PDF.
 const EXTRAS_WINANSI = new Set("€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ");
@@ -96,15 +102,34 @@ export function generarOrdenExamenesPdf(d: DatosOrdenPdf): Promise<Uint8Array> {
   return generarDocumento(d, { tipo: "orden", examenes: d.examenes });
 }
 
+/** Genera el PDF del informe de una atención (evolución del paciente). */
+export function generarInformePdf(d: DatosInformePdf): Promise<Uint8Array> {
+  return generarDocumento(d, { tipo: "informe", secciones: d.secciones });
+}
+
+/** Genera el PDF de un certificado médico simple. */
+export function generarCertificadoPdf(d: DatosCertificadoPdf): Promise<Uint8Array> {
+  return generarDocumento(d, { tipo: "certificado", texto: d.texto });
+}
+
 type Cuerpo =
   | { tipo: "receta"; items: ItemReceta[]; cronicaHasta: string | null }
-  | { tipo: "orden"; examenes: string[] };
+  | { tipo: "orden"; examenes: string[] }
+  | { tipo: "informe"; secciones: { titulo: string; texto: string }[] }
+  | { tipo: "certificado"; texto: string };
+
+const NOMBRES: Record<Cuerpo["tipo"], { titulo: string; nombre: string }> = {
+  receta: { titulo: "RECETA MÉDICA", nombre: "Receta médica" },
+  orden: { titulo: "ORDEN DE EXÁMENES", nombre: "Orden de exámenes" },
+  informe: { titulo: "INFORME DE ATENCIÓN", nombre: "Informe de atención" },
+  certificado: { titulo: "CERTIFICADO MÉDICO", nombre: "Certificado médico" },
+};
 
 async function generarDocumento(d: DatosBasePdf, cuerpo: Cuerpo): Promise<Uint8Array> {
-  const titulo = cuerpo.tipo === "receta" ? "RECETA MÉDICA" : "ORDEN DE EXÁMENES";
+  const titulo = NOMBRES[cuerpo.tipo].titulo;
   const m = MEDIDAS[d.tamano];
   const pdf = await PDFDocument.create();
-  pdf.setTitle(textoParaPdf(`${cuerpo.tipo === "receta" ? "Receta médica" : "Orden de exámenes"} - ${d.paciente.nombre}`));
+  pdf.setTitle(textoParaPdf(`${NOMBRES[cuerpo.tipo].nombre} - ${d.paciente.nombre}`));
   pdf.setAuthor(textoParaPdf(d.medico.nombre));
   pdf.setCreator("Agenda Med");
 
@@ -156,7 +181,7 @@ async function generarDocumento(d: DatosBasePdf, cuerpo: Cuerpo): Promise<Uint8A
   const nuevaPagina = () => {
     pagina = pdf.addPage([m.ancho, m.alto]);
     y = m.alto - m.margen;
-    escribir(`${cuerpo.tipo === "receta" ? "Receta" : "Orden de exámenes"} de ${d.paciente.nombre} (continuación)`, {
+    escribir(`${NOMBRES[cuerpo.tipo].nombre} de ${d.paciente.nombre} (continuación)`, {
       fuente: cursiva,
       color: GRIS,
     });
@@ -219,6 +244,16 @@ async function generarDocumento(d: DatosBasePdf, cuerpo: Cuerpo): Promise<Uint8A
       if (item.cantidad) escribir(`Cantidad: ${item.cantidad}`, { x: sangria, color: GRIS });
       y -= interlinea * 0.5;
     });
+  } else if (cuerpo.tipo === "informe") {
+    cuerpo.secciones.forEach((seccion) => {
+      if (y - interlinea * 2.5 < limiteInferior) nuevaPagina();
+      escribir(seccion.titulo, { fuente: negrita, color: MARCA });
+      escribir(seccion.texto);
+      y -= interlinea * 0.6;
+    });
+  } else if (cuerpo.tipo === "certificado") {
+    y -= interlinea * 0.4;
+    escribir(cuerpo.texto, { tamano: m.texto + 0.5 });
   } else {
     escribir("Solicito los siguientes exámenes:", { fuente: negrita });
     y -= interlinea * 0.3;

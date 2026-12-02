@@ -141,6 +141,7 @@ function AccionesRapidas({ pacienteId, esMedico }: { pacienteId: string; esMedic
       ? [
           { href: `/pacientes/${pacienteId}/recetas/nueva`, texto: "Receta", icono: "M7 3.5h7l4 4v13H7zM14 3.5v4h4M10 12.5h5M10 16h5" },
           { href: `/pacientes/${pacienteId}/orden-examenes`, texto: "Orden de exámenes", icono: "M9 3.5h6M10 3.5v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9v-6M7.5 15h9" },
+          { href: `/pacientes/${pacienteId}/certificado`, texto: "Certificado", icono: "M6 3.5h12v17H6zM9 8h6M9 11.5h6M9.5 16.5l1.5 1.5 3.5-3.5" },
           { href: `/pacientes/${pacienteId}/resultados/nuevo`, texto: "Registrar resultados", icono: "M4 19.5h16M7 16l3.5-4.5 3 2.5L18 8" },
         ]
       : []),
@@ -187,14 +188,27 @@ type Nota = {
   indicaciones: string | null;
 };
 
-function Atencion({ n }: { n: Nota }) {
+function Atencion({ n, pdf }: { n: Nota; pdf: string }) {
   return (
     <li className="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
         <p className="text-sm font-semibold text-marca-700">{formatearFecha(n.fecha)}</p>
-        {n.diagnostico && (
-          <p className="rounded-full bg-marca-50 px-2.5 py-0.5 text-xs font-semibold text-marca-700">{n.diagnostico}</p>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {n.diagnostico && (
+            <p className="rounded-full bg-marca-50 px-2.5 py-0.5 text-xs font-semibold text-marca-700">{n.diagnostico}</p>
+          )}
+          <a
+            href={pdf}
+            target="_blank"
+            rel="noopener"
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-superficie px-2 py-1 text-xs font-semibold text-slate-700 hover:border-marca-200 hover:text-marca-700"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-3.5" aria-hidden="true">
+              <path d="M7 3.5h7l4 4v13H7zM14 3.5v4h4M10 12.5h5M10 16h5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            Informe PDF
+          </a>
+        </div>
       </div>
       <dl className="mt-2 space-y-2 text-[15px]">
         <Campo titulo="Motivo" texto={n.motivo} />
@@ -227,11 +241,17 @@ async function SeccionEvolucion({
       .order("fecha", { ascending: false })
       .order("created_at", { ascending: false })
       .limit(100),
-    supabase.from("consultas").select("plantilla_examen_fisico, especialidad").eq("id", consultaId).maybeSingle(),
+    supabase
+      .from("consultas")
+      .select("plantilla_examen_fisico, especialidad, firma_actualizada_at")
+      .eq("id", consultaId)
+      .maybeSingle(),
   ]);
   const plantilla = plantillaEfectiva(consulta?.plantilla_examen_fisico, consulta?.especialidad);
   const diagnosticos = sugerenciasDiagnostico([ficha?.diagnosticos, ...(notas ?? []).map((n) => n.diagnostico)]);
   const VISIBLES = 4;
+  const pdf = (notaId: string) =>
+    `/pacientes/${pacienteId}/evolucion/${notaId}/pdf${consulta?.firma_actualizada_at ? "?firma=1" : ""}`;
 
   return (
     <section id="evolucion" aria-labelledby="titulo-evolucion" className="scroll-mt-20 rounded-2xl border border-slate-200 bg-superficie shadow-sm">
@@ -258,7 +278,7 @@ async function SeccionEvolucion({
             <>
               <ol className="space-y-3">
                 {notas.slice(0, VISIBLES).map((n) => (
-                  <Atencion key={n.id} n={n} />
+                  <Atencion key={n.id} n={n} pdf={pdf(n.id)} />
                 ))}
               </ol>
               {notas.length > VISIBLES && (
@@ -269,7 +289,7 @@ async function SeccionEvolucion({
                   </summary>
                   <ol className="mt-3 space-y-3">
                     {notas.slice(VISIBLES).map((n) => (
-                      <Atencion key={n.id} n={n} />
+                      <Atencion key={n.id} n={n} pdf={pdf(n.id)} />
                     ))}
                   </ol>
                 </details>

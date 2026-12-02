@@ -71,3 +71,44 @@ describe("PDF de la orden de exámenes", () => {
     expect(doc.getTitle()).toContain("Orden de exámenes");
   });
 });
+
+describe("PDF del informe y del certificado", () => {
+  const { items: _items, cronicaHasta: _c, ...comun } = base;
+  void _items;
+  void _c;
+
+  it("genera el informe de una atención con sus secciones", async () => {
+    const { generarInformePdf } = await import("./pdf");
+    const bytes = await generarInformePdf({
+      ...comun,
+      secciones: [
+        { titulo: "Motivo de consulta", texto: "Control" },
+        { titulo: "Examen físico", texto: "Articulaciones dolorosas (NAD 28): 2\nArticulaciones inflamadas (NAT 28): 1" },
+        { titulo: "Indicaciones y plan", texto: "Mantener metotrexato 15 mg/semana." },
+      ],
+    });
+    const doc = await PDFDocument.load(bytes);
+    expect(doc.getPageCount()).toBe(1);
+    expect(doc.getTitle()).toBe("Informe de atención - Ana María Pérez Soto");
+  });
+
+  it("pasa a otra página si el informe es largo", async () => {
+    const { generarInformePdf } = await import("./pdf");
+    const largo = Array.from({ length: 60 }, (_, i) => `Hallazgo número ${i + 1}: sin alteraciones`).join("\n");
+    const bytes = await generarInformePdf({ ...comun, secciones: [{ titulo: "Examen físico", texto: largo }] });
+    expect((await PDFDocument.load(bytes)).getPageCount()).toBeGreaterThan(1);
+  });
+
+  it("genera el certificado médico", async () => {
+    const { generarCertificadoPdf } = await import("./pdf");
+    const bytes = await generarCertificadoPdf({
+      ...comun,
+      diagnostico: null,
+      indicaciones: null,
+      texto: "Certifico que Ana María Pérez Soto, RUT 11.111.111-1, asistió a consulta médica en esta fecha.",
+    });
+    const doc = await PDFDocument.load(bytes);
+    expect(doc.getPageCount()).toBe(1);
+    expect(doc.getTitle()).toBe("Certificado médico - Ana María Pérez Soto");
+  });
+});

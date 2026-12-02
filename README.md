@@ -132,6 +132,11 @@ Variables en Vercel:
   El RUT se valida (módulo 11) en la app y en la base de datos.
 - **Ficha del paciente**: arriba los datos (RUT, edad, previsión, contacto,
   alergias destacadas) y atajos (agendar, receta, orden, resultados).
+- **Informe de atención y certificado en PDF** (solo médico): cada atención tiene su
+  «Informe PDF» (motivo, examen físico, diagnóstico e indicaciones) y desde la ficha
+  se emite un certificado médico con plantillas (asistencia, reposo para estudios,
+  apto para actividad física, en tratamiento o texto libre). Usan el formato de la
+  receta y la firma opcional; el certificado no se guarda.
 - **Evolución del paciente** (solo médico): cada atención con motivo, examen
   físico, diagnóstico (con sugerencias) e indicaciones, y el historial de
   atenciones anteriores. El examen físico viene con una **plantilla** que se
