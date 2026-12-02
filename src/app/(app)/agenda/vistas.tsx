@@ -110,7 +110,7 @@ function MiniMes({
   return (
     <nav
       aria-label={`Calendario de ${nombreMes(fecha)}`}
-      className="hidden rounded-2xl border border-slate-200 bg-superficie p-3 shadow-sm lg:sticky lg:top-8 lg:block"
+      className="hidden rounded-2xl border border-slate-200 bg-superficie p-3 shadow-sm @3xl:sticky @3xl:top-24 @3xl:block xl:top-8"
     >
       <Link href={urlAgenda("mes", fecha)} className="mb-2 block px-1 text-sm font-semibold text-slate-900 hover:text-marca-700">
         {nombreMes(fecha)} {fecha.slice(0, 4)}
@@ -171,8 +171,8 @@ export async function VistaDia({ fecha, hoy, etiquetas }: { fecha: string; hoy: 
   const activas = (citas ?? []).filter((c) => ESTADOS_ACTIVOS.includes(c.estado)).length;
 
   return (
-    <div className="space-y-3 sm:space-y-4 lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start lg:gap-6 lg:space-y-0">
-      <ol className="grid grid-cols-7 gap-1 rounded-2xl border border-slate-200 bg-superficie p-2 shadow-sm lg:hidden">
+    <div className="space-y-3 sm:space-y-4 @3xl:grid @3xl:grid-cols-[16rem_minmax(0,1fr)] @3xl:items-start @3xl:gap-6 @3xl:space-y-0">
+      <ol className="grid grid-cols-7 gap-1 rounded-2xl border border-slate-200 bg-superficie p-2 shadow-sm @3xl:hidden">
         {diasSemana.map((d) => {
           const { dia: nombre, numero } = partesDia(d);
           const seleccionado = d === fecha;
@@ -248,12 +248,12 @@ export async function VistaSemana({ fecha, hoy, etiquetas }: { fecha: string; ho
   return (
     <>
       {/* Computador: horario de la semana, una columna por día. */}
-      <div className="hidden lg:block">
+      <div className="hidden @4xl:block">
         <HorarioSemana dias={dias} hoy={hoy} porDia={porDia} etiquetas={etiquetas} />
       </div>
 
       {/* Celular y tablet: lista por día. */}
-      <div className="space-y-3 lg:hidden">
+      <div className="space-y-3 @4xl:hidden">
       {dias.map((d) => {
         const lista = porDia.get(d) ?? [];
         const activas = lista.filter((c) => ESTADOS_ACTIVOS.includes(c.estado)).length;
@@ -314,7 +314,7 @@ export async function VistaMes({ fecha, hoy }: { fecha: string; hoy: string }) {
   return (
     <section aria-label={`Calendario de ${nombreMes(fecha)}`} className="space-y-2">
       {/* Celular y tablet: cantidad de citas por día. */}
-      <div className="rounded-2xl border border-slate-200 bg-superficie p-2 shadow-sm lg:hidden">
+      <div className="rounded-2xl border border-slate-200 bg-superficie p-2 shadow-sm @3xl:hidden">
         <div className="grid grid-cols-7 pb-1 text-center text-xs font-semibold text-slate-500" aria-hidden="true">
           {DIAS_CABECERA.map((d, i) => (
             <span key={i}>{d}</span>
@@ -349,7 +349,7 @@ export async function VistaMes({ fecha, hoy }: { fecha: string; hoy: string }) {
       </div>
 
       {/* Computador: cada día muestra sus primeras citas. */}
-      <div className="hidden overflow-hidden rounded-2xl border border-slate-200 bg-superficie shadow-sm lg:block">
+      <div className="hidden overflow-hidden rounded-2xl border border-slate-200 bg-superficie shadow-sm @3xl:block">
         <div
           className="grid grid-cols-7 border-b border-slate-200 bg-slate-50 text-center text-xs font-semibold uppercase tracking-wide text-slate-500"
           aria-hidden="true"
@@ -407,7 +407,7 @@ export async function VistaMes({ fecha, hoy }: { fecha: string; hoy: string }) {
 
       <p className="px-1 text-sm text-slate-500">
         {total === 1 ? "1 cita" : `${total} citas`} en {nombreMes(fecha).toLowerCase()}.
-        <span className="lg:hidden"> Toca un día para ver el detalle.</span>
+        <span className="@3xl:hidden"> Toca un día para ver el detalle.</span>
       </p>
     </section>
   );
@@ -420,7 +420,7 @@ export async function VistaAnio({ fecha, hoy }: { fecha: string; hoy: string }) 
   const meses = Array.from({ length: 12 }, (_, i) => `${anio}-${String(i + 1).padStart(2, "0")}-01`);
 
   return (
-    <div className="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-4 lg:gap-3">
+    <div className="grid grid-cols-2 gap-2 md:grid-cols-3 @3xl:grid-cols-4 @3xl:gap-3">
       {meses.map((m) => {
         const prefijo = m.slice(0, 7);
         const total = [...porDia.entries()].filter(([d]) => d.startsWith(prefijo)).reduce((s, [, n]) => s + n, 0);
@@ -436,7 +436,7 @@ export async function VistaAnio({ fecha, hoy }: { fecha: string; hoy: string }) 
               </span>
               <span className="text-xs text-slate-500">{total || ""}</span>
             </span>
-            <span className="grid grid-cols-7 gap-px text-center text-[10px] leading-4 lg:text-xs lg:leading-6">
+            <span className="grid grid-cols-7 gap-px text-center text-[10px] leading-4 @3xl:text-xs @3xl:leading-6">
               {cuadriculaMes(m)
                 .flat()
                 .map((d) => {

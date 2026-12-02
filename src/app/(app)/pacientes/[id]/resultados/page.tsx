@@ -86,7 +86,7 @@ async function Contenido({
             ))}
           </nav>
 
-          <div className="space-y-3 sm:space-y-4 lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start lg:gap-5 lg:space-y-0">
+          <div className="space-y-3 sm:space-y-4 @3xl:grid @3xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] @3xl:items-start @3xl:gap-5 @3xl:space-y-0">
           <Tarjeta
             titulo={
               <>

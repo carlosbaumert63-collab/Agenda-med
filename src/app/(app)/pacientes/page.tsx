@@ -48,7 +48,7 @@ async function ListaPacientes({ q }: { q: string }) {
   }
 
   // En computador la lista se ve como tabla: estas columnas se comparten entre encabezado y filas.
-  const columnas = "lg:grid lg:grid-cols-[minmax(0,2.4fr)_8rem_4.5rem_7rem_minmax(0,1.2fr)_minmax(0,1fr)_7.5rem_1rem] lg:gap-4";
+  const columnas = "@4xl:grid @4xl:grid-cols-[minmax(0,2.4fr)_8rem_4.5rem_7rem_minmax(0,1.2fr)_minmax(0,1fr)_7.5rem_1rem] @4xl:gap-4";
   return (
     <div className="space-y-2">
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-superficie shadow-sm">
@@ -70,10 +70,10 @@ async function ListaPacientes({ q }: { q: string }) {
             <li key={p.id}>
               <Link transitionTypes={ADELANTE}
                 href={`/pacientes/${p.id}`}
-                className={`flex items-center gap-3 px-3.5 py-3 transition hover:bg-slate-50 active:bg-slate-100 lg:items-center lg:px-4 lg:py-2.5 ${columnas}`}
+                className={`flex items-center gap-3 px-3.5 py-3 transition hover:bg-slate-50 active:bg-slate-100 @4xl:items-center @4xl:px-4 @4xl:py-2.5 ${columnas}`}
               >
                 <span className="flex min-w-0 flex-1 items-center gap-3">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-marca-50 text-sm font-semibold text-marca-700 lg:size-8 lg:text-xs">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-marca-50 text-sm font-semibold text-marca-700 @4xl:size-8 @4xl:text-xs">
                     {p.nombres[0]}
                     {p.apellidos[0]}
                   </span>
@@ -81,28 +81,28 @@ async function ListaPacientes({ q }: { q: string }) {
                     <span className="block truncate font-semibold text-slate-900">
                       {p.apellidos}, {p.nombres}
                     </span>
-                    <span className="block text-sm text-slate-500 lg:hidden">
+                    <span className="block text-sm text-slate-500 @4xl:hidden">
                       {formatearRut(p.rut)}
                       {p.fecha_nacimiento && ` · ${calcularEdad(p.fecha_nacimiento)} años`}
                     </span>
                   </span>
                 </span>
-                <span className="hidden text-sm tabular-nums text-slate-700 lg:block">{formatearRut(p.rut)}</span>
-                <span className="hidden text-sm tabular-nums text-slate-700 lg:block">
+                <span className="hidden text-sm tabular-nums text-slate-700 @4xl:block">{formatearRut(p.rut)}</span>
+                <span className="hidden text-sm tabular-nums text-slate-700 @4xl:block">
                   {p.fecha_nacimiento ? `${calcularEdad(p.fecha_nacimiento)} años` : "—"}
                 </span>
-                <span className="hidden truncate text-sm text-slate-700 lg:block">{p.prevision || "—"}</span>
-                <span className="hidden truncate text-sm tabular-nums text-slate-700 lg:block">{p.telefono || "—"}</span>
-                <span className="hidden truncate text-sm text-slate-700 lg:block">{p.comuna || "—"}</span>
+                <span className="hidden truncate text-sm text-slate-700 @4xl:block">{p.prevision || "—"}</span>
+                <span className="hidden truncate text-sm tabular-nums text-slate-700 @4xl:block">{p.telefono || "—"}</span>
+                <span className="hidden truncate text-sm text-slate-700 @4xl:block">{p.comuna || "—"}</span>
                 <span className="hidden shrink-0 sm:block">
                   {p.acepta_recordatorios ? (
-                    <span className="hidden rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700 lg:inline">
+                    <span className="hidden rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700 @4xl:inline">
                       Sí
                     </span>
                   ) : (
                     <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">
-                      <span className="lg:hidden">Sin recordatorios</span>
-                      <span className="hidden lg:inline">No</span>
+                      <span className="@4xl:hidden">Sin recordatorios</span>
+                      <span className="hidden @4xl:inline">No</span>
                     </span>
                   )}
                 </span>
@@ -128,7 +128,7 @@ async function Resultados({ searchParams }: { searchParams: PageProps<"/paciente
   const texto = typeof q === "string" ? q.trim().slice(0, 80) : "";
   return (
     <>
-      <form role="search" className="relative lg:max-w-md">
+      <form role="search" className="relative @4xl:max-w-md">
         <label htmlFor="buscar" className="sr-only">
           Buscar paciente
         </label>

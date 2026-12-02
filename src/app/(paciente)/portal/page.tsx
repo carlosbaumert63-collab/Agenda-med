@@ -95,7 +95,7 @@ async function Buscador({ searchParams }: { searchParams: PageProps<"/portal">["
               ›
             </span>
           </summary>
-          <div className="grid gap-3 border-t border-slate-100 p-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-3 border-t border-slate-100 p-4 sm:grid-cols-2 md:grid-cols-4">
             <CampoSelect
               label="Especialidad"
               name="especialidad"
@@ -126,8 +126,8 @@ async function Buscador({ searchParams }: { searchParams: PageProps<"/portal">["
                 ...VALORES_MAXIMOS.map((v) => ({ valor: String(v), texto: `Hasta ${formatearPesos(v)}` })),
               ]}
             />
-            <div className="flex gap-2 sm:col-span-2 lg:col-span-4 lg:justify-end">
-              <button type="submit" className={`${clasesBoton} flex-1 lg:flex-none`}>
+            <div className="flex gap-2 sm:col-span-2 md:col-span-4 md:justify-end">
+              <button type="submit" className={`${clasesBoton} flex-1 md:flex-none`}>
                 Ver resultados
               </button>
               {hayBusqueda && (
@@ -158,7 +158,7 @@ async function Buscador({ searchParams }: { searchParams: PageProps<"/portal">["
           <p className="px-1 text-sm text-slate-500">
             {medicos.length === 1 ? "1 médico" : `${medicos.length} médicos`}
           </p>
-          <ul className="escalonado space-y-3 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0">
+          <ul className="escalonado space-y-3 md:grid md:grid-cols-2 md:gap-4 md:space-y-0">
             {medicos.map((m) => (
               <li key={m.consulta_id}>
                 <Link

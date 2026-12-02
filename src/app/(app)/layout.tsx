@@ -74,13 +74,13 @@ async function Pestañas() {
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
-    <div className="flex min-h-dvh flex-col lg:pl-64">
-      {/* Celular y tablet: encabezado arriba. */}
+    <div className="flex min-h-dvh flex-col xl:pl-64">
+      {/* Celular, tablet y computadores con pantalla chica o zoom: encabezado arriba. */}
       <header
         style={{ viewTransitionName: "encabezado" }}
-        className="sticky top-0 z-20 border-b border-slate-200 bg-superficie/95 pt-[env(safe-area-inset-top)] backdrop-blur lg:hidden">
+        className="sticky top-0 z-20 border-b border-slate-200 bg-superficie/95 pt-[env(safe-area-inset-top)] backdrop-blur xl:hidden">
         <AvisoPrueba />
-        <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-2">
+        <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-2 md:max-w-6xl md:px-6">
           <Logo className="size-8 shrink-0 sm:size-9" />
           <Suspense fallback={<div className="flex-1" />}>
             <Encabezado />
@@ -88,10 +88,10 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         </div>
       </header>
 
-      {/* Computador: barra lateral fija. */}
+      {/* Computador con pantalla amplia: barra lateral fija. */}
       <aside
         style={{ viewTransitionName: "barra-lateral" }}
-        className="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col border-r border-slate-200 bg-superficie px-3 pb-4 pt-5 lg:flex"
+        className="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col border-r border-slate-200 bg-superficie px-3 pb-4 pt-5 xl:flex"
       >
         <div className="mb-5 flex items-center gap-2.5 px-3">
           <Logo className="size-9 shrink-0" />
@@ -105,7 +105,9 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         </Suspense>
       </aside>
 
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-24 pt-3 sm:pt-4 md:pb-10 lg:max-w-6xl lg:px-8 lg:pb-12 lg:pt-8">
+      {/* @container: cada pantalla se acomoda al ancho real del contenido (no al de la ventana),
+          así se ve en columnas también con zoom o en notebooks de pantalla chica. */}
+      <main className="@container mx-auto w-full max-w-3xl flex-1 px-4 pb-24 pt-3 sm:pt-4 md:max-w-6xl md:px-6 md:pb-10 xl:px-8 xl:pb-12 xl:pt-8">
         {children}
       </main>
       <Suspense>

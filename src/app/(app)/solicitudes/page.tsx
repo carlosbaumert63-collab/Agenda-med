@@ -57,8 +57,8 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/solicitudes">
       <div
         className={
           respondidas.length
-            ? "space-y-3 sm:space-y-4 lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start lg:gap-6 lg:space-y-0"
-            : "lg:max-w-3xl"
+            ? "space-y-3 sm:space-y-4 @3xl:grid @3xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] @3xl:items-start @3xl:gap-6 @3xl:space-y-0"
+            : "@3xl:max-w-3xl"
         }
       >
       <section className="space-y-2" aria-labelledby="pendientes">

@@ -318,9 +318,9 @@ async function DetallePaciente({ params }: { params: PageProps<"/pacientes/[id]"
 
       {sesion.esMedico ? (
         // Computador: la evolución al centro y el resto al costado.
-        <div className="space-y-3 sm:space-y-4 lg:grid lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] lg:items-start lg:gap-5 lg:space-y-0">
+        <div className="space-y-3 sm:space-y-4 @4xl:grid @4xl:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] @4xl:items-start @4xl:gap-5 @4xl:space-y-0">
           <SeccionEvolucion pacienteId={p.id} nombre={nombre} consultaId={sesion.consulta.id} ficha={ficha} />
-          <div className="space-y-3 sm:space-y-4 lg:space-y-5">
+          <div className="space-y-3 sm:space-y-4 @4xl:space-y-5">
             {agenda}
             <SeccionResultados pacienteId={p.id} />
             <SeccionRecetas pacienteId={p.id} />
@@ -334,7 +334,7 @@ async function DetallePaciente({ params }: { params: PageProps<"/pacientes/[id]"
           </div>
         </div>
       ) : (
-        <div className="space-y-3 sm:space-y-4 lg:max-w-3xl">
+        <div className="space-y-3 sm:space-y-4 @3xl:max-w-3xl">
           {agenda}
           <CuentaPaciente pacienteId={p.id} esMedico={false} />
         </div>

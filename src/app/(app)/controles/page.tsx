@@ -104,8 +104,8 @@ async function ListaControles() {
   // Celular: recetas, por agendar y agendados, uno bajo otro.
   // Computador: «Por agendar» a la izquierda; recetas y agendados a la derecha.
   return (
-    <div className="flex flex-col gap-3 sm:gap-4 lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start lg:gap-6">
-      <section className="order-2 space-y-2 lg:col-start-1 lg:row-start-1" aria-labelledby="por-agendar">
+    <div className="flex flex-col gap-3 sm:gap-4 @3xl:grid @3xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] @3xl:items-start @3xl:gap-6">
+      <section className="order-2 space-y-2 @3xl:col-start-1 @3xl:row-start-1" aria-labelledby="por-agendar">
         <h2 id="por-agendar" className="flex items-baseline justify-between px-1">
           <span className="text-base font-semibold text-slate-900">Por agendar hora</span>
           <span className="text-sm text-slate-500">{porAgendar.length}</span>
@@ -151,7 +151,7 @@ async function ListaControles() {
         )}
       </section>
 
-      <div className="contents lg:col-start-2 lg:row-start-1 lg:block lg:space-y-6">
+      <div className="contents @3xl:col-start-2 @3xl:row-start-1 @3xl:block @3xl:space-y-6">
       {recetas}
       {agendados.length > 0 && (
         <section className="order-3 space-y-2" aria-labelledby="agendados">

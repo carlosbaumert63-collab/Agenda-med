@@ -67,7 +67,7 @@ async function ContenidoConsulta() {
 
   return (
     // En computador las tarjetas se reparten en dos columnas (mismo orden que en el celular).
-    <div className="space-y-3 sm:space-y-4 lg:columns-2 lg:gap-5 lg:space-y-0 lg:[&>*]:mb-5 [&>*]:break-inside-avoid">
+    <div className="space-y-3 sm:space-y-4 @4xl:columns-2 @4xl:gap-5 @4xl:space-y-0 @4xl:[&>*]:mb-5 [&>*]:break-inside-avoid">
       <Tarjeta titulo="Datos de la consulta">
         {consulta && <FormularioDatosConsulta consulta={consulta} emailMedico={sesion.email} />}
       </Tarjeta>

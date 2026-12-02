@@ -30,7 +30,7 @@ export async function SeccionResultados({ pacienteId }: { pacienteId: string }) 
     >
       {grupos.length ? (
         <>
-          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
+          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 @4xl:grid-cols-1">
             {grupos.map((g) => {
               const diferencia = g.anterior ? Number(g.ultimo.valor) - Number(g.anterior.valor) : null;
               return (

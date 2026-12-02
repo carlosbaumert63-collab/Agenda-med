@@ -111,8 +111,8 @@ async function Agenda({ searchParams }: { searchParams: PageProps<"/agenda">["se
         </Link>
       </div>
 
-      <div className="space-y-3 sm:space-y-4 lg:flex lg:items-center lg:justify-between lg:gap-6 lg:space-y-0">
-      <nav aria-label="Vista de la agenda" className="relative grid grid-cols-4 rounded-xl bg-slate-100 p-1 lg:order-last lg:w-96 lg:shrink-0">
+      <div className="space-y-3 sm:space-y-4 @3xl:flex @3xl:items-center @3xl:justify-between @3xl:gap-6 @3xl:space-y-0">
+      <nav aria-label="Vista de la agenda" className="relative grid grid-cols-4 rounded-xl bg-slate-100 p-1 @3xl:order-last @3xl:w-96 @3xl:shrink-0">
           <span
             aria-hidden="true"
             className="absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/4)] rounded-lg bg-superficie shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
@@ -132,16 +132,16 @@ async function Agenda({ searchParams }: { searchParams: PageProps<"/agenda">["se
           ))}
         </nav>
 
-      <div className="flex items-center justify-between gap-2 lg:justify-start">
+      <div className="flex items-center justify-between gap-2 @3xl:justify-start">
         <Link
           href={urlAgenda(vista, p.anterior)}
           aria-label={`${p.unidad === "mes" ? "Mes" : p.unidad === "año" ? "Año" : "Semana"} anterior`}
-          className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:border lg:border-slate-200 lg:bg-superficie lg:p-1.5"
+          className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 @3xl:border @3xl:border-slate-200 @3xl:bg-superficie @3xl:p-1.5"
         >
           <Flecha izquierda />
         </Link>
-        <div className="flex items-center gap-2 lg:order-last lg:ml-2">
-          <p className="text-sm font-semibold text-slate-800 lg:text-lg lg:font-bold lg:tracking-tight lg:text-slate-900">{p.titulo}</p>
+        <div className="flex items-center gap-2 @3xl:order-last @3xl:ml-2">
+          <p className="text-sm font-semibold text-slate-800 @3xl:text-lg @3xl:font-bold @3xl:tracking-tight @3xl:text-slate-900">{p.titulo}</p>
           {!esHoyEnPeriodo(vista, fecha, hoy) && (
             <Link
               href={urlAgenda(vista, hoy)}
@@ -154,7 +154,7 @@ async function Agenda({ searchParams }: { searchParams: PageProps<"/agenda">["se
         <Link
           href={urlAgenda(vista, p.siguiente)}
           aria-label={`${p.unidad === "mes" ? "Mes" : p.unidad === "año" ? "Año" : "Semana"} siguiente`}
-          className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:border lg:border-slate-200 lg:bg-superficie lg:p-1.5"
+          className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 @3xl:border @3xl:border-slate-200 @3xl:bg-superficie @3xl:p-1.5"
         >
           <Flecha />
         </Link>
