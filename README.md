@@ -6,7 +6,8 @@ automáticos por correo. Es una app web instalable (PWA): en iPhone se abre en
 Safari y se agrega con **Compartir → Agregar a pantalla de inicio**. Funciona
 igual en Android y en computador.
 
-**App publicada:** https://agenda-med.vercel.app (Vercel, región São Paulo).
+**App publicada:** https://www.agendamed.site (Vercel, región São Paulo).
+`agendamed.site` y `agenda-med.vercel.app` redirigen a esa dirección.
 Cada push a la rama principal del repositorio se publica automáticamente.
 
 ## Estado
@@ -230,8 +231,9 @@ proyecto. Si cambias el esquema, regenera `src/lib/supabase/database.types.ts`.
 
 En el panel de Supabase → **Authentication → URL Configuration**:
 
-- **Site URL**: `https://agenda-med.vercel.app`
-- **Redirect URLs**: `https://agenda-med.vercel.app/**`
+- **Site URL**: `https://www.agendamed.site`
+- **Redirect URLs**: `https://www.agendamed.site/**` (y, mientras existan
+  enlaces antiguos, `https://agenda-med.vercel.app/**`)
 
 Sin esto, el enlace del correo de confirmación apunta a `localhost`.
 

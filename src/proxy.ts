@@ -18,12 +18,28 @@ function esPublica(pathname: string) {
   return RUTAS_PUBLICAS.some((r) => pathname === r || pathname.startsWith(`${r}/`));
 }
 
+/** Dirección anterior de la app; quien entre por ella pasa al dominio propio. */
+const HOST_ANTIGUO = "agenda-med.vercel.app";
+
+function dominioNuevo(request: NextRequest): URL | null {
+  const sitio = process.env.NEXT_PUBLIC_SITE_URL;
+  const { pathname, search } = request.nextUrl;
+  if (!sitio || request.headers.get("host") !== HOST_ANTIGUO || pathname.startsWith("/api/")) return null;
+  const destino = new URL(pathname + search, sitio);
+  return destino.host === HOST_ANTIGUO ? null : destino;
+}
+
 /**
  * Renueva la sesión de Supabase en cada navegación y hace una revisión
  * optimista del login. La autorización real la hacen las políticas RLS
  * de la base de datos y cada Server Action.
  */
 export async function proxy(request: NextRequest) {
+  // La dirección antigua lleva a la nueva (mismo camino). /api queda igual
+  // porque la tarea diaria de Vercel llama a esa dirección y no sigue redirecciones.
+  const destino = dominioNuevo(request);
+  if (destino) return NextResponse.redirect(destino, 308);
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(

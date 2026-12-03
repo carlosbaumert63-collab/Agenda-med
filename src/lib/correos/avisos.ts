@@ -5,7 +5,7 @@ import { correoConfigurado, enviarCorreo } from "@/lib/recordatorios/resend";
 import type { Database } from "@/lib/supabase/database.types";
 
 export function urlSitio(): string {
-  return (process.env.NEXT_PUBLIC_SITE_URL || "https://agenda-med.vercel.app").replace(/\/$/, "");
+  return (process.env.NEXT_PUBLIC_SITE_URL || "https://www.agendamed.site").replace(/\/$/, "");
 }
 
 /**
