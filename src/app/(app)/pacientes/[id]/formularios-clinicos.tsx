@@ -2,72 +2,29 @@
 
 import { useActionState, useRef, useEffect } from "react";
 import { BotonEnviar } from "@/components/boton-enviar";
-import { Aviso, CampoArea, clasesBotonPeligro } from "@/components/ui";
+import { Aviso, clasesBotonPeligro } from "@/components/ui";
 import { estadoInicial, type EstadoFormulario } from "@/lib/formularios";
 
 type Accion = (previo: EstadoFormulario, formData: FormData) => Promise<EstadoFormulario>;
 
-export function FormularioFicha({
-  accion,
-  ficha,
-}: {
-  accion: Accion;
-  ficha: { diagnosticos: string | null; antecedentes: string | null; alergias: string | null } | null;
-}) {
-  const [estado, enviar] = useActionState(accion, estadoInicial);
-  const v = estado.valores;
-  const e = estado.errores ?? {};
-  return (
-    <form action={enviar} className="space-y-4">
-      {estado.error && <Aviso tipo="error">{estado.error}</Aviso>}
-      <CampoArea
-        label="Diagnósticos"
-        name="diagnosticos"
-        placeholder="Ej: Artritis reumatoide seropositiva (2019)"
-        defaultValue={v?.diagnosticos ?? ficha?.diagnosticos ?? ""}
-        error={e.diagnosticos}
-      />
-      <CampoArea
-        label="Antecedentes"
-        name="antecedentes"
-        placeholder="Mórbidos, quirúrgicos, familiares, hábitos…"
-        defaultValue={v?.antecedentes ?? ficha?.antecedentes ?? ""}
-        error={e.antecedentes}
-      />
-      <CampoArea
-        label="Alergias"
-        name="alergias"
-        rows={2}
-        placeholder="Ej: Sulfas"
-        defaultValue={v?.alergias ?? ficha?.alergias ?? ""}
-        error={e.alergias}
-      />
-      <div className="flex items-center justify-end gap-3">
-        {estado.ok && (
-          <span role="status" className="text-sm font-medium text-emerald-700">
-            {estado.ok}
-          </span>
-        )}
-        <BotonEnviar>Guardar ficha</BotonEnviar>
-      </div>
-    </form>
-  );
-}
-
 const clasesCampo =
   "block w-full rounded-xl border border-slate-300 bg-superficie px-3 py-2.5 text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-marca-500 focus:ring-4 focus:ring-marca-100 aria-[invalid=true]:border-red-400";
 
-/** Nueva atención: motivo, examen físico (con plantilla), diagnóstico e indicaciones. */
+/** Nueva atención: motivo y anamnesis, examen físico (con plantilla), diagnóstico e indicaciones. */
 export function FormularioEvolucion({
   accion,
   hoy,
   plantilla,
   diagnosticos,
+  pacienteId,
+  conFirma,
 }: {
   accion: Accion;
   hoy: string;
   plantilla: string;
   diagnosticos: string[];
+  pacienteId: string;
+  conFirma: boolean;
 }) {
   const [estado, enviar] = useActionState(accion, estadoInicial);
   const formulario = useRef<HTMLFormElement>(null);
@@ -81,45 +38,54 @@ export function FormularioEvolucion({
   return (
     <form ref={formulario} action={enviar} className="space-y-4" noValidate>
       {estado.error && <Aviso tipo="error">{estado.error}</Aviso>}
-      {estado.ok && <Aviso tipo="ok">{estado.ok}</Aviso>}
+      {estado.ok && (
+        <Aviso tipo="ok">
+          <span className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            {estado.ok}
+            {estado.id && (
+              <a
+                href={`/pacientes/${pacienteId}/evolucion/${estado.id}/pdf${conFirma ? "?firma=1" : ""}`}
+                target="_blank"
+                rel="noopener"
+                className="font-semibold underline underline-offset-2"
+              >
+                Ver informe PDF
+              </a>
+            )}
+          </span>
+        </Aviso>
+      )}
 
-      <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_11rem]">
-        <div className="space-y-1.5">
-          <label htmlFor="ev-motivo" className="block text-sm font-medium text-slate-700">
-            Motivo de consulta
-          </label>
-          <input
-            id="ev-motivo"
-            name="motivo"
-            autoComplete="off"
-            list="ev-motivos"
-            placeholder="Ej: Control, dolor en manos"
-            defaultValue={v?.motivo ?? ""}
-            aria-invalid={e.motivo ? true : undefined}
-            className={clasesCampo}
-          />
-          <datalist id="ev-motivos">
-            {["Control", "Primera consulta", "Revisión de exámenes", "Infiltración", "Reagudización"].map((m) => (
-              <option key={m} value={m} />
-            ))}
-          </datalist>
-          {e.motivo && <p className="text-sm text-red-600">{e.motivo}</p>}
-        </div>
-        <div className="space-y-1.5">
-          <label htmlFor="ev-fecha" className="block text-sm font-medium text-slate-700">
-            Fecha
-          </label>
-          <input
-            id="ev-fecha"
-            name="fecha"
-            type="date"
-            required
-            defaultValue={v?.fecha ?? hoy}
-            aria-invalid={e.fecha ? true : undefined}
-            className={clasesCampo}
-          />
-          {e.fecha && <p className="text-sm text-red-600">{e.fecha}</p>}
-        </div>
+      <div className="flex items-center justify-between gap-3">
+        <label htmlFor="ev-fecha" className="text-sm font-medium text-slate-700">
+          Fecha de la atención
+        </label>
+        <input
+          id="ev-fecha"
+          name="fecha"
+          type="date"
+          required
+          defaultValue={v?.fecha ?? hoy}
+          aria-invalid={e.fecha ? true : undefined}
+          className="rounded-xl border border-slate-300 bg-superficie px-3 py-2 text-slate-900 shadow-sm outline-none transition focus:border-marca-500 focus:ring-4 focus:ring-marca-100 aria-[invalid=true]:border-red-400"
+        />
+      </div>
+      {e.fecha && <p className="text-sm text-red-600">{e.fecha}</p>}
+
+      <div className="space-y-1.5">
+        <label htmlFor="ev-motivo" className="block text-sm font-medium text-slate-700">
+          Motivo de consulta y anamnesis
+        </label>
+        <textarea
+          id="ev-motivo"
+          name="motivo"
+          rows={4}
+          placeholder="Motivo de consulta actual, evolución desde el último control, síntomas, adherencia al tratamiento…"
+          defaultValue={v?.motivo ?? ""}
+          aria-invalid={e.motivo ? true : undefined}
+          className={`${clasesCampo} leading-relaxed`}
+        />
+        {e.motivo && <p className="text-sm text-red-600">{e.motivo}</p>}
       </div>
 
       <div className="space-y-1.5">
@@ -167,12 +133,12 @@ export function FormularioEvolucion({
 
       <div className="space-y-1.5">
         <label htmlFor="ev-indicaciones" className="block text-sm font-medium text-slate-700">
-          Indicaciones y plan
+          Indicaciones
         </label>
         <textarea
           id="ev-indicaciones"
           name="indicaciones"
-          rows={3}
+          rows={4}
           placeholder="Tratamiento, exámenes, próximo control…"
           defaultValue={v?.indicaciones ?? ""}
           aria-invalid={e.indicaciones ? true : undefined}

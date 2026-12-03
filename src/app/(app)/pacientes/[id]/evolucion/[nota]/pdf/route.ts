@@ -31,7 +31,7 @@ export async function GET(request: Request, ctx: RouteContext<"/pacientes/[id]/e
   if (!p || !n) return noEncontrado();
 
   const secciones = [
-    { titulo: "Motivo de consulta", texto: n.motivo },
+    { titulo: "Motivo de consulta y anamnesis", texto: n.motivo },
     { titulo: "Examen físico", texto: n.examen_fisico },
     { titulo: "Indicaciones y plan", texto: n.indicaciones },
     { titulo: "Nota", texto: n.contenido },

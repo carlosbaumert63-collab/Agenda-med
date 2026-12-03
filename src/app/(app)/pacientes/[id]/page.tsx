@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { z } from "zod";
-import { Cargando, Tarjeta, clasesBotonSecundario } from "@/components/ui";
+import { Cargando, clasesBotonSecundario } from "@/components/ui";
 import { plantillaEfectiva, sugerenciasDiagnostico } from "@/lib/evolucion";
 import { calcularEdad, formatearFecha, formatearFechaHora, hoyEnChile } from "@/lib/fechas";
 import { formatearRut } from "@/lib/rut";
@@ -11,7 +11,9 @@ import { obtenerSesion } from "@/lib/sesion";
 import { createClient } from "@/lib/supabase/server";
 import type { Tables } from "@/lib/supabase/database.types";
 import { eliminarPaciente, guardarFichaClinica, registrarEvolucion } from "../actions";
-import { BotonEliminarPaciente, FormularioEvolucion, FormularioFicha } from "./formularios-clinicos";
+import { BotonEliminarPaciente, FormularioEvolucion } from "./formularios-clinicos";
+import { PanelAntecedentes } from "./panel-antecedentes";
+import { PestanasHistorial } from "./pestanas-historial";
 import { SeccionAgenda } from "./seccion-agenda";
 import { CuentaPaciente } from "./cuenta-paciente";
 import { SeccionRecetas } from "./seccion-recetas";
@@ -22,7 +24,24 @@ export const metadata: Metadata = { title: "Paciente" };
 
 const SEXO: Record<string, string> = { F: "Femenino", M: "Masculino", X: "Otro" };
 
-type Ficha = { diagnosticos: string | null; antecedentes: string | null; alergias: string | null; updated_at: string };
+const COLUMNAS_FICHA =
+  "diagnosticos, alergias, morbidos, quirurgicos, gineco_obstetricos, familiares, laborales, tabaco, alcohol, drogas, antecedentes, updated_at";
+
+type Ficha = Pick<
+  Tables<"fichas_clinicas">,
+  | "diagnosticos"
+  | "alergias"
+  | "morbidos"
+  | "quirurgicos"
+  | "gineco_obstetricos"
+  | "familiares"
+  | "laborales"
+  | "tabaco"
+  | "alcohol"
+  | "drogas"
+  | "antecedentes"
+  | "updated_at"
+>;
 
 function Dato({ etiqueta, children, ancho = "" }: { etiqueta: string; children: ReactNode; ancho?: string }) {
   return (
@@ -125,42 +144,51 @@ function CabeceraPaciente({ p, ficha, esMedico }: { p: Tables<"pacientes">; fich
   );
 }
 
-function IconoAccion({ d }: { d: string }) {
+function IconoAccion({ d, clases = "size-4" }: { d: string; clases?: string }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-4 shrink-0" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={`${clases} shrink-0`} aria-hidden="true">
       <path d={d} strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
 
-/** Atajos a lo que más se hace durante una consulta. */
+const ICONOS = {
+  agenda: "M8 2.5v4M16 2.5v4M3.5 10h17M5.5 4.5h13a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2Z",
+  receta: "M7 3.5h7l4 4v13H7zM14 3.5v4h4M10 12.5h5M10 16h5",
+  orden: "M9 3.5h6M10 3.5v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9v-6M7.5 15h9",
+  certificado: "M6 3.5h12v17H6zM9 8h6M9 11.5h6M9.5 16.5l1.5 1.5 3.5-3.5",
+  informe: "M6 3.5h12v17H6zM9 8h6M9 11.5h6M9 15h4",
+};
+
+const clasesPildora =
+  "inline-flex items-center gap-2 whitespace-nowrap rounded-xl border border-slate-200 bg-superficie px-3 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-marca-200 hover:text-marca-700 active:scale-[0.97]";
+
+/** Secretaria: agendar. Médico en el teléfono: saltos a cada parte de la ficha (es larga). */
 function AccionesRapidas({ pacienteId, esMedico }: { pacienteId: string; esMedico: boolean }) {
-  const acciones = [
-    { href: `/agenda/nueva?paciente=${pacienteId}`, texto: "Agendar cita", icono: "M8 2.5v4M16 2.5v4M3.5 10h17M5.5 4.5h13a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2Z" },
-    ...(esMedico
-      ? [
-          { href: `/pacientes/${pacienteId}/recetas/nueva`, texto: "Receta", icono: "M7 3.5h7l4 4v13H7zM14 3.5v4h4M10 12.5h5M10 16h5" },
-          { href: `/pacientes/${pacienteId}/orden-examenes`, texto: "Orden de exámenes", icono: "M9 3.5h6M10 3.5v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9v-6M7.5 15h9" },
-          { href: `/pacientes/${pacienteId}/certificado`, texto: "Certificado", icono: "M6 3.5h12v17H6zM9 8h6M9 11.5h6M9.5 16.5l1.5 1.5 3.5-3.5" },
-          { href: `/pacientes/${pacienteId}/resultados/nuevo`, texto: "Registrar resultados", icono: "M4 19.5h16M7 16l3.5-4.5 3 2.5L18 8" },
-        ]
-      : []),
-  ];
+  const saltos = esMedico
+    ? [
+        { href: "#antecedentes", texto: "Antecedentes" },
+        { href: "#evolucion", texto: "Evolución" },
+        { href: "#documentos", texto: "Documentos" },
+        { href: "#historial", texto: "Historial" },
+      ]
+    : [];
   return (
-    <nav aria-label="Acciones del paciente" className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+    <nav aria-label="Acciones del paciente" className={`-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0 ${esMedico ? "@4xl:hidden" : ""}`}>
       <ul className="flex gap-2">
-        {acciones.map((a) => (
+        <li className="shrink-0">
+          <Link transitionTypes={ADELANTE} href={`/agenda/nueva?paciente=${pacienteId}`} className={clasesPildora}>
+            <span className="text-marca-600">
+              <IconoAccion d={ICONOS.agenda} />
+            </span>
+            Agendar cita
+          </Link>
+        </li>
+        {saltos.map((a) => (
           <li key={a.href} className="shrink-0">
-            <Link
-              transitionTypes={ADELANTE}
-              href={a.href}
-              className="inline-flex items-center gap-2 whitespace-nowrap rounded-xl border border-slate-200 bg-superficie px-3 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-marca-200 hover:text-marca-700 active:scale-[0.97]"
-            >
-              <span className="text-marca-600">
-                <IconoAccion d={a.icono} />
-              </span>
+            <a href={a.href} className={clasesPildora}>
               {a.texto}
-            </Link>
+            </a>
           </li>
         ))}
       </ul>
@@ -188,118 +216,162 @@ type Nota = {
   indicaciones: string | null;
 };
 
-function Atencion({ n, pdf }: { n: Nota; pdf: string }) {
+/** Encabezado de color de las secciones principales (como las barras de una ficha clínica). */
+function Encabezado({ id, titulo, children }: { id: string; titulo: string; children?: ReactNode }) {
   return (
-    <li className="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5">
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-        <p className="text-sm font-semibold text-marca-700">{formatearFecha(n.fecha)}</p>
-        <div className="flex flex-wrap items-center gap-2">
-          {n.diagnostico && (
-            <p className="rounded-full bg-marca-50 px-2.5 py-0.5 text-xs font-semibold text-marca-700">{n.diagnostico}</p>
-          )}
-          <a
-            href={pdf}
-            target="_blank"
-            rel="noopener"
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-superficie px-2 py-1 text-xs font-semibold text-slate-700 hover:border-marca-200 hover:text-marca-700"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-3.5" aria-hidden="true">
-              <path d="M7 3.5h7l4 4v13H7zM14 3.5v4h4M10 12.5h5M10 16h5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            Informe PDF
-          </a>
-        </div>
-      </div>
-      <dl className="mt-2 space-y-2 text-[15px]">
-        <Campo titulo="Motivo" texto={n.motivo} />
-        <Campo titulo="Examen físico" texto={n.examen_fisico} />
-        <Campo titulo="Indicaciones y plan" texto={n.indicaciones} />
-        <Campo titulo="Nota" texto={n.contenido} />
-      </dl>
-    </li>
+    <div className="flex items-center justify-between gap-3 rounded-t-2xl border-b border-marca-200 bg-marca-50 px-3.5 py-2 sm:px-5">
+      <h2 id={id} className="text-base font-semibold text-marca-800">
+        {titulo}
+      </h2>
+      {children}
+    </div>
   );
 }
 
-/** Evolución del paciente: registrar la atención de hoy y ver las anteriores. */
-async function SeccionEvolucion({
+/** Anamnesis y evolución: registrar la atención de hoy. */
+function SeccionEvolucion({
   pacienteId,
-  nombre,
-  consultaId,
-  ficha,
+  plantilla,
+  diagnosticos,
+  conFirma,
 }: {
   pacienteId: string;
-  nombre: string;
-  consultaId: string;
-  ficha: Ficha | null;
+  plantilla: string;
+  diagnosticos: string[];
+  conFirma: boolean;
 }) {
-  const supabase = await createClient();
-  const [{ data: notas }, { data: consulta }] = await Promise.all([
-    supabase
-      .from("notas_clinicas")
-      .select("id, fecha, contenido, motivo, examen_fisico, diagnostico, indicaciones, created_at")
-      .eq("paciente_id", pacienteId)
-      .order("fecha", { ascending: false })
-      .order("created_at", { ascending: false })
-      .limit(100),
-    supabase
-      .from("consultas")
-      .select("plantilla_examen_fisico, especialidad, firma_actualizada_at")
-      .eq("id", consultaId)
-      .maybeSingle(),
-  ]);
-  const plantilla = plantillaEfectiva(consulta?.plantilla_examen_fisico, consulta?.especialidad);
-  const diagnosticos = sugerenciasDiagnostico([ficha?.diagnosticos, ...(notas ?? []).map((n) => n.diagnostico)]);
-  const VISIBLES = 4;
-  const pdf = (notaId: string) =>
-    `/pacientes/${pacienteId}/evolucion/${notaId}/pdf${consulta?.firma_actualizada_at ? "?firma=1" : ""}`;
-
   return (
     <section id="evolucion" aria-labelledby="titulo-evolucion" className="scroll-mt-20 rounded-2xl border border-slate-200 bg-superficie shadow-sm">
-      <div className="flex items-center justify-between gap-3 rounded-t-2xl border-b border-marca-200 bg-marca-50 px-3.5 py-2.5 sm:px-5">
-        <h2 id="titulo-evolucion" className="text-base font-semibold text-marca-800">
-          Evolución del paciente
-        </h2>
+      <Encabezado id="titulo-evolucion" titulo="Anamnesis y evolución">
         <span className="rounded-full bg-superficie px-2.5 py-0.5 text-xs font-medium text-slate-600">Solo médico</span>
-      </div>
+      </Encabezado>
       <div className="p-3.5 sm:p-5">
         <FormularioEvolucion
           accion={registrarEvolucion.bind(null, pacienteId, plantilla)}
           hoy={hoyEnChile()}
           plantilla={plantilla}
           diagnosticos={diagnosticos}
+          pacienteId={pacienteId}
+          conFirma={conFirma}
         />
-
-        <div className="mt-6 border-t border-slate-100 pt-5">
-          <h3 className="mb-3 flex items-baseline justify-between text-sm font-semibold text-slate-900">
-            Atenciones anteriores
-            <span className="font-normal text-slate-500">{notas?.length ?? 0}</span>
-          </h3>
-          {notas?.length ? (
-            <>
-              <ol className="space-y-3">
-                {notas.slice(0, VISIBLES).map((n) => (
-                  <Atencion key={n.id} n={n} pdf={pdf(n.id)} />
-                ))}
-              </ol>
-              {notas.length > VISIBLES && (
-                <details className="group mt-3">
-                  <summary className="cursor-pointer list-none rounded-xl border border-slate-200 px-3.5 py-2.5 text-center text-sm font-semibold text-marca-700 hover:bg-slate-50">
-                    <span className="group-open:hidden">Ver {notas.length - VISIBLES} anteriores</span>
-                    <span className="hidden group-open:inline">Ocultar anteriores</span>
-                  </summary>
-                  <ol className="mt-3 space-y-3">
-                    {notas.slice(VISIBLES).map((n) => (
-                      <Atencion key={n.id} n={n} pdf={pdf(n.id)} />
-                    ))}
-                  </ol>
-                </details>
-              )}
-            </>
-          ) : (
-            <p className="text-sm text-slate-500">Aún no hay atenciones registradas para {nombre}.</p>
-          )}
-        </div>
       </div>
+    </section>
+  );
+}
+
+/** Documentos para el paciente: receta, orden de exámenes, certificado e informe de la atención. */
+function SeccionDocumentos({ pacienteId, informe }: { pacienteId: string; informe: { url: string; fecha: string } | null }) {
+  const enlaces = [
+    { href: `/pacientes/${pacienteId}/recetas/nueva`, texto: "Receta", icono: ICONOS.receta },
+    { href: `/pacientes/${pacienteId}/orden-examenes`, texto: "Orden de exámenes", icono: ICONOS.orden },
+    { href: `/pacientes/${pacienteId}/certificado`, texto: "Certificado", icono: ICONOS.certificado },
+  ];
+  const clases =
+    "flex min-h-14 items-center gap-2.5 rounded-xl border border-slate-200 bg-superficie px-3 py-2.5 text-sm font-semibold text-slate-800 shadow-sm transition hover:border-marca-300 hover:text-marca-700 active:scale-[0.98]";
+  return (
+    <section id="documentos" aria-labelledby="titulo-documentos" className="scroll-mt-20 rounded-2xl border border-slate-200 bg-superficie shadow-sm">
+      <Encabezado id="titulo-documentos" titulo="Documentos" />
+      <div className="p-3.5 sm:p-5">
+        <ul className="grid grid-cols-2 gap-2 @3xl:grid-cols-4">
+          {enlaces.map((e) => (
+            <li key={e.href}>
+              <Link transitionTypes={ADELANTE} href={e.href} className={clases}>
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-marca-50 text-marca-700">
+                  <IconoAccion d={e.icono} />
+                </span>
+                <span className="leading-tight">{e.texto}</span>
+              </Link>
+            </li>
+          ))}
+          <li>
+            {informe ? (
+              <a href={informe.url} target="_blank" rel="noopener" className={clases}>
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-marca-50 text-marca-700">
+                  <IconoAccion d={ICONOS.informe} />
+                </span>
+                <span className="leading-tight">
+                  Informe
+                  <span className="block text-xs font-normal text-slate-500">Atención del {formatearFecha(informe.fecha)}</span>
+                </span>
+              </a>
+            ) : (
+              <span className={`${clases} cursor-default text-slate-400 shadow-none hover:border-slate-200 hover:text-slate-400`}>
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-slate-100">
+                  <IconoAccion d={ICONOS.informe} />
+                </span>
+                <span className="leading-tight">
+                  Informe
+                  <span className="block text-xs font-normal">Guarda una evolución</span>
+                </span>
+              </span>
+            )}
+          </li>
+        </ul>
+        <p className="mt-3 text-xs text-slate-500">
+          Recetas, órdenes y certificados quedan guardados en «Recetas y órdenes» del historial.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+/** Consultas previas: todas las atenciones registradas, la más reciente abierta. */
+function ConsultasPrevias({ notas, pdf }: { notas: Nota[]; pdf: (id: string) => string }) {
+  return (
+    <section aria-labelledby="titulo-consultas" className="rounded-2xl border border-slate-200 bg-superficie p-3.5 shadow-sm sm:p-5">
+      <h3 id="titulo-consultas" className="mb-3 flex items-baseline justify-between text-base font-semibold text-slate-900">
+        Consultas previas
+        <span className="text-sm font-normal text-slate-500">{notas.length}</span>
+      </h3>
+      {notas.length ? (
+        <ol className="space-y-2">
+          {notas.map((n, i) => {
+            const resumen = (n.motivo ?? n.contenido ?? "").replace(/\s+/g, " ").trim();
+            return (
+              <li key={n.id}>
+                <details open={i === 0} className="group rounded-xl border border-slate-200 bg-slate-50/60 open:bg-superficie">
+                  <summary className="flex cursor-pointer list-none items-start gap-2 px-3 py-2.5">
+                    <span className="mt-0.5 text-slate-400 transition group-open:rotate-90" aria-hidden="true">
+                      ›
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <span className="text-sm font-semibold text-marca-700">{formatearFecha(n.fecha)}</span>
+                        {n.diagnostico && (
+                          <span className="max-w-full truncate rounded-full bg-marca-50 px-2 py-0.5 text-xs font-semibold text-marca-700">
+                            {n.diagnostico.split("\n")[0]}
+                          </span>
+                        )}
+                      </span>
+                      {resumen && <span className="mt-0.5 block truncate text-sm text-slate-600 group-open:hidden">{resumen}</span>}
+                    </span>
+                  </summary>
+                  <div className="border-t border-slate-100 px-3 pb-3 pt-2.5">
+                    <dl className="space-y-2 text-[15px]">
+                      <Campo titulo="Motivo y anamnesis" texto={n.motivo} />
+                      <Campo titulo="Examen físico" texto={n.examen_fisico} />
+                      <Campo titulo="Diagnóstico" texto={n.diagnostico} />
+                      <Campo titulo="Indicaciones" texto={n.indicaciones} />
+                      <Campo titulo="Nota" texto={n.contenido} />
+                    </dl>
+                    <a
+                      href={pdf(n.id)}
+                      target="_blank"
+                      rel="noopener"
+                      className="mt-3 inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-superficie px-2 py-1 text-xs font-semibold text-slate-700 hover:border-marca-200 hover:text-marca-700"
+                    >
+                      <IconoAccion d={ICONOS.receta} clases="size-3.5" />
+                      Informe PDF
+                    </a>
+                  </div>
+                </details>
+              </li>
+            );
+          })}
+        </ol>
+      ) : (
+        <p className="text-sm text-slate-500">Aún no hay atenciones registradas. Al guardar una evolución aparece aquí.</p>
+      )}
     </section>
   );
 }
@@ -310,13 +382,25 @@ async function DetallePaciente({ params }: { params: PageProps<"/pacientes/[id]"
 
   const sesion = await obtenerSesion();
   const supabase = await createClient();
-  const [{ data: p }, { data: ficha }] = await Promise.all([
+  const [{ data: p }, { data: ficha }, { data: notas }, { data: consulta }] = await Promise.all([
     supabase.from("pacientes").select("*").eq("id", id).maybeSingle(),
     sesion.esMedico
+      ? supabase.from("fichas_clinicas").select(COLUMNAS_FICHA).eq("paciente_id", id).maybeSingle<Ficha>()
+      : Promise.resolve({ data: null }),
+    sesion.esMedico
       ? supabase
-          .from("fichas_clinicas")
-          .select("diagnosticos, antecedentes, alergias, updated_at")
+          .from("notas_clinicas")
+          .select("id, fecha, contenido, motivo, examen_fisico, diagnostico, indicaciones, created_at")
           .eq("paciente_id", id)
+          .order("fecha", { ascending: false })
+          .order("created_at", { ascending: false })
+          .limit(200)
+      : Promise.resolve({ data: null }),
+    sesion.esMedico
+      ? supabase
+          .from("consultas")
+          .select("plantilla_examen_fisico, especialidad, firma_actualizada_at")
+          .eq("id", sesion.consulta.id)
           .maybeSingle()
       : Promise.resolve({ data: null }),
   ]);
@@ -327,44 +411,66 @@ async function DetallePaciente({ params }: { params: PageProps<"/pacientes/[id]"
     <SeccionAgenda pacienteId={p.id} aceptaRecordatorios={Boolean(p.acepta_recordatorios && p.email)} />
   );
 
+  if (!sesion.esMedico) {
+    return (
+      <div className="escalonado space-y-3 sm:space-y-4">
+        <Link transitionTypes={ATRAS} href="/pacientes" className="inline-block text-sm font-medium text-marca-700">
+          ‹ Pacientes
+        </Link>
+        <CabeceraPaciente p={p} ficha={null} esMedico={false} />
+        <AccionesRapidas pacienteId={p.id} esMedico={false} />
+        <div className="space-y-3 sm:space-y-4 @3xl:max-w-3xl">
+          {agenda}
+          <CuentaPaciente pacienteId={p.id} esMedico={false} />
+        </div>
+      </div>
+    );
+  }
+
+  const conFirma = Boolean(consulta?.firma_actualizada_at);
+  const pdf = (notaId: string) => `/pacientes/${p.id}/evolucion/${notaId}/pdf${conFirma ? "?firma=1" : ""}`;
+  const plantilla = plantillaEfectiva(consulta?.plantilla_examen_fisico, consulta?.especialidad);
+  const diagnosticos = sugerenciasDiagnostico([ficha?.diagnosticos, ...(notas ?? []).map((n) => n.diagnostico)]);
+  const ultima = notas?.[0];
+
   return (
     <div className="escalonado space-y-3 sm:space-y-4">
       <Link transitionTypes={ATRAS} href="/pacientes" className="inline-block text-sm font-medium text-marca-700">
         ‹ Pacientes
       </Link>
 
-      <CabeceraPaciente p={p} ficha={ficha} esMedico={sesion.esMedico} />
-      <AccionesRapidas pacienteId={p.id} esMedico={sesion.esMedico} />
+      <CabeceraPaciente p={p} ficha={ficha} esMedico />
+      <AccionesRapidas pacienteId={p.id} esMedico />
 
-      {sesion.esMedico ? (
-        // Computador: la evolución al centro y el resto al costado.
-        <div className="space-y-3 sm:space-y-4 @4xl:grid @4xl:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] @4xl:items-start @4xl:gap-5 @4xl:space-y-0">
-          <SeccionEvolucion pacienteId={p.id} nombre={nombre} consultaId={sesion.consulta.id} ficha={ficha} />
-          <div className="space-y-3 sm:space-y-4 @4xl:space-y-5">
-            {agenda}
-            <SeccionResultados pacienteId={p.id} />
-            <SeccionRecetas pacienteId={p.id} />
-            <Tarjeta titulo="Diagnósticos y antecedentes">
-              <FormularioFicha accion={guardarFichaClinica.bind(null, p.id)} ficha={ficha} />
-              {ficha?.updated_at && (
-                <p className="mt-3 text-xs text-slate-500">Última actualización: {formatearFechaHora(ficha.updated_at)}</p>
-              )}
-            </Tarjeta>
-            <CuentaPaciente pacienteId={p.id} esMedico />
-          </div>
+      {/* Computador: la ficha a la izquierda y el historial a la derecha. */}
+      <div className="space-y-3 sm:space-y-4 @4xl:grid @4xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] @4xl:items-start @4xl:gap-5 @4xl:space-y-0">
+        <div className="space-y-3 sm:space-y-4 @4xl:space-y-5">
+          <PanelAntecedentes
+            accion={guardarFichaClinica.bind(null, p.id)}
+            ficha={ficha}
+            sexo={p.sexo}
+            actualizado={ficha?.updated_at ? formatearFechaHora(ficha.updated_at) : null}
+          />
+          <SeccionEvolucion pacienteId={p.id} plantilla={plantilla} diagnosticos={diagnosticos} conFirma={conFirma} />
+          <SeccionDocumentos pacienteId={p.id} informe={ultima ? { url: pdf(ultima.id), fecha: ultima.fecha } : null} />
         </div>
-      ) : (
-        <div className="space-y-3 sm:space-y-4 @3xl:max-w-3xl">
-          {agenda}
-          <CuentaPaciente pacienteId={p.id} esMedico={false} />
-        </div>
-      )}
 
-      {sesion.esMedico && (
-        <div className="flex justify-end pt-2">
-          <BotonEliminarPaciente accion={eliminarPaciente.bind(null, p.id)} nombre={nombre} />
+        <div className="space-y-3 sm:space-y-4 @4xl:sticky @4xl:top-20 @4xl:max-h-[calc(100dvh-6rem)] @4xl:space-y-5 @4xl:overflow-y-auto @4xl:overscroll-contain @4xl:rounded-2xl xl:top-6 xl:max-h-[calc(100dvh-3rem)]">
+          <PestanasHistorial
+            pestanas={[
+              { id: "consultas", titulo: "Consultas previas", contenido: <ConsultasPrevias notas={notas ?? []} pdf={pdf} /> },
+              { id: "examenes", titulo: "Exámenes", contenido: <SeccionResultados pacienteId={p.id} /> },
+              { id: "recetas", titulo: "Recetas y órdenes", contenido: <SeccionRecetas pacienteId={p.id} /> },
+              { id: "citas", titulo: "Citas", contenido: agenda },
+            ]}
+          />
+          <CuentaPaciente pacienteId={p.id} esMedico />
         </div>
-      )}
+      </div>
+
+      <div className="flex justify-end pt-2">
+        <BotonEliminarPaciente accion={eliminarPaciente.bind(null, p.id)} nombre={nombre} />
+      </div>
     </div>
   );
 }

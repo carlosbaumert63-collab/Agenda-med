@@ -1,11 +1,14 @@
 "use server";
 
+import { createHash } from "node:crypto";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { obtenerSesion, obtenerSesionMedico } from "@/lib/sesion";
 import { createClient } from "@/lib/supabase/server";
 import { erroresDe, valoresDe, type EstadoFormulario } from "@/lib/formularios";
+import { CAMPOS_ANTECEDENTES, CAMPOS_HABITOS } from "@/lib/antecedentes";
+import { contenidoCanonico, esquemaDocumento, resumenDocumento, NOMBRE_DOCUMENTO } from "@/lib/documentos";
 import { limpiarExamen } from "@/lib/evolucion";
 import { esFecha } from "@/lib/fechas";
 import { esquemaPaciente } from "./esquema";
@@ -73,10 +76,20 @@ export async function eliminarPaciente(id: string) {
   redirect("/pacientes");
 }
 
+/** Un campo que no viene en el formulario (ej. gineco-obstétricos en un hombre) no se toca. */
+const campoFicha = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max, `Máximo ${max} caracteres`)
+    .optional()
+    .transform((v) => (v === undefined ? undefined : v || null));
+
 const esquemaFicha = z.object({
-  diagnosticos: z.string().trim().max(5000, "Máximo 5000 caracteres"),
-  antecedentes: z.string().trim().max(10000, "Máximo 10000 caracteres"),
-  alergias: z.string().trim().max(2000, "Máximo 2000 caracteres"),
+  alergias: campoFicha(2000),
+  ...Object.fromEntries(
+    [...CAMPOS_ANTECEDENTES, ...CAMPOS_HABITOS].map((c) => [c.campo, campoFicha(c.max)] as const),
+  ),
 });
 
 export async function guardarFichaClinica(
@@ -90,21 +103,14 @@ export async function guardarFichaClinica(
   const datos = esquemaFicha.safeParse(Object.fromEntries(formData));
   if (!datos.success) return { errores: erroresDe(datos.error), valores };
 
-  const vacio = (v: string) => (v === "" ? null : v);
   const supabase = await createClient();
-  const { error } = await supabase.from("fichas_clinicas").upsert(
-    {
-      paciente_id: pacienteId,
-      diagnosticos: vacio(datos.data.diagnosticos),
-      antecedentes: vacio(datos.data.antecedentes),
-      alergias: vacio(datos.data.alergias),
-    },
-    { onConflict: "paciente_id" },
-  );
+  const { error } = await supabase
+    .from("fichas_clinicas")
+    .upsert({ paciente_id: pacienteId, ...datos.data }, { onConflict: "paciente_id" });
   if (error) return { error: ERROR_GENERICO, valores };
 
   refresh();
-  return { ok: "Ficha clínica guardada.", valores };
+  return { ok: "Antecedentes guardados." };
 }
 
 const textoEvolucion = (max: number) =>
@@ -116,7 +122,7 @@ const textoEvolucion = (max: number) =>
 
 const esquemaEvolucion = z.object({
   fecha: z.string().refine(esFecha, "Elige una fecha válida"),
-  motivo: textoEvolucion(2000),
+  motivo: textoEvolucion(20000),
   examen_fisico: textoEvolucion(20000),
   diagnostico: textoEvolucion(2000),
   indicaciones: textoEvolucion(20000),
@@ -149,11 +155,36 @@ export async function registrarEvolucion(
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.from("notas_clinicas").insert(fila);
+  const { data, error } = await supabase.from("notas_clinicas").insert(fila).select("id").single();
   if (error) return { error: ERROR_GENERICO, valores };
 
   refresh();
-  return { ok: "Evolución guardada." };
+  return { ok: "Evolución guardada.", id: data.id };
+}
+
+/**
+ * Guarda una orden de exámenes o un certificado al ver o compartir su PDF, para
+ * que aparezca en el historial. El mismo documento dos veces se guarda una sola vez.
+ */
+export async function registrarDocumento(pacienteId: string, documento: unknown): Promise<boolean> {
+  await obtenerSesionMedico();
+  if (!uuid.safeParse(pacienteId).success) return false;
+  const d = esquemaDocumento.safeParse(documento);
+  if (!d.success) return false;
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("documentos").upsert(
+    {
+      paciente_id: pacienteId,
+      tipo: d.data.tipo,
+      fecha: d.data.fecha,
+      titulo: `${NOMBRE_DOCUMENTO[d.data.tipo]}: ${resumenDocumento(d.data)}`.slice(0, 200),
+      datos: d.data.datos,
+      huella: createHash("sha256").update(contenidoCanonico(d.data)).digest("hex"),
+    },
+    { onConflict: "paciente_id,huella", ignoreDuplicates: true },
+  );
+  return !error;
 }
 
 export async function vincularCuenta(pacienteId: string) {

@@ -403,6 +403,53 @@ export type Database = {
           },
         ]
       }
+      documentos: {
+        Row: {
+          consulta_id: string
+          created_at: string
+          created_by: string | null
+          datos: Json
+          fecha: string
+          huella: string
+          id: string
+          paciente_id: string
+          tipo: string
+          titulo: string
+        }
+        Insert: {
+          consulta_id?: string
+          created_at?: string
+          created_by?: string | null
+          datos: Json
+          fecha: string
+          huella: string
+          id?: string
+          paciente_id: string
+          tipo: string
+          titulo: string
+        }
+        Update: {
+          consulta_id?: string
+          created_at?: string
+          created_by?: string | null
+          datos?: Json
+          fecha?: string
+          huella?: string
+          id?: string
+          paciente_id?: string
+          tipo?: string
+          titulo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "documentos_paciente_id_consulta_id_fkey"
+            columns: ["paciente_id", "consulta_id"]
+            isOneToOne: false
+            referencedRelation: "pacientes"
+            referencedColumns: ["id", "consulta_id"]
+          },
+        ]
+      }
       fichas_clinicas: {
         Row: {
           alergias: string | null
@@ -411,6 +458,14 @@ export type Database = {
           diagnosticos: string | null
           paciente_id: string
           updated_at: string
+          morbidos: string | null
+          quirurgicos: string | null
+          gineco_obstetricos: string | null
+          familiares: string | null
+          laborales: string | null
+          tabaco: string | null
+          alcohol: string | null
+          drogas: string | null
           updated_by: string | null
         }
         Insert: {
@@ -420,6 +475,14 @@ export type Database = {
           diagnosticos?: string | null
           paciente_id: string
           updated_at?: string
+          morbidos?: string | null
+          quirurgicos?: string | null
+          gineco_obstetricos?: string | null
+          familiares?: string | null
+          laborales?: string | null
+          tabaco?: string | null
+          alcohol?: string | null
+          drogas?: string | null
           updated_by?: string | null
         }
         Update: {
@@ -429,6 +492,14 @@ export type Database = {
           diagnosticos?: string | null
           paciente_id?: string
           updated_at?: string
+          morbidos?: string | null
+          quirurgicos?: string | null
+          gineco_obstetricos?: string | null
+          familiares?: string | null
+          laborales?: string | null
+          tabaco?: string | null
+          alcohol?: string | null
+          drogas?: string | null
           updated_by?: string | null
         }
         Relationships: [

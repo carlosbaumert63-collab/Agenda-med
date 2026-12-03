@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { AccionesPdf } from "@/components/acciones-pdf";
+import { urlDocumento, type Documento } from "@/lib/documentos";
+import { registrarDocumento } from "../../actions";
 import { PLANTILLAS_CERTIFICADO, faltaCompletar, type IdPlantillaCertificado } from "@/lib/certificados";
 
 const clasesInput =
@@ -44,12 +46,20 @@ export function FormularioCertificado({
     setTexto(armar(id, fecha));
   };
 
-  const url = useMemo(() => {
-    const p = new URLSearchParams({ texto: texto.trim(), fecha });
-    if (conDiagnostico && diagnostico.trim()) p.set("diagnostico", diagnostico.trim());
-    if (firma) p.set("firma", "1");
-    return `/pacientes/${pacienteId}/certificado/pdf?${p}`;
-  }, [texto, fecha, conDiagnostico, diagnostico, firma, pacienteId]);
+  const documento = useMemo(
+    (): Documento => ({
+      tipo: "certificado",
+      fecha,
+      datos: {
+        texto: texto.trim(),
+        plantilla,
+        diagnostico: (conDiagnostico && diagnostico.trim()) || undefined,
+        firma: firma || undefined,
+      },
+    }),
+    [texto, fecha, plantilla, conDiagnostico, diagnostico, firma],
+  );
+  const url = urlDocumento(pacienteId, documento);
 
   return (
     <div className="space-y-4">
@@ -147,7 +157,14 @@ export function FormularioCertificado({
       </div>
 
       {texto.trim() ? (
-        <AccionesPdf url={url} nombreArchivo={archivo} />
+        <AccionesPdf
+          url={url}
+          nombreArchivo={archivo}
+          alUsar={() => {
+            // Queda en el historial del paciente («Recetas y órdenes»).
+            void registrarDocumento(pacienteId, documento);
+          }}
+        />
       ) : (
         <p className="text-sm text-slate-500">Escribe el texto del certificado para generarlo.</p>
       )}

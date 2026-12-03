@@ -39,14 +39,17 @@ Cada push a la rama principal del repositorio se publica automáticamente.
 - **Plantillas de exámenes por medicamento** (Consulta → Plantillas), con
   sugerencias iniciales editables. En cada receta se sugieren los exámenes y se
   pueden sumar al próximo control (y por lo tanto al correo de recordatorio).
-- **Orden de exámenes en PDF** (ficha → «Orden de exámenes»): prellenada con
-  los exámenes del próximo control, botones para agregar exámenes frecuentes y
-  firma opcional. No se guarda; se arma al momento.
+- **Orden de exámenes en PDF** (ficha → «Documentos» → «Orden de exámenes»):
+  prellenada con los exámenes del próximo control, botones para agregar exámenes
+  frecuentes y firma opcional. Al ver o compartir el PDF queda registrada en el
+  historial del paciente («Recetas y órdenes»); si se emite dos veces igual, queda
+  una sola vez.
 - **Resultados de exámenes**: se registran valores por fecha (hemoglobina, VHS,
   PCR, transaminasas, creatinina, etc.) y se ve su evolución en un gráfico por
   examen, con el último valor y la variación en la ficha.
 - **Respaldo en Excel** (Consulta → «Descargar respaldo»): pacientes, citas,
-  controles, recetas, resultados, fichas y notas.
+  controles, recetas, resultados, fichas (con cada tipo de antecedente),
+  evoluciones y órdenes y certificados emitidos.
 - La secretaria no ve recetas, resultados, plantillas ni la firma.
 
 ### Portal de pacientes (versión de prueba)
@@ -138,18 +141,28 @@ Variables en Vercel:
 - **Pacientes.** Lista con búsqueda por nombre o RUT (sin importar tildes),
   ficha con datos de contacto, previsión y consentimiento para recordatorios.
   El RUT se valida (módulo 11) en la app y en la base de datos.
-- **Ficha del paciente**: arriba los datos (RUT, edad, previsión, contacto,
-  alergias destacadas) y atajos (agendar, receta, orden, resultados).
-- **Informe de atención y certificado en PDF** (solo médico): cada atención tiene su
-  «Informe PDF» (motivo, examen físico, diagnóstico e indicaciones) y desde la ficha
-  se emite un certificado médico con plantillas (asistencia, reposo para estudios,
-  apto para actividad física, en tratamiento o texto libre). Usan el formato de la
-  receta y la firma opcional; el certificado no se guarda.
-- **Evolución del paciente** (solo médico): cada atención con motivo, examen
-  físico, diagnóstico (con sugerencias) e indicaciones, y el historial de
-  atenciones anteriores. El examen físico viene con una **plantilla** que se
-  edita en «Consulta» (por defecto, una de reumatología); si no se completa, no
-  se guarda. Las notas antiguas de texto libre se siguen mostrando.
+- **Ficha del paciente** (estilo registro clínico): arriba los datos (RUT, edad,
+  previsión, contacto, alergias destacadas). Para el médico, en computador, la
+  ficha va a la izquierda y el historial a la derecha (fijo al bajar); en el
+  teléfono va todo en una columna con atajos a cada sección.
+  - **Antecedentes**: diagnósticos, mórbidos, quirúrgicos, gineco-obstétricos
+    (solo si corresponde según el sexo), familiares, laborales, hábitos (tabaco,
+    alcohol, drogas) y otros. Una vez registrados quedan siempre a la vista al
+    abrir la ficha; «Editar» los cambia en el mismo lugar y se indica cuáles
+    faltan.
+  - **Anamnesis y evolución** (solo médico): motivo de consulta y anamnesis,
+    examen físico, diagnóstico (con sugerencias) e indicaciones. El examen físico
+    viene con una **plantilla** que se edita en «Consulta» (por defecto, una de
+    reumatología); si no se completa, no se guarda. Al guardar aparece el enlace
+    al informe PDF de esa atención.
+  - **Documentos** (solo médico): receta, orden de exámenes, certificado
+    (asistencia, reposo para estudios, apto para actividad física, en tratamiento
+    o texto libre) e informe de la última atención. Usan el formato de la receta
+    y la firma opcional.
+  - **Historial** en pestañas: consultas previas (cada atención con su informe
+    PDF; las notas antiguas de texto libre se siguen mostrando), exámenes
+    (resultados con gráfico), recetas y órdenes (recetas, órdenes de exámenes y
+    certificados emitidos, con su PDF) y citas.
 
 ### Términos de uso y privacidad
 

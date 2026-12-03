@@ -2,6 +2,7 @@ import "server-only";
 import ExcelJS from "exceljs";
 import { fechaEnChile, horaEnChile } from "@/lib/fechas";
 import { leerItems } from "@/lib/medicamentos";
+import { NOMBRE_DOCUMENTO, leerDocumento } from "@/lib/documentos";
 import { leerEtiquetas, nombreColor } from "@/lib/colores";
 import { formatearRut } from "@/lib/rut";
 import type { createClient } from "@/lib/supabase/server";
@@ -36,7 +37,7 @@ function hoja(libro: ExcelJS.Workbook, nombre: string, columnas: { titulo: strin
 export async function generarRespaldo(supabase: Cliente, nombreConsulta: string): Promise<ArrayBuffer> {
   const { data: consulta } = await supabase.from("consultas").select("etiquetas_color").maybeSingle();
   const etiquetas = leerEtiquetas(consulta?.etiquetas_color);
-  const [pacientes, citas, controles, recetas, fichas, notas, resultados] = await Promise.all([
+  const [pacientes, citas, controles, recetas, fichas, notas, resultados, documentos] = await Promise.all([
     todas((a, b) =>
       supabase
         .from("pacientes")
@@ -68,7 +69,9 @@ export async function generarRespaldo(supabase: Cliente, nombreConsulta: string)
     todas((a, b) =>
       supabase
         .from("fichas_clinicas")
-        .select("diagnosticos, antecedentes, alergias, updated_at, paciente:pacientes(nombres, apellidos, rut)")
+        .select(
+          "diagnosticos, alergias, morbidos, quirurgicos, gineco_obstetricos, familiares, laborales, tabaco, alcohol, drogas, antecedentes, updated_at, paciente:pacientes(nombres, apellidos, rut)",
+        )
         .range(a, b),
     ),
     todas((a, b) =>
@@ -82,6 +85,13 @@ export async function generarRespaldo(supabase: Cliente, nombreConsulta: string)
       supabase
         .from("resultados_examenes")
         .select("fecha, examen, valor, unidad, paciente:pacientes(nombres, apellidos, rut)")
+        .order("fecha")
+        .range(a, b),
+    ),
+    todas((a, b) =>
+      supabase
+        .from("documentos")
+        .select("fecha, tipo, datos, paciente:pacientes(nombres, apellidos, rut)")
         .order("fecha")
         .range(a, b),
     ),
@@ -214,16 +224,32 @@ export async function generarRespaldo(supabase: Cliente, nombreConsulta: string)
       { titulo: "Paciente", ancho: 28 },
       { titulo: "RUT", ancho: 14 },
       { titulo: "Diagnósticos", ancho: 40 },
-      { titulo: "Antecedentes", ancho: 50 },
       { titulo: "Alergias", ancho: 24 },
+      { titulo: "Mórbidos", ancho: 40 },
+      { titulo: "Quirúrgicos", ancho: 30 },
+      { titulo: "Gineco-obstétricos", ancho: 30 },
+      { titulo: "Familiares", ancho: 30 },
+      { titulo: "Laborales", ancho: 30 },
+      { titulo: "Tabaco", ancho: 16 },
+      { titulo: "Alcohol", ancho: 16 },
+      { titulo: "Drogas", ancho: 16 },
+      { titulo: "Otros antecedentes", ancho: 40 },
       { titulo: "Actualizada", ancho: 12 },
     ],
     fichas.map((f) => [
       nombre(f.paciente),
       rut(f.paciente),
       f.diagnosticos ?? "",
-      f.antecedentes ?? "",
       f.alergias ?? "",
+      f.morbidos ?? "",
+      f.quirurgicos ?? "",
+      f.gineco_obstetricos ?? "",
+      f.familiares ?? "",
+      f.laborales ?? "",
+      f.tabaco ?? "",
+      f.alcohol ?? "",
+      f.drogas ?? "",
+      f.antecedentes ?? "",
       fechaEnChile(f.updated_at),
     ]),
   );
@@ -235,7 +261,7 @@ export async function generarRespaldo(supabase: Cliente, nombreConsulta: string)
       { titulo: "Fecha", ancho: 12 },
       { titulo: "Paciente", ancho: 28 },
       { titulo: "RUT", ancho: 14 },
-      { titulo: "Motivo", ancho: 30 },
+      { titulo: "Motivo y anamnesis", ancho: 50 },
       { titulo: "Examen físico", ancho: 50 },
       { titulo: "Diagnóstico", ancho: 30 },
       { titulo: "Indicaciones", ancho: 50 },
@@ -265,6 +291,25 @@ export async function generarRespaldo(supabase: Cliente, nombreConsulta: string)
       { titulo: "Unidad", ancho: 10 },
     ],
     resultados.map((x) => [x.fecha, nombre(x.paciente), rut(x.paciente), x.examen, Number(x.valor), x.unidad ?? ""]),
+  );
+
+  hoja(
+    libro,
+    "Órdenes y certificados",
+    [
+      { titulo: "Fecha", ancho: 12 },
+      { titulo: "Paciente", ancho: 28 },
+      { titulo: "RUT", ancho: 14 },
+      { titulo: "Tipo", ancho: 18 },
+      { titulo: "Contenido", ancho: 70 },
+      { titulo: "Diagnóstico", ancho: 30 },
+    ],
+    documentos.flatMap((x) => {
+      const d = leerDocumento(x);
+      if (!d) return [];
+      const contenido = d.tipo === "orden_examenes" ? d.datos.examenes.join("\n") : d.datos.texto;
+      return [[x.fecha, nombre(x.paciente), rut(x.paciente), NOMBRE_DOCUMENTO[d.tipo], contenido, d.datos.diagnostico ?? ""]];
+    }),
   );
 
   return libro.xlsx.writeBuffer() as Promise<ArrayBuffer>;

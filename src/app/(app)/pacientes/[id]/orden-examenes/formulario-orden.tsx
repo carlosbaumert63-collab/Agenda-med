@@ -2,8 +2,10 @@
 
 import { useMemo, useState } from "react";
 import { AccionesPdf } from "@/components/acciones-pdf";
+import { urlDocumento, type Documento } from "@/lib/documentos";
 import { EXAMENES_FRECUENTES, listaDeExamenes } from "@/lib/examenes";
 import { normalizar } from "@/lib/medicamentos";
+import { registrarDocumento } from "../../actions";
 
 const clasesInput =
   "block w-full rounded-xl border border-slate-300 bg-superficie px-3 py-2.5 text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-marca-500 focus:ring-4 focus:ring-marca-100";
@@ -32,13 +34,20 @@ export function FormularioOrden({
   const agregar = (examen: string) =>
     setExamenes((actual) => (actual.trim() ? `${actual.trimEnd()}\n${examen}` : examen));
 
-  const url = useMemo(() => {
-    const p = new URLSearchParams({ examenes: lista.join("\n"), fecha });
-    if (diagnostico.trim()) p.set("diagnostico", diagnostico.trim());
-    if (indicaciones.trim()) p.set("indicaciones", indicaciones.trim());
-    if (firma) p.set("firma", "1");
-    return `/pacientes/${pacienteId}/orden-examenes/pdf?${p}`;
-  }, [lista, fecha, diagnostico, indicaciones, firma, pacienteId]);
+  const documento = useMemo(
+    (): Documento => ({
+      tipo: "orden_examenes",
+      fecha,
+      datos: {
+        examenes: lista.map((e) => e.slice(0, 150)).slice(0, 40),
+        diagnostico: diagnostico.trim() || undefined,
+        indicaciones: indicaciones.trim() || undefined,
+        firma: firma || undefined,
+      },
+    }),
+    [lista, fecha, diagnostico, indicaciones, firma],
+  );
+  const url = urlDocumento(pacienteId, documento);
 
   return (
     <div className="space-y-4">
@@ -96,7 +105,14 @@ export function FormularioOrden({
         )}
       </div>
       {lista.length ? (
-        <AccionesPdf url={url} nombreArchivo={archivo} />
+        <AccionesPdf
+          url={url}
+          nombreArchivo={archivo}
+          alUsar={() => {
+            // Queda en el historial del paciente («Recetas y órdenes»).
+            void registrarDocumento(pacienteId, documento);
+          }}
+        />
       ) : (
         <p className="text-sm text-slate-500">Agrega al menos un examen para generar la orden.</p>
       )}

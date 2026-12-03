@@ -6,6 +6,8 @@ export type EstadoFormulario = {
   error?: string;
   /** Mensaje de éxito. */
   ok?: string;
+  /** Id del registro creado (ej. la evolución recién guardada). */
+  id?: string;
   /** Errores por campo. */
   errores?: Record<string, string>;
   /** Advertencia que se puede ignorar confirmando (ej. choque de horario). */

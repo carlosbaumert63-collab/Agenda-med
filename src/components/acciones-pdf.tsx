@@ -3,11 +3,23 @@
 import { useState } from "react";
 import { clasesBoton, clasesBotonSecundario } from "@/components/ui";
 
-/** Abre el PDF y, si el teléfono lo permite, lo comparte (WhatsApp, correo, etc.). */
-export function AccionesPdf({ url, nombreArchivo }: { url: string; nombreArchivo: string }) {
+/**
+ * Abre el PDF y, si el teléfono lo permite, lo comparte (WhatsApp, correo, etc.).
+ * «alUsar» se llama al ver o compartir (ej. para guardar el documento en el historial).
+ */
+export function AccionesPdf({
+  url,
+  nombreArchivo,
+  alUsar,
+}: {
+  url: string;
+  nombreArchivo: string;
+  alUsar?: () => void;
+}) {
   const [estado, setEstado] = useState<"listo" | "preparando" | "error">("listo");
 
   async function compartir() {
+    alUsar?.();
     setEstado("preparando");
     try {
       const respuesta = await fetch(url);
@@ -28,7 +40,7 @@ export function AccionesPdf({ url, nombreArchivo }: { url: string; nombreArchivo
   return (
     <div className="space-y-2">
       <div className="grid grid-cols-2 gap-2">
-        <a href={url} target="_blank" rel="noopener" className={clasesBoton}>
+        <a href={url} target="_blank" rel="noopener" onClick={() => alUsar?.()} className={clasesBoton}>
           Ver PDF
         </a>
         <button type="button" onClick={compartir} disabled={estado === "preparando"} className={clasesBotonSecundario}>
