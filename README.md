@@ -130,8 +130,12 @@ Variables en Vercel:
 | Variable | Para qué |
 | --- | --- |
 | `CRON_SECRET` | Token de la tarea diaria (ya configurado). |
-| `RESEND_API_KEY` | Llave de Resend para enviar correos. **Falta agregarla.** |
-| `RECORDATORIOS_REMITENTE` | Correo remitente con dominio verificado en Resend (ej. `recordatorios@tudominio.cl`). Sin esto se usa el modo prueba de Resend, que solo entrega al dueño de la cuenta. |
+| `RESEND_API_KEY` | Llave de Resend para enviar correos (en Vercel quedó como `RESENDS_API_KEY`; el código acepta ambas). |
+| `RECORDATORIOS_REMITENTE` | Remitente con dominio verificado en Resend: `recordatorios@agendamed.site`. Sin esto se usa el modo prueba de Resend, que solo entrega al dueño de la cuenta. |
+| `NEXT_PUBLIC_SITE_URL` | Dirección pública de la app (`https://www.agendamed.site`), usada en los enlaces de los correos. |
+
+El dominio `agendamed.site` está en Vercel (DNS incluidos). Para Resend tiene los
+registros DKIM (`resend._domainkey`), SPF (`send`, `rsend`) y DMARC (`_dmarc`).
 
 ### Pacientes y equipo (fase 1)
 
