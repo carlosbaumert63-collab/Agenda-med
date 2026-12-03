@@ -57,6 +57,17 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
           <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-superficie p-5 shadow-sm sm:p-6 lg:max-w-md lg:p-8">
             {children}
           </div>
+          <nav aria-label="Información" className="mt-5 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-slate-500">
+            <a href="/precios" className="hover:text-marca-700 hover:underline">
+              Planes y precios
+            </a>
+            <a href="/terminos" className="hover:text-marca-700 hover:underline">
+              Términos de uso
+            </a>
+            <a href="/privacidad" className="hover:text-marca-700 hover:underline">
+              Política de privacidad
+            </a>
+          </nav>
         </div>
       </main>
     </>

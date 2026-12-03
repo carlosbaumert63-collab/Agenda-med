@@ -6,6 +6,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { erroresDe, valoresDe, type EstadoFormulario } from "@/lib/formularios";
 import { normalizarRut } from "@/lib/rut";
+import { VERSION_LEGAL } from "@/lib/legal";
 
 const email = z
   .string()
@@ -116,7 +117,14 @@ export async function registrarse(
   const valores = valoresDe(formData);
   delete valores.password;
   const datos = esquemaRegistro.safeParse(Object.fromEntries(formData));
-  if (!datos.success) return { errores: erroresDe(datos.error), valores };
+  const aceptaTerminos = formData.get("acepta_terminos") === "on";
+  if (!datos.success || !aceptaTerminos) {
+    const errores = datos.success ? {} : erroresDe(datos.error);
+    if (!aceptaTerminos) {
+      errores.acepta_terminos = "Para crear tu cuenta debes aceptar los Términos de uso y la Política de privacidad.";
+    }
+    return { errores, valores };
+  }
 
   const { modo, email, password } = datos.data;
   const metadatos =
@@ -132,6 +140,8 @@ export async function registrarse(
       : datos.data.modo === "medico"
         ? { modo, nombre_completo: datos.data.nombre_completo, nombre_consulta: datos.data.nombre_consulta }
         : { modo, nombre_completo: datos.data.nombre_completo };
+  // Queda registrada la versión de los documentos legales que aceptó y cuándo.
+  const aceptacion = { terminos_version: VERSION_LEGAL, terminos_aceptados_at: new Date().toISOString() };
   const destino = modo === "paciente" ? "/portal" : "/agenda";
 
   const supabase = await createClient();
@@ -140,7 +150,7 @@ export async function registrarse(
     password,
     options: {
       emailRedirectTo: `${await urlDelSitio()}/auth/confirm?next=${destino}`,
-      data: metadatos,
+      data: { ...metadatos, ...aceptacion },
     },
   });
 
@@ -155,6 +165,12 @@ export async function registrarse(
       return {
         error:
           "Versión de prueba: todavía no podemos enviar el correo de confirmación a esta dirección. Avísale al administrador de Agenda Med.",
+        valores,
+      };
+    }
+    if (error.code === "email_address_invalid") {
+      return {
+        errores: { email: "Ese correo no es válido o no puede recibir mensajes. Revisa que esté bien escrito." },
         valores,
       };
     }

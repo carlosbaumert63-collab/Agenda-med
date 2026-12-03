@@ -151,6 +151,19 @@ Variables en Vercel:
   edita en «Consulta» (por defecto, una de reumatología); si no se completa, no
   se guarda. Las notas antiguas de texto libre se siguen mostrando.
 
+### Términos de uso y privacidad
+
+- `/terminos` y `/privacidad` (públicas): borradores para la versión de prueba,
+  según la Ley 19.628 modificada por la Ley 21.719 y la Ley 20.584. Explican quién
+  es responsable de cada dato (el médico de la ficha de sus pacientes; Agenda Med
+  de las cuentas), qué se trata, para qué, quién ve qué, proveedores y países
+  (Supabase en São Paulo; Vercel y Resend en EE. UU.), seguridad, plazos y derechos.
+- Al registrarse hay que aceptarlos (casilla obligatoria). Los pacientes además
+  autorizan el uso de los datos de salud que ingresen. Se guarda la versión aceptada
+  y la fecha en los datos de la cuenta.
+- **Antes del lanzamiento:** completar el responsable (nombre o razón social, RUT,
+  domicilio y correo) en `src/lib/legal.ts` y hacer revisar ambos textos por un abogado.
+
 ### Seguridad
 
 - **Verificación en dos pasos** (Ajustes): código de 6 dígitos de una app de

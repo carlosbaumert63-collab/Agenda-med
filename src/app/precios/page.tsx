@@ -156,6 +156,15 @@ export default function PaginaPrecios() {
             Crear mi cuenta
           </Link>
         </section>
+
+        <nav aria-label="Información" className="flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm text-slate-500">
+          <Link href="/terminos" className="hover:text-marca-700 hover:underline">
+            Términos de uso
+          </Link>
+          <Link href="/privacidad" className="hover:text-marca-700 hover:underline">
+            Política de privacidad
+          </Link>
+        </nav>
       </main>
     </div>
   );

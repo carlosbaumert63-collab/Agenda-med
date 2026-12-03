@@ -158,6 +158,36 @@ export function FormularioRegistro() {
         ayuda="Mínimo 8 caracteres."
         error={e.password}
       />
+      <div className="space-y-1.5">
+        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-3">
+          <input
+            type="checkbox"
+            name="acepta_terminos"
+            defaultChecked={v?.acepta_terminos === "on"}
+            aria-invalid={e.acepta_terminos ? true : undefined}
+            aria-describedby={e.acepta_terminos ? "error-terminos" : undefined}
+            className="mt-0.5 size-5 shrink-0 accent-marca-600"
+          />
+          <span className="text-sm text-slate-700">
+            Acepto los{" "}
+            <a href="/terminos" target="_blank" rel="noopener" className="font-semibold text-marca-700 underline underline-offset-2">
+              Términos de uso
+            </a>{" "}
+            y la{" "}
+            <a href="/privacidad" target="_blank" rel="noopener" className="font-semibold text-marca-700 underline underline-offset-2">
+              Política de privacidad
+            </a>
+            {modo === "paciente"
+              ? ", y autorizo el uso de los datos de salud que ingrese (como el motivo de consulta) para pedir y gestionar mis horas."
+              : "."}
+          </span>
+        </label>
+        {e.acepta_terminos && (
+          <p id="error-terminos" className="text-sm text-red-600">
+            {e.acepta_terminos}
+          </p>
+        )}
+      </div>
       <BotonEnviar enviando="Creando cuenta…" className="w-full rounded-xl bg-marca-600 px-4 py-2.5 text-[15px] font-semibold text-white shadow-sm transition hover:brightness-110 active:scale-[0.97] disabled:opacity-60">
         Crear cuenta
       </BotonEnviar>

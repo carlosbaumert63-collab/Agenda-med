@@ -58,6 +58,14 @@ async function Contenido() {
             <dd className="text-right font-medium text-slate-900">{sesion.consulta.nombre}</dd>
           </div>
         </dl>
+        <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 border-t border-slate-100 pt-4 text-sm">
+          <a href="/terminos" target="_blank" rel="noopener" className="font-medium text-marca-700 hover:underline">
+            Términos de uso
+          </a>
+          <a href="/privacidad" target="_blank" rel="noopener" className="font-medium text-marca-700 hover:underline">
+            Política de privacidad
+          </a>
+        </p>
         <form action={cerrarSesion} className="mt-4 border-t border-slate-100 pt-4">
           <button type="submit" className={`${clasesBotonSecundario} w-full`}>
             Cerrar sesión
